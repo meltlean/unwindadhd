@@ -1,0 +1,8 @@
+{
+  "tracks": [
+    {"title": "Deep Work 25", "description": "Soft rain and low hum for a classic work sprint.", "access": "Free", "audio": ""},
+    {"title": "Deep Work 50", "description": "A longer, slow-shifting soundscape for big tasks.", "access": "Library", "audio": ""},
+    {"title": "Body Double", "description": "A calm voice checks in every 10 minutes so you're not working alone.", "access": "Library", "audio": ""},
+    {"title": "Between-tasks reset", "description": "60 seconds to clear your head before switching gears.", "access": "Library", "audio": ""}
+  ]
+}
