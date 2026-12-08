@@ -102,6 +102,20 @@ input::placeholder{color:#7d84ad}
 footer{padding:44px 0;border-top:1px solid var(--line);color:#7d84ad;font-size:.88rem;text-align:center}
 @media(max-width:800px){nav ul{display:none}.player,.kit,.about{grid-template-columns:1fr}.player,.kit{padding:32px 22px}.photo{max-width:220px;margin:auto}}
 @media(prefers-reduced-motion:reduce){canvas{display:none}}
+
+/* Menu: spread across the full width */
+.hero>.wrap{width:100%}
+nav{gap:32px;padding:28px 0}
+nav ul{gap:40px;margin-left:auto;margin-right:16px}
+nav ul a{font-size:1rem;letter-spacing:.02em;padding:6px 2px}
+.logo,nav .btn{flex-shrink:0;white-space:nowrap}
+@media(max-width:1000px){nav ul{gap:24px}}
+/* Card scenes */
+.art{height:180px}
+.art::before{content:"";position:absolute;inset:0;opacity:.85;background-image:radial-gradient(1px 1px at 12% 20%,#fff,transparent),radial-gradient(1.5px 1.5px at 28% 42%,#fff,transparent),radial-gradient(1px 1px at 47% 14%,#fff,transparent),radial-gradient(1px 1px at 63% 36%,#fff,transparent),radial-gradient(1.5px 1.5px at 82% 18%,#fff,transparent),radial-gradient(1px 1px at 91% 48%,#fff,transparent),radial-gradient(1px 1px at 38% 28%,#fff,transparent)}
+.a1{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 100' preserveAspectRatio='none'%3E%3Cpath d='M0 60 L60 20 L110 50 L170 5 L240 55 L300 18 L400 58 V100 H0Z' fill='%23162055'/%3E%3Crect y='62' width='400' height='38' fill='%23243a8a'/%3E%3Cpath d='M150 72 H250 M170 82 H230' stroke='%23f5e6c8' stroke-opacity='.35' stroke-width='2'/%3E%3C/svg%3E") bottom/100% 55% no-repeat,linear-gradient(180deg,#141d52,#2d3f94 75%,#5868c4)}
+.a2{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 100' preserveAspectRatio='none'%3E%3Cpath d='M0 45 Q100 5 200 40 T400 30 V100 H0Z' fill='%233a1868'/%3E%3Cpath d='M0 70 Q120 35 240 65 T400 55 V100 H0Z' fill='%231f0b3d'/%3E%3C/svg%3E") bottom/100% 50% no-repeat,linear-gradient(180deg,#1d0f42,#5b2a86 55%,#c26fa8)}
+.a3{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 100' preserveAspectRatio='none'%3E%3Cpath d='M0 30 Q50 18 100 30 T200 30 T300 30 T400 30 V100 H0Z' fill='%23164a70'/%3E%3Cpath d='M0 55 Q50 43 100 55 T200 55 T300 55 T400 55 V100 H0Z' fill='%230e3354'/%3E%3Cpath d='M0 78 Q50 68 100 78 T200 78 T300 78 T400 78 V100 H0Z' fill='%23081f38'/%3E%3C/svg%3E") bottom/100% 50% no-repeat,linear-gradient(180deg,#050d26,#0e2a50 60%,#1c5672)}  
 </style>
 </head>
 <body>
