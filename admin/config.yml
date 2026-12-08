@@ -1,0 +1,54 @@
+backend:
+  name: github
+  repo: meltlean/unwindadhd
+  branch: main
+
+media_folder: audio
+public_folder: /audio
+
+collections:
+  - name: content
+    label: Site content
+    files:
+      - name: sessions
+        label: Resets
+        file: content/sessions.json
+        fields:
+          - name: sessions
+            label: Sessions
+            widget: list
+            summary: "{{fields.title}}"
+            fields:
+              - {name: title, label: Title, widget: string}
+              - name: category
+                label: Category
+                widget: select
+                options:
+                  - {label: "Overwhelm", value: reset}
+                  - {label: "Can't start", value: focus}
+                  - {label: "Racing thoughts", value: sleep}
+              - {name: length, label: "Length (like 1:03)", widget: string}
+              - {name: description, label: Short description, widget: text}
+              - {name: audio, label: Audio file, widget: file, required: false}
+              - {name: transcript, label: Transcript, widget: text}
+              - name: art
+                label: Card background
+                widget: select
+                default: a1
+                options:
+                  - {label: "Moonlit blue", value: a1}
+                  - {label: "Violet dusk", value: a2}
+                  - {label: "Deep ocean", value: a3}
+      - name: focus
+        label: Focus playlists
+        file: content/focus.json
+        fields:
+          - name: tracks
+            label: Tracks
+            widget: list
+            summary: "{{fields.title}}"
+            fields:
+              - {name: title, label: Title, widget: string}
+              - {name: description, label: Description, widget: text}
+              - {name: access, label: Access, widget: select, options: [Free, Library]}
+              - {name: audio, label: "Audio file (free tracks only)", widget: file, required: false}
