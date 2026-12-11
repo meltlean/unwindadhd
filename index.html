@@ -23,12 +23,12 @@
 <meta name='twitter:image' content='https://unwindadhd.com/og-image.png'>
 <link href='https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;1,9..144,300&family=Inter:wght@400;500;600&display=swap' rel='stylesheet'>
 <style>
-:root{--night:#0f1230;--ink:#f3f1ff;--soft:#bcbadf;--lav:#dcd5ff;--violet:#a78bfa;--amber:#f6c177;--glass:rgba(255,255,255,.06);--line:rgba(255,255,255,.14);--r:24px}
+:root{--night:#0f1230;--ink:#f3f1ff;--soft:#bcbadf;--lav:#dcd5ff;--peach:#ffd3b8;--sky:#cde6fb;--deep:#1d1650;--violet:#a78bfa;--amber:#f6c177;--glass:rgba(255,255,255,.06);--line:rgba(255,255,255,.14);--r:24px}
 *{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
 body{font-family:Inter,system-ui,sans-serif;color:var(--ink);background:var(--night);line-height:1.65;overflow-x:hidden}
 #sky{position:fixed;inset:0;z-index:-2;background:radial-gradient(ellipse at 15% 40%,#2c2468 0%,transparent 55%),radial-gradient(ellipse at 85% 65%,#3b1f5e 0%,transparent 50%),linear-gradient(180deg,#1d1b4d,#121436 55%,#0b1026)}
-.hero-bg{position:absolute;top:0;left:0;right:0;height:max(100vh,760px);z-index:-1;background:linear-gradient(180deg,rgba(15,18,48,.2) 0%,rgba(15,18,48,.1) 40%,rgba(29,27,77,.6) 78%,#1d1b4d 100%),url('/hero.jpg') center 40%/cover no-repeat,linear-gradient(180deg,#5a4b9a,#c07a9a 45%,#2b2a5e)}
+.hero-bg{position:absolute;top:0;left:0;right:0;height:max(100vh,760px);z-index:-1;background:linear-gradient(180deg,rgba(15,18,48,.2) 0%,rgba(15,18,48,.1) 40%,rgba(29,27,77,.6) 78%,#1d1b4d 100%),url('hero.jpg') center 40%/cover no-repeat,linear-gradient(180deg,#5a4b9a,#c07a9a 45%,#2b2a5e)}
 canvas{position:fixed;inset:0;z-index:0;pointer-events:none}
 header,section,footer{position:relative;z-index:1}
 h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:400;line-height:1.12}
@@ -42,10 +42,21 @@ nav{display:flex;justify-content:space-between;align-items:center;gap:32px;paddi
 .links a:hover{opacity:1}
 .links .pill{opacity:1;background:rgba(255,255,255,.16);border:1px solid var(--line);backdrop-filter:blur(8px);padding:9px 20px;border-radius:999px;font-weight:500}
 .hero{min-height:max(100vh,760px);display:flex;flex-direction:column}
-.hero-in{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 24px 150px}
-.eyebrow{font-size:.82rem;font-weight:600;letter-spacing:.32em;text-transform:uppercase;color:rgba(255,255,255,.82);margin-bottom:22px}
-.hero h1{font-size:clamp(2.8rem,7.5vw,5.6rem);max-width:950px;margin-bottom:26px;text-shadow:0 2px 30px rgba(20,10,60,.35)}
-.hero p{font-size:clamp(1.05rem,2vw,1.3rem);max-width:640px;color:rgba(255,255,255,.9);margin-bottom:38px;text-shadow:0 1px 16px rgba(20,10,60,.55)}
+.hero-in{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 24px 150px}
+.hero-in::before{content:'';position:absolute;inset:4% 0 18%;z-index:-1;background:radial-gradient(ellipse 60% 55% at 50% 50%,rgba(15,12,48,.42),transparent 75%);pointer-events:none}
+.eyebrow{font-size:.82rem;font-weight:600;letter-spacing:.32em;text-transform:uppercase;color:rgba(255,255,255,.88);margin-bottom:22px;text-shadow:0 1px 12px rgba(20,10,60,.6)}
+.hero h1{font-size:clamp(2.6rem,7vw,5.2rem);max-width:950px;margin-bottom:20px;text-shadow:0 2px 30px rgba(20,10,60,.5),0 1px 3px rgba(20,10,60,.35)}
+.hero p{font-size:clamp(1.05rem,2vw,1.3rem);max-width:640px;color:#fff;margin-bottom:34px;text-shadow:0 1px 16px rgba(20,10,60,.75),0 1px 3px rgba(20,10,60,.5)}
+.choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;width:100%;max-width:820px}
+.choice{display:flex;align-items:center;justify-content:center;gap:10px;min-height:62px;padding:14px 22px;border-radius:999px;font:600 1.08rem/1.2 Inter,sans-serif;color:var(--deep);text-decoration:none;cursor:pointer;transition:transform .25s,box-shadow .25s}
+.choice svg{flex:none;width:22px;height:22px}
+.choice:hover{transform:translateY(-2px)}
+.choice.peach{background:var(--peach);box-shadow:0 0 34px rgba(255,211,184,.45)}
+.choice.lav{background:var(--lav);box-shadow:0 0 34px rgba(220,213,255,.5)}
+.choice.blue{background:var(--sky);box-shadow:0 0 34px rgba(205,230,251,.45)}
+.choice:focus-visible{box-shadow:0 0 0 7px rgba(16,12,52,.9)}
+.hero .note{font-size:1rem;font-weight:500;margin:24px 0 0;color:#fff}
+a:focus-visible,button:focus-visible,summary:focus-visible,audio:focus-visible,input:focus-visible,h3:focus-visible{outline:3px solid #fff;outline-offset:3px;box-shadow:0 0 0 7px rgba(16,12,52,.9)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;border:0;cursor:pointer;padding:16px 30px;border-radius:999px;font:600 1.05rem Inter,sans-serif;text-decoration:none;transition:.25s;background:var(--lav);color:#1d1650;box-shadow:0 0 40px rgba(220,213,255,.45)}
 .btn:hover{transform:translateY(-2px);box-shadow:0 0 56px rgba(220,213,255,.65)}
 .btn.amber{background:var(--amber);color:#2a1d05;box-shadow:0 0 30px rgba(246,193,119,.3)}
@@ -58,18 +69,29 @@ section{padding:90px 0}
 .rowhead{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-bottom:26px}
 .rowhead h2{font-size:clamp(1.7rem,3.5vw,2.2rem)}
 .count{color:var(--soft);font-size:.95rem}
+.picked{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;margin:-8px 0 22px}
+.picked[hidden]{display:none}
+.picked p{font-size:1.05rem}
+.picked .btn{padding:12px 22px;font-size:1rem;min-height:48px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:28px}
 .card{background:rgba(44,38,108,.55);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;transition:.3s}
 .card:hover{transform:translateY(-4px);border-color:rgba(220,213,255,.45)}
 .art{height:220px;position:relative;background-size:cover;background-position:center}
-.a1{background-image:url('/lake.jpg'),linear-gradient(180deg,#1e2a6b,#6d7fd6)}
-.a2{background-image:url('/fern.jpg'),linear-gradient(180deg,#1e4a2a,#7fae6a)}
-.a3{background-image:url('/ocean.jpg'),linear-gradient(180deg,#f3c6c0,#5f86a8)}
+.a1{background-image:url('lake.jpg'),linear-gradient(180deg,#1e2a6b,#6d7fd6)}
+.a2{background-image:url('fern.jpg'),linear-gradient(180deg,#1e4a2a,#7fae6a)}
+.a3{background-image:url('ocean.jpg'),linear-gradient(180deg,#f3c6c0,#5f86a8)}
 .dur{position:absolute;bottom:14px;left:16px;background:rgba(0,0,0,.45);backdrop-filter:blur(6px);padding:3px 10px;border-radius:8px;font-size:.82rem}
 .body{padding:24px;display:flex;flex-direction:column;gap:12px;flex:1}
 .kind{font-size:.88rem;font-weight:500;color:var(--soft)}
 .body h3{font-size:1.65rem}
+.body h3:focus{outline:none}
+.len{font-size:.95rem;font-weight:600;color:var(--lav);margin-top:-6px}
 .body p{color:var(--soft)}
+.grid.solo{grid-template-columns:minmax(0,1fr)}
+.card.chosen{border-color:rgba(220,213,255,.6);box-shadow:0 0 50px rgba(167,139,250,.25)}
+@media(min-width:720px){.grid.solo .card{flex-direction:row}.grid.solo .art{flex:0 0 42%;height:auto;min-height:300px}.grid.solo .body{padding:32px 36px;justify-content:center}.grid.solo audio{margin-top:6px}}
+@media(max-width:719px){.grid.solo .art{height:120px}.picked{margin:-4px 0 16px;gap:10px}.picked p{font-size:1rem}}
 .listen{width:100%;justify-content:space-between;padding:13px 22px;font-size:1rem;margin-top:auto;box-shadow:none}
 audio{width:100%;margin-top:auto}
 details{font-size:.9rem;color:var(--soft)}
@@ -120,7 +142,42 @@ input::placeholder{color:#8a8fb8}
 .faq details{background:var(--glass);border:1px solid var(--line);border-radius:16px;padding:18px 22px;margin-bottom:12px;font-size:1rem}
 footer{padding:44px 0;border-top:1px solid var(--line);color:#8a8fb8;font-size:.88rem;text-align:center}
 @media(max-width:860px){.links li.hide{display:none}.player,.kit{grid-template-columns:1fr}.player,.kit{padding:32px 22px}.rowhead{flex-direction:column}}
-@media(prefers-reduced-motion:reduce){canvas{display:none}}
+@media(max-width:640px){.hero-in{padding:28px 20px 130px}.eyebrow{font-size:.72rem;letter-spacing:.2em}.choices{grid-template-columns:minmax(0,1fr);max-width:420px;gap:12px}.choice{min-height:58px}nav{gap:12px}.logo{font-size:1.35rem;gap:8px}.links .pill{padding:8px 14px;font-size:.95rem}.hero-in::before{inset:0 0 12%;background:radial-gradient(ellipse 85% 60% at 50% 48%,rgba(15,12,48,.5),transparent 80%)}}
+@media(prefers-reduced-motion:reduce){canvas{display:none}html{scroll-behavior:auto}.choice,.btn,.card{transition:none}.choice:hover,.btn:hover,.card:hover{transform:none}}
+/* Quick tools */
+.tools3{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px}
+.tool3{background:rgba(44,38,108,.45);border:1px solid var(--line);border-radius:var(--r);padding:28px 26px;display:flex;flex-direction:column;gap:14px}
+.tool3 h3{font-size:1.5rem}
+.tool3 .why{color:var(--soft);font-size:.95rem}
+.tool3 .row{display:flex;flex-wrap:wrap;gap:8px}
+.tool3 .chip{border:1px solid var(--line);min-height:44px;padding:8px 16px;font-size:.95rem}
+.tool3 .ctas .btn{min-height:48px;padding:12px 24px;font-size:1rem}
+.vt-face{position:relative;width:min(220px,70vw);aspect-ratio:1;margin:6px auto;border-radius:50%;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 2px var(--line)}
+.vt-disc{position:absolute;inset:10px;border-radius:50%;background:conic-gradient(var(--peach) calc(var(--p,1)*360deg),transparent 0)}
+.vt-time{position:absolute;left:25%;top:25%;width:50%;height:50%;border-radius:50%;display:grid;place-items:center;background:rgba(29,22,80,.82);font-family:Fraunces,serif;font-size:2.2rem;color:#fff}
+.vt-custom{display:flex;align-items:center;gap:8px;color:var(--soft);font-size:.95rem}
+.vt-custom input{width:84px;padding:10px 12px;font-size:16px}
+.bx-stage{position:relative;display:grid;place-items:center;height:240px}
+.bx-ring{width:200px;height:200px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,rgba(205,230,251,.55),rgba(167,139,250,.25));box-shadow:0 0 50px rgba(205,230,251,.35);transform:scale(.55);transition-property:transform;transition-timing-function:ease-in-out}
+.bx-ring.big{transform:scale(1)}
+.bx-say{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font:600 1.15rem Inter,sans-serif;color:#fff;text-align:center;line-height:1.3;text-shadow:0 1px 10px rgba(20,10,60,.7);padding:0 20px}
+.bx-say span{display:block;font-family:Fraunces,serif;font-size:2rem;font-weight:400}
+.bx-bar{height:6px;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden}
+.bx-bar i{display:block;height:100%;width:0;background:var(--sky)}
+.bd-text{width:100%;min-height:140px;resize:vertical;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--ink);font:16px/1.5 Inter,sans-serif}
+.bd-text::placeholder{color:#8a8fb8}
+.bd-box{display:flex;align-items:center;gap:12px;color:var(--soft);font-size:.95rem}
+.bd-box svg{flex:none;width:34px;height:34px;color:var(--lav)}
+.bd-box.got svg{animation:bdpop .6s ease}
+@keyframes bdpop{40%{transform:scale(1.25) rotate(-6deg)}}
+.bd-fly{animation:bdfly .7s ease forwards}
+@keyframes bdfly{to{opacity:0;transform:translateY(40px) scale(.6)}}
+.bd-list{list-style:none;display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.bd-list li{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;background:rgba(255,255,255,.06);border-radius:12px;padding:10px 12px;color:var(--ink);font-size:.95rem;white-space:pre-wrap;overflow-wrap:anywhere}
+.bd-list button{flex:none;border:0;background:transparent;color:var(--soft);cursor:pointer;font:500 .85rem Inter,sans-serif;min-height:32px;padding:0 6px}
+.linkish{border:0;background:none;color:var(--lav);font:500 .95rem Inter,sans-serif;cursor:pointer;text-decoration:underline;min-height:40px}
+footer a{color:var(--soft)}
+@media(prefers-reduced-motion:reduce){.bx-ring{transition:none!important;transform:scale(.8)!important}.bd-fly,.bd-box.got svg{animation:none}}
 .player,.kit,.price,.track,.card,.filterbar{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 .player{background:rgba(44,38,108,.45)}
 </style>
@@ -136,6 +193,7 @@ footer{padding:44px 0;border-top:1px solid var(--line);color:#8a8fb8;font-size:.
       <a class='logo' href='#'><svg width='26' height='26' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><path d='M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z'/><path d='M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12'/></svg>Unwind <span>ADHD</span></a>
       <ul class='links'>
         <li class='hide'><a href='#sessions'>Sessions</a></li>
+        <li class='hide'><a href='#tools'>Tools</a></li>
         <li class='hide'><a href='#focus'>Focus</a></li>
         <li class='hide'><a href='#pricing'>Pricing</a></li>
         <li><a class='pill' href='#kit'>Free Reset Kit</a></li>
@@ -144,9 +202,14 @@ footer{padding:44px 0;border-top:1px solid var(--line);color:#8a8fb8;font-size:.
   </div>
   <div class='hero-in'>
     <span class='eyebrow'>Short · Fidget-friendly · No guilt</span>
-    <h1>Meditation that works with your brain.</h1>
-    <p>Sessions in 1 to 3 minutes for when you're overwhelmed, can't get started, or can't switch off at night. Fidgeting allowed. Streaks optional.</p>
-    <a class='btn' href='#sessions' onclick="pick('reset')">I'm overwhelmed — reset now</a>
+    <h1>What does your brain need?</h1>
+    <p>Pick what feels true right now. I’ve got a short session for you.</p>
+    <div class='choices' role='group' aria-label='Choose what you need right now'>
+      <a class='choice peach' href='#sessions' data-choice='start'><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M12 21v-8'/><path d='M12 13c0-4 3-6 7-6 0 4-3 6-7 6Z'/><path d='M12 15c0-3-2-5-6-5 0 3 2 5 6 5Z'/></svg>Help me start</a>
+      <a class='choice lav' href='#sessions' data-choice='minute'><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M3 8h11a3 3 0 1 0-3-3'/><path d='M3 12h15a3 3 0 1 1-3 3'/><path d='M3 16h7'/></svg>I need a minute</a>
+      <a class='choice blue' href='#sessions' data-choice='wind'><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z'/></svg>Help me wind down</a>
+    </div>
+    <p class='note'>Fidgeting allowed. Streaks optional.</p>
   </div>
 </header>
 
@@ -158,8 +221,60 @@ footer{padding:44px 0;border-top:1px solid var(--line);color:#8a8fb8;font-size:.
       <button class='chip' data-f='focus'>Get started</button>
       <button class='chip' data-f='sleep'>Racing thoughts</button>
     </div>
-    <div class='rowhead'><h2>What does your brain need?</h2><span class='count' id='count'></span></div>
+    <div class='rowhead' id='list-head'><h2>Choose a short session</h2><span class='count' id='count'></span></div>
+    <div class='picked' id='picked' hidden>
+      <p>Here’s your session. Press play whenever you’re ready.</p>
+      <button class='btn ghost' id='show-all' type='button'>← Show all sessions</button>
+    </div>
+    <p class='sr' id='status' aria-live='polite'></p>
     <div class='grid' id='session-grid'></div>
+  </div>
+</section>
+
+<section id='tools'>
+  <div class='wrap'>
+    <div class='head'><span class='tag'>Quick tools</span><h2>Little helpers for busy brains.</h2><p>Free, no sign-up. Everything stays on your device.</p></div>
+    <div class='tools3'>
+
+      <div class='tool3' id='vt'>
+        <h3>Visual timer</h3>
+        <p class='why'>Watch time shrink instead of reading numbers. Start with two minutes if you’re stuck.</p>
+        <div class='vt-face' aria-hidden='true'><div class='vt-disc' id='vt-disc'></div><div class='vt-time' id='vt-time'>2:00</div></div>
+        <div class='row' role='group' aria-label='Timer length'>
+          <button class='chip on' data-m='2'>Just start · 2 min</button>
+          <button class='chip' data-m='5'>5 min</button>
+          <button class='chip' data-m='10'>10 min</button>
+          <button class='chip' data-m='15'>15 min</button>
+        </div>
+        <label class='vt-custom'>Or set minutes <input type='number' id='vt-min' min='1' max='120' inputmode='numeric' placeholder='20'></label>
+        <div class='ctas'><button class='btn amber' id='vt-go' type='button'>▶ Start</button><button class='btn ghost' id='vt-reset' type='button'>Reset</button></div>
+        <p class='sr' id='vt-status' aria-live='polite'></p>
+      </div>
+
+      <div class='tool3' id='bx'>
+        <h3>Box breathing</h3>
+        <p class='why'>A quiet reset when you can’t play audio. Follow the circle for about a minute.</p>
+        <div class='bx-stage'><div class='bx-ring' id='bx-ring' aria-hidden='true'></div><p class='bx-say' id='bx-say' aria-live='polite'>Ready when you are</p></div>
+        <div class='bx-bar' aria-hidden='true'><i id='bx-bar'></i></div>
+        <div class='row' role='group' aria-label='Breathing pattern'>
+          <button class='chip on' data-pat='box'>Box · 4-4-4-4</button>
+          <button class='chip' data-pat='calm'>Calm · in 4, out 6</button>
+        </div>
+        <div class='ctas'><button class='btn' id='bx-go' type='button'>▶ Start</button></div>
+      </div>
+
+      <div class='tool3' id='bd'>
+        <h3>Brain dump</h3>
+        <p class='why'>Type everything that’s buzzing around, then put it in the box. It’ll be there later.</p>
+        <label class='sr' for='bd-text'>What’s on your mind</label>
+        <textarea class='bd-text' id='bd-text' placeholder='Email Sam back, buy oat milk, that weird thing I said in 2014…'></textarea>
+        <div class='ctas'><button class='btn' id='bd-put' type='button'>Put it in the box</button></div>
+        <div class='bd-box' id='bd-box'><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M3 8l9-4 9 4-9 4-9-4Z'/><path d='M3 8v8l9 4 9-4V8'/><path d='M12 12v8'/></svg><span id='bd-count' aria-live='polite'>Your box is empty.</span></div>
+        <details id='bd-open'><summary>Open the box</summary><ul class='bd-list' id='bd-list'></ul><button class='linkish' id='bd-empty' type='button'>Empty the box</button></details>
+        <p class='small'>Saved only in this browser. Nothing is sent to us.</p>
+      </div>
+
+    </div>
   </div>
 </section>
 
@@ -254,9 +369,17 @@ footer{padding:44px 0;border-top:1px solid var(--line);color:#8a8fb8;font-size:.
   </div>
 </section>
 
-<footer><div class='wrap'>© 2026 Unwind ADHD · unwindadhd.com<br>Support for focus and calm, not a medical treatment.</div></footer>
+<footer><div class='wrap'>© 2026 Unwind ADHD · unwindadhd.com · <a href='privacy.html'>Privacy</a> · <a href='terms.html'>Terms</a><br>Support for focus and calm, not a medical treatment.</div></footer>
 
 <script>
+/* Which session each homepage choice opens. Match the title exactly as it appears in the editor.
+   When "Send the email you've been putting off" is recorded, change the 'start' line to that title. */
+var CHOICES={
+  start:'Just start the tiny thing',
+  minute:'60-second overwhelm reset',
+  wind:'Put your thoughts in the box'
+};
+
 /* Fireflies */
 var cv=document.getElementById('flies'),cx=cv.getContext('2d'),W,H,flies=[];
 function size(){W=cv.width=window.innerWidth;H=cv.height=window.innerHeight}
@@ -268,23 +391,47 @@ draw();
 /* Helpers */
 function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined&&text!==null)e.textContent=text;return e}
 var kinds={reset:'Reset · Guided meditation',focus:'Focus · Guided meditation',sleep:'Sleep · Guided meditation'};
+function secs(len){var m=/^(\d+):(\d{1,2})$/.exec(String(len||'').trim());return m?parseInt(m[1],10)*60+parseInt(m[2],10):null}
+function clockLen(len){var s=secs(len);if(s===null)return len||'';var r=s%60;return Math.floor(s/60)+':'+(r<10?'0':'')+r}
+function wordsLen(len){var s=secs(len);if(s===null)return len||'';var m=Math.floor(s/60),r=s%60;if(!m)return r+' sec';return m+' min'+(r?' '+r+' sec':'')}
 
 /* Session filters */
-var chips=document.querySelectorAll('.filterbar .chip');
-function pick(f){var shown=0;chips.forEach(function(c){c.classList.toggle('on',c.getAttribute('data-f')===f)});document.querySelectorAll('.card').forEach(function(c){var ok=(f==='all'||c.getAttribute('data-cat')===f);c.style.display=ok?'':'none';if(ok)shown++});document.getElementById('count').textContent=shown+(shown===1?' session':' sessions')}
-chips.forEach(function(c){c.onclick=function(){pick(c.getAttribute('data-f'))}});
+var chips=document.querySelectorAll('.filterbar .chip'),grid=document.getElementById('session-grid'),pickedBar=document.getElementById('picked'),statusEl=document.getElementById('status'),loaded=false,pending=null;
+function setCount(n){document.getElementById('count').textContent=n+(n===1?' session':' sessions')}
+function clearChoice(){grid.classList.remove('solo');pickedBar.hidden=true;document.querySelectorAll('.card.chosen').forEach(function(c){c.classList.remove('chosen')})}
+function pick(f){var shown=0;chips.forEach(function(c){c.classList.toggle('on',c.getAttribute('data-f')===f)});document.querySelectorAll('.card').forEach(function(c){var ok=(f==='all'||c.getAttribute('data-cat')===f);c.style.display=ok?'':'none';if(ok)shown++});setCount(shown)}
+chips.forEach(function(c){c.onclick=function(){clearChoice();pick(c.getAttribute('data-f'))}});
+
+/* Homepage choices: show just that session with its title, runtime and player together */
+function choose(key){
+  if(!loaded){pending=key;document.getElementById('sessions').scrollIntoView();return}
+  var title=(CHOICES[key]||'').toLowerCase(),card=null;
+  document.querySelectorAll('.card').forEach(function(c){if(c.getAttribute('data-title')===title)card=c});
+  if(!card){clearChoice();pick('all');document.getElementById('sessions').scrollIntoView();return}
+  clearChoice();
+  document.querySelectorAll('.card').forEach(function(c){c.style.display=c===card?'':'none'});
+  chips.forEach(function(c){c.classList.toggle('on',c.getAttribute('data-f')===card.getAttribute('data-cat'))});
+  setCount(1);grid.classList.add('solo');card.classList.add('chosen');pickedBar.hidden=false;
+  var h=card.querySelector('h3');
+  statusEl.textContent='Showing '+h.textContent+', '+card.getAttribute('data-len')+'. Press play when you’re ready.';
+  (matchMedia('(max-width:719px)').matches?pickedBar:document.getElementById('list-head')).scrollIntoView({block:'start'});
+  h.focus({preventScroll:true});
+}
+document.querySelectorAll('.choice').forEach(function(a){a.onclick=function(e){e.preventDefault();choose(a.getAttribute('data-choice'))}});
+document.getElementById('show-all').onclick=function(){clearChoice();pick('all');statusEl.textContent='Showing all sessions.';document.getElementById('list-head').querySelector('h2').setAttribute('tabindex','-1');document.getElementById('list-head').querySelector('h2').focus()};
 
 /* Build cards from the editor's content */
 function sessionCard(x){
-  var card=el('article','card');card.setAttribute('data-cat',x.category||'');
+  var card=el('article','card');card.setAttribute('data-cat',x.category||'');card.setAttribute('data-title',String(x.title||'').trim().toLowerCase());card.setAttribute('data-len',wordsLen(x.length));
   var art=el('div','art '+(x.art||'a1'));
   if(x.image){art.style.backgroundImage="url('"+x.image+"')"}
-  art.appendChild(el('span','dur',x.length||''));card.appendChild(art);
+  art.appendChild(el('span','dur',clockLen(x.length)));card.appendChild(art);
   var body=el('div','body');
   body.appendChild(el('span','kind',kinds[x.category]||''));
-  body.appendChild(el('h3','',x.title||''));
+  var h=el('h3','',x.title||'');h.setAttribute('tabindex','-1');body.appendChild(h);
+  if(x.length)body.appendChild(el('span','len',wordsLen(x.length)));
   body.appendChild(el('p','',x.description||''));
-  if(x.audio){var a=el('audio');a.controls=true;a.preload='none';a.src=x.audio;body.appendChild(a)}
+  if(x.audio){var a=el('audio');a.controls=true;a.preload='none';a.src=x.audio;a.setAttribute('aria-label','Play '+(x.title||'session'));body.appendChild(a)}
   else{var b=el('button','btn listen');b.appendChild(el('span','label','▶ Listen'));b.appendChild(el('span','','↗'));body.appendChild(b)}
   var d=el('details');d.appendChild(el('summary','','Read session transcript'));d.appendChild(el('p','t',x.transcript||''));body.appendChild(d);
   card.appendChild(body);return card}
@@ -294,8 +441,11 @@ function trackCard(t){
   c.appendChild(el('h3','',t.title||''));c.appendChild(el('p','',t.description||''));
   if(t.access==='Free'&&t.audio){var a=el('audio');a.controls=true;a.preload='none';a.src=t.audio;c.appendChild(a)}
   return c}
-fetch('/content/sessions.json').then(function(r){return r.json()}).then(function(s){var g=document.getElementById('session-grid');g.innerHTML='';(s.sessions||[]).forEach(function(x){g.appendChild(sessionCard(x))});pick('all');wireListen()}).catch(function(e){console.log('Sessions could not load',e)});
-fetch('/content/focus.json').then(function(r){return r.json()}).then(function(f){var g=document.getElementById('track-grid');g.innerHTML='';(f.tracks||[]).forEach(function(t){g.appendChild(trackCard(t))})}).catch(function(e){console.log('Tracks could not load',e)});
+fetch('content/sessions.json').then(function(r){return r.json()}).then(function(s){grid.innerHTML='';(s.sessions||[]).forEach(function(x){grid.appendChild(sessionCard(x))});loaded=true;pick('all');wireListen();if(pending){var p=pending;pending=null;choose(p)}}).catch(function(e){console.log('Sessions could not load',e)});
+fetch('content/focus.json').then(function(r){return r.json()}).then(function(f){var g=document.getElementById('track-grid');g.innerHTML='';(f.tracks||[]).forEach(function(t){g.appendChild(trackCard(t))})}).catch(function(e){console.log('Tracks could not load',e)});
+
+/* Only one recording plays at a time */
+document.addEventListener('play',function(e){document.querySelectorAll('audio').forEach(function(a){if(a!==e.target)a.pause()})},true);
 
 /* Read-aloud until real audio is uploaded */
 function wireListen(){
@@ -321,6 +471,69 @@ show();
 
 /* Sign-up placeholder until an email service is connected */
 function join(f){f.querySelector('.ok').style.display='block';f.querySelector('button').style.display='none';return false}
+
+/* ---------- Quick tools ---------- */
+var calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+var baseTitle=document.title;
+
+/* Visual timer: a shrinking disc, accurate even if the tab is in the background */
+(function(){
+  var disc=document.getElementById('vt-disc'),time=document.getElementById('vt-time'),go=document.getElementById('vt-go'),st=document.getElementById('vt-status'),inp=document.getElementById('vt-min');
+  var chipsV=document.querySelectorAll('#vt .chip'),total=120,left=120,end=0,iv=null;
+  function fmt(s){s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+pad(s%60)}
+  function paint(){disc.style.setProperty('--p',total?left/total:0);time.textContent=fmt(left);if(iv)document.title=fmt(left)+' left · Unwind ADHD'}
+  function stop(){clearInterval(iv);iv=null;go.textContent='▶ Start';document.title=baseTitle}
+  function set(min){stop();total=left=Math.round(min*60);paint()}
+  chipsV.forEach(function(c){c.onclick=function(){chipsV.forEach(function(x){x.classList.toggle('on',x===c)});inp.value='';set(parseFloat(c.dataset.m))}});
+  inp.onchange=function(){var m=parseFloat(inp.value);if(m>0&&m<=120){chipsV.forEach(function(x){x.classList.remove('on')});set(m)}};
+  go.onclick=function(){
+    if(iv){left=(end-Date.now())/1000;stop();paint();st.textContent='Paused.';return}
+    if(left<=0)left=total;
+    end=Date.now()+left*1000;go.textContent='❚❚ Pause';st.textContent='Timer started: '+fmt(left)+'.';
+    iv=setInterval(function(){left=(end-Date.now())/1000;if(left<=0){left=0;stop();paint();chime();st.textContent='Time’s up. Nice work.';time.textContent='Done!';return}paint()},250);paint()};
+  document.getElementById('vt-reset').onclick=function(){stop();left=total;paint();st.textContent='Timer reset.'};
+  paint();
+})();
+
+/* Box breathing: the circle grows as you breathe in and shrinks as you breathe out */
+(function(){
+  var ring=document.getElementById('bx-ring'),say=document.getElementById('bx-say'),bar=document.getElementById('bx-bar'),go=document.getElementById('bx-go');
+  var pats={box:[['Breathe in',4,1],['Hold',4,1],['Breathe out',4,0],['Hold',4,0]],calm:[['Breathe in',4,1],['Breathe out',6,0]]};
+  var pat='box',timer=null,tick=null,cycles=0,MAX={box:4,calm:6};
+  var chipsB=document.querySelectorAll('#bx .chip');
+  chipsB.forEach(function(c){c.onclick=function(){chipsB.forEach(function(x){x.classList.toggle('on',x===c)});pat=c.dataset.pat;if(timer)stopB('Ready when you are')}});
+  function stopB(msg){clearTimeout(timer);clearInterval(tick);timer=tick=null;ring.classList.remove('big');ring.style.transitionDuration='1.2s';bar.style.width='0';say.textContent=msg;go.textContent='▶ Start'}
+  function phase(i){
+    var steps=pats[pat];if(i>=steps.length){i=0;cycles++}
+    if(cycles>=MAX[pat]){stopB('All done. How do you feel?');return}
+    var s=steps[i],n=s[1];
+    ring.style.transitionDuration=(s[0]==='Hold'?0.3:n)+'s';ring.classList.toggle('big',!!s[2]);
+    say.innerHTML='';say.appendChild(document.createTextNode(s[0]));var num=document.createElement('span');num.textContent=n;say.appendChild(num);
+    clearInterval(tick);tick=setInterval(function(){n--;if(n>0)num.textContent=n},1000);
+    var doneSteps=cycles*steps.length+i,all=MAX[pat]*steps.length;bar.style.width=Math.round(doneSteps/all*100)+'%';
+    timer=setTimeout(function(){phase(i+1)},s[1]*1000)}
+  go.onclick=function(){if(timer){stopB('Paused. Start again anytime.');return}cycles=0;go.textContent='■ Stop';phase(0)};
+})();
+
+/* Brain dump: kept in this browser only */
+(function(){
+  var KEY='unwind.brainbox.v1',txt=document.getElementById('bd-text'),list=document.getElementById('bd-list'),count=document.getElementById('bd-count'),box=document.getElementById('bd-box');
+  function load(){try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return []}}
+  var items=load(),saved=true;
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(items));saved=true}catch(e){saved=false}}
+  function render(){
+    list.innerHTML='';
+    items.slice().reverse().forEach(function(it){var li=document.createElement('li'),t=document.createElement('span');t.textContent=it.t;var b=document.createElement('button');b.type='button';b.textContent='Remove';b.setAttribute('aria-label','Remove this thought');b.onclick=function(){items=items.filter(function(x){return x.id!==it.id});save();render()};li.appendChild(t);li.appendChild(b);list.appendChild(li)});
+    count.textContent=(items.length?items.length+(items.length===1?' thought':' thoughts')+' in your box.':'Your box is empty.')+(saved?'':' (This browser can’t save, so they’ll go when you close the page.)')}
+  document.getElementById('bd-put').onclick=function(){
+    var v=txt.value.trim();if(!v){txt.focus();return}
+    items.push({id:Date.now()+''+Math.random().toString(36).slice(2,6),t:v,at:new Date().toISOString()});save();
+    if(!calm){txt.classList.add('bd-fly');box.classList.remove('got');void box.offsetWidth;box.classList.add('got')}
+    setTimeout(function(){txt.value='';txt.classList.remove('bd-fly');render()},calm?0:650)};
+  document.getElementById('bd-empty').onclick=function(){if(!items.length)return;items=[];save();render()};
+  render();
+})();
 </script>
+<script src='site.js' defer></script>
 </body>
 </html>

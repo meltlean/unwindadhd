@@ -1,0 +1,30 @@
+/* Shared look for Unwind ADHD content pages (privacy, terms, and any page you add later) */
+:root{--night:#0f1230;--ink:#f3f1ff;--soft:#c3c1e4;--lav:#dcd5ff;--peach:#ffd3b8;--amber:#f6c177;--line:rgba(255,255,255,.14)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:17px/1.7 Inter,system-ui,sans-serif;color:var(--ink);background:linear-gradient(180deg,#1d1b4d,#121436 40%,#0b1026) fixed;min-height:100vh}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:400;line-height:1.15}
+a{color:var(--lav)}
+a:focus-visible,button:focus-visible{outline:3px solid #fff;outline-offset:3px;box-shadow:0 0 0 7px rgba(16,12,52,.9)}
+.top{max-width:1120px;margin:0 auto;padding:26px 24px;display:flex;justify-content:space-between;align-items:center;gap:16px}
+.logo{display:flex;align-items:center;gap:10px;font-family:Fraunces,serif;font-size:1.5rem;color:var(--ink);text-decoration:none;white-space:nowrap}
+.logo span{color:var(--lav)}
+.back{color:var(--soft);text-decoration:none;font-size:.95rem;white-space:nowrap}
+main{max-width:760px;margin:0 auto;padding:30px 24px 80px}
+main h1{font-size:clamp(2.3rem,6vw,3.4rem);margin-bottom:10px}
+.updated{color:var(--soft);font-size:.95rem;margin-bottom:28px}
+.lead{font-size:1.12rem;margin-bottom:12px}
+main h2{font-size:1.65rem;margin:40px 0 12px}
+main h3{font-size:1.2rem;margin:22px 0 8px}
+main p,main li{color:var(--soft)}
+main p{margin-bottom:14px}
+main ul{margin:0 0 16px 22px}
+main li{margin-bottom:6px}
+main strong{color:var(--ink);font-weight:600}
+.toc{display:flex;flex-wrap:wrap;gap:8px 18px;padding:16px 18px;border:1px solid var(--line);border-radius:16px;margin:18px 0 8px;font-size:.95rem}
+.callout{border:1px solid rgba(255,211,184,.5);background:rgba(255,211,184,.08);border-radius:18px;padding:18px 20px;margin:18px 0}
+.callout p{color:var(--ink);margin-bottom:8px}
+.callout p:last-child{margin-bottom:0}
+mark.fill{background:rgba(246,193,119,.22);color:var(--amber);border-bottom:2px dashed var(--amber);padding:0 4px;border-radius:4px}
+footer{border-top:1px solid var(--line);color:#8a8fb8;font-size:.88rem;text-align:center;padding:36px 24px}
+footer a{color:var(--soft)}
+@media(max-width:520px){body{font-size:16px}.logo{font-size:1.3rem}}

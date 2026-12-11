@@ -52,3 +52,28 @@ collections:
               - {name: description, label: Description, widget: text}
               - {name: access, label: Access, widget: select, options: [Free, Library]}
               - {name: audio, label: "Audio file (free tracks only)", widget: file, required: false}
+      - name: settings
+        label: Site settings (analytics and scripts)
+        file: content/settings.json
+        fields:
+          - name: ga_id
+            label: Google Analytics measurement ID
+            widget: string
+            required: false
+            hint: "Looks like G-ABC123XYZ. Find it in Google Analytics under Admin, Data streams. Leave empty to turn analytics off."
+          - name: consent_banner
+            label: Ask visitors before loading analytics and extra scripts
+            widget: boolean
+            required: false
+            default: false
+            hint: "Turn on if you have visitors in the EU or UK, or simply want to ask first."
+          - name: head_scripts
+            label: Extra code for every page (head)
+            widget: text
+            required: false
+            hint: "Paste code a tool tells you to put in the head of your site. It is added to every page."
+          - name: body_scripts
+            label: Extra code for every page (end of page)
+            widget: text
+            required: false
+            hint: "Paste code a tool tells you to put before the closing body tag, such as a chat widget."
