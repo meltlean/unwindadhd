@@ -45,12 +45,21 @@
   function track(name, params) { if (typeof window.gtag === 'function') window.gtag('event', name, params || {}); }
   document.addEventListener('click', function (e) {
     var c = e.target.closest && e.target.closest('.choice');
-    if (c) track('homepage_choice', { choice: c.textContent.trim() });
+    if (c) track('homepage_choice', { choice: (c.querySelector('strong') || c).textContent.trim() });
+  });
+  window.addEventListener('hashchange', function () {
+    var space = location.hash.slice(1);
+    if (space) track('open_space', { space: space });
   });
   document.addEventListener('play', function (e) {
-    var card = e.target.closest && e.target.closest('.card, .track');
-    var title = card && card.querySelector('h3') ? card.querySelector('h3').textContent : 'audio';
-    track('session_play', { session_title: title });
+    var t = e.target;
+    if (!t || t.id === 'background-audio') { track('background_sound_play', {}); return; }
+    var card = t.closest && t.closest('.s-card, .media-panel, .track-list li, .card, .track');
+    var h = card && card.querySelector('h2, h3, strong');
+    track('session_play', { session_title: h ? h.textContent.trim() : (t.getAttribute('aria-label') || 'audio') });
+  }, true);
+  document.addEventListener('submit', function (e) {
+    if (e.target && e.target.name === 'reset-kit') track('generate_lead', { form: 'reset-kit' });
   }, true);
 
   function askFirst(onYes) {

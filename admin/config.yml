@@ -56,6 +56,16 @@ collections:
         label: Site settings (analytics and scripts)
         file: content/settings.json
         fields:
+          - name: checkout_url
+            label: Library checkout link
+            widget: string
+            required: false
+            hint: "Paste your Stripe or Lemon Squeezy checkout link (starts with https://). Leave empty to show 'Get launch updates' instead."
+          - name: support_email
+            label: Contact email
+            widget: string
+            required: false
+            hint: "Shown as a Contact link in the footer, for example hello@unwindadhd.com."
           - name: ga_id
             label: Google Analytics measurement ID
             widget: string
