@@ -115,9 +115,17 @@ a.quick-card:hover{background:#ffffff15}
 .paid .s-art .lock{position:absolute;right:12px;top:12px;background:#ffd2b9;color:#2e1f3e;border-radius:100px;padding:3px 10px;font-size:.78rem;font-weight:800;letter-spacing:.02em}
 .paid .focus-tag{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:100px;background:#ffffff14;border:1px solid #ffffff26;font-size:.78rem;color:#efe7fb}
 .paid .narr{font-size:.86rem;color:#e7dcff}
-.paid .prev-label{font-size:.84rem;font-weight:700;color:#ffe2cf;margin-top:auto}
-.paid audio{margin-top:0!important}
+.paid .preview-box{margin-top:auto;border:1.5px solid #ffd2b9;border-radius:16px;padding:14px 14px 12px;background:linear-gradient(160deg,#ffd2b91f,#ffd2b90a);display:flex;flex-direction:column;gap:10px}
+.paid .prev-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0}
+.paid .prev-tag{background:#ffd2b9;color:#2e1f3e;border-radius:100px;padding:4px 11px;font-size:.74rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase;white-space:nowrap}
+.paid .prev-what{font-size:.9rem;font-weight:600;color:#fff1e8;line-height:1.35}
+.paid .preview-box audio{margin-top:0!important;width:100%}
+.paid .prev-end{margin:0;font-size:.9rem;font-weight:600;color:#2e1f3e;background:#ffe2cf;border-radius:12px;padding:10px 12px;line-height:1.4}
+.paid .preview-box details{margin-top:-2px}
 .paid .unlock{margin-top:6px;width:100%}
+.paid .unlock.nudge{background:#ffd2b9;color:#2e1f3e;border-color:#ffd2b9;box-shadow:0 0 0 4px #ffd2b955;transition:box-shadow .3s,background .3s}
+.s-art .len.full{font-weight:700}
+.nw{white-space:nowrap}
 .lib-cta{margin-top:22px;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;border:1px solid #ffd2b955;border-radius:20px;padding:18px 22px;background:linear-gradient(120deg,#3a2c5c,#4a3058)}
 .lib-cta p{margin:0;color:#f3ecff}
 .lib-cta p strong{color:var(--peach)}
@@ -374,7 +382,7 @@ input::placeholder,textarea::placeholder{color:#c5bbdb}
     </section>
 
     <section class="wrap band" id="library" aria-labelledby="library-title">
-      <div class="section-heading"><div><p class="eyebrow">The Unwind Library</p><h2 id="library-title">Longer sessions for when you have a little more time.</h2><p class="sub">Nine guided meditations, 5 to 21 minutes. Hear the first minute of each one free.</p></div></div>
+      <div class="section-heading"><div><p class="eyebrow">The Unwind Library</p><h2 id="library-title">Longer sessions for when you have a little more time.</h2><p class="sub">Nine guided meditations, 5 to 21 minutes. <strong>Each card has a free one-minute preview</strong> so you can hear the voice and the music first.</p></div></div>
       <div class="lib-grid" id="paid-grid"><p class="small-note">Loading the library…</p></div>
       <div class="lib-cta"><p><strong>All 9 sessions, $29 one time.</strong> Download them and keep them forever.</p><a class="btn kit-cta unlock-all" href="#kit" data-unlock>Get launch updates</a></div>
     </section>
@@ -713,18 +721,26 @@ function buildPaidLibrary() {
   const list = Array.isArray(paid.sessions) ? paid.sessions.filter(r => r && r.title) : [];
   if (!list.length) { document.querySelector('#library').hidden = true; return; }
   const narr = String(paid.narrator || '').trim();
-  grid.innerHTML = list.map(r => '<article class="s-card paid"><div class="s-art ' + artCls(r) + '">' + pic(r) + '<span class="lock">✦ Library</span><span class="len">' + esc(clockLen(r.length)) + '</span></div><div class="s-body">' +
+  grid.innerHTML = list.map(r => '<article class="s-card paid"><div class="s-art ' + artCls(r) + '">' + pic(r) + '<span class="lock">✦ Library</span><span class="len full">Full session ' + esc(clockLen(r.length)) + '</span></div><div class="s-body">' +
     '<p class="meta">Guided audio · ' + esc(wordsLen(r.length)) + (FOCUS_LABEL[r.focus] ? '<span class="focus-tag">' + FOCUS_LABEL[r.focus] + '</span>' : '') + '</p><h3>' + esc(r.title) + '</h3><p class="desc">' + esc(r.description) + '</p>' +
     (narr ? '<p class="narr">Narrated by ' + esc(narr) + '</p>' : '') +
-    (r.preview ? '<p class="prev-label">Free 1-minute preview</p><audio controls preload="none" aria-label="Play a preview of ' + esc(r.title) + '" src="' + esc(r.preview) + '"></audio>' : '') +
-    (r.preview_transcript ? '<details><summary>Read the preview</summary><p>' + esc(r.preview_transcript) + '</p></details>' : '') +
-    '<a class="btn secondary unlock" href="#kit" data-unlock>Get launch updates</a></div></article>').join('');
+    (r.preview ? '<div class="preview-box"><p class="prev-head"><span class="prev-tag">▶ Free preview</span><span class="prev-what">The first minute only. The full session is <span class="nw">' + esc(wordsLen(r.length)) + '</span>.</span></p>' +
+      '<audio controls preload="none" aria-label="Play the free one-minute preview of ' + esc(r.title) + '. This is not the full session." src="' + esc(r.preview) + '"></audio>' +
+      '<p class="prev-end" role="status" hidden>That was the free minute. The full <span class="nw">' + esc(wordsLen(r.length)) + '</span> session is in the Unwind Library.</p>' +
+      (r.preview_transcript ? '<details><summary>Read the preview (first minute)</summary><p>' + esc(r.preview_transcript) + '</p></details>' : '') + '</div>' : '') +
+    '<a class="btn secondary unlock" href="#kit" data-unlock data-full="' + esc(clockLen(r.length)) + '">Get launch updates</a></div></article>').join('');
   applyUnlock();
 }
+document.addEventListener('ended', e => {
+  const box = e.target && e.target.closest && e.target.closest('.paid .preview-box');
+  if (!box) return;
+  const note = box.querySelector('.prev-end'); if (note) note.hidden = false;
+  const btn = box.closest('.s-card').querySelector('.unlock'); if (btn) btn.classList.add('nudge');
+}, true);
 function applyUnlock() {
   const url = typeof settings.checkout_url === 'string' && /^https:\/\//i.test(settings.checkout_url.trim()) ? settings.checkout_url.trim() : '';
   document.querySelectorAll('[data-unlock]').forEach(a => {
-    if (url) { a.href = url; a.textContent = a.classList.contains('unlock-all') ? 'Get the Library · $29' : 'Unlock the full session'; }
+    if (url) { a.href = url; a.textContent = a.classList.contains('unlock-all') ? 'Get the Library · $29' : 'Unlock the full session' + (a.dataset.full ? ' (' + a.dataset.full + ')' : ''); }
     else { a.href = '#kit'; a.textContent = 'Get launch updates'; }
   });
 }

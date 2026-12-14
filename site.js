@@ -59,6 +59,12 @@
     var title = h ? h.textContent.trim() : (t.getAttribute('aria-label') || 'audio');
     track(card && card.classList.contains('paid') ? 'library_preview_play' : 'session_play', { session_title: title });
   }, true);
+  document.addEventListener('ended', function (e) {
+    var card = e.target && e.target.closest && e.target.closest('.s-card.paid');
+    if (!card) return;
+    var h = card.querySelector('h3');
+    track('library_preview_complete', { session_title: h ? h.textContent.trim() : 'audio' });
+  }, true);
   document.addEventListener('click', function (e) {
     var a = e.target && e.target.closest && e.target.closest('[data-unlock]');
     if (!a) return;
