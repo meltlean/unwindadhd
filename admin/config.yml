@@ -55,6 +55,18 @@ collections:
             widget: string
             required: false
             hint: "Shown as 'Narrated by …' on every Library card. Leave empty to hide the line."
+          - name: banner
+            label: Library picture
+            widget: image
+            required: false
+            media_folder: /images/library
+            public_folder: /images/library
+            hint: "Shown beside the Library heading. A wide picture works best. Leave empty to hide it."
+          - name: banner_alt
+            label: Picture description (for screen readers)
+            widget: string
+            required: false
+            hint: "One sentence describing the picture, including any words written on it."
           - name: sessions
             label: Sessions
             widget: list

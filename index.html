@@ -156,6 +156,13 @@ html.pop-open{overflow:hidden}
 @media (max-width:420px){.mp-art{height:110px}.mp-body{padding:2px 18px 14px;gap:9px}.mp-body h2{font-size:1.45rem}.mp-later{min-height:40px;padding:6px 12px}}
 @media (max-height:760px){.mp-art{height:96px}.mp-body{gap:8px}.mp-body h2{font-size:1.38rem}.mp-heard{font-size:.86rem;padding:8px 11px}.mp-msg{font-size:.92rem;line-height:1.45}.mp-points li{font-size:.93rem}.mp-note{font-size:.8rem}}
 @media (max-height:600px){.mp-art{display:none}.mp-body{padding-top:18px;gap:7px}.mp-eyebrow{padding-right:48px;min-height:28px;display:flex;align-items:center}.mp-x{top:8px;right:8px}.mp-body h2{font-size:1.28rem}.mp-points{gap:3px}.mp-later{min-height:36px;padding:4px 12px}}
+.lib-intro{margin-bottom:28px}
+.lib-intro .sub{color:var(--muted);margin-top:8px;max-width:560px}
+.lib-intro-cta{margin-top:20px}
+.lib-intro.has-banner{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:44px;align-items:center}
+.lib-banner{margin:0;border-radius:22px;overflow:hidden;border:1px solid #ffffff2a;box-shadow:0 22px 60px #0000004d;background:#2a2650}
+.lib-banner img{display:block;width:100%;height:auto}
+@media (max-width:860px){.lib-intro.has-banner{grid-template-columns:1fr;gap:24px}.lib-banner{border-radius:18px}}
 .lib-cta{margin-top:22px;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;border:1px solid #ffd2b955;border-radius:20px;padding:18px 22px;background:linear-gradient(120deg,#3a2c5c,#4a3058)}
 .lib-cta p{margin:0;color:#f3ecff}
 .lib-cta p strong{color:var(--peach)}
@@ -412,7 +419,10 @@ input::placeholder,textarea::placeholder{color:#c5bbdb}
     </section>
 
     <section class="wrap band" id="library" aria-labelledby="library-title">
-      <div class="section-heading"><div><p class="eyebrow">The Unwind Library</p><h2 id="library-title">Longer sessions for when you have a little more time.</h2><p class="sub">Nine guided meditations, 5 to 21 minutes. <strong>Each card has a free one-minute preview</strong> so you can hear the voice and the music first.</p></div></div>
+      <div class="lib-intro" id="lib-intro">
+        <div class="lib-intro-text"><p class="eyebrow">The Unwind Library</p><h2 id="library-title">Longer sessions for when you have a little more time.</h2><p class="sub">Nine guided meditations, 5 to 21 minutes. <strong>Each card has a free one-minute preview</strong> so you can hear the voice and the music first.</p><a class="btn kit-cta unlock-all lib-intro-cta" href="#kit" data-unlock>Get launch updates</a></div>
+        <figure class="lib-banner" id="lib-banner-wrap" hidden><img id="lib-banner" alt="" width="1448" height="1086" loading="lazy" decoding="async"></figure>
+      </div>
       <div class="lib-grid" id="paid-grid"><p class="small-note">Loading the library…</p></div>
       <div class="lib-cta"><p><strong>All 9 sessions, $29 one time.</strong> Pay once and keep them forever. No subscription.</p><a class="btn kit-cta unlock-all" href="#kit" data-unlock>Get launch updates</a></div>
     </section>
@@ -860,6 +870,17 @@ function closeLibraryPop(how) {
     if (how !== 'join') { sendEvent('library_popup_dismiss', { session_title: popTitle, how }); if (popReturn && popReturn.isConnected) popReturn.focus(); }
   });
 })();
+/* Library picture beside the heading (editor: Library → Library picture). Hidden when empty or missing. */
+function applyLibBanner() {
+  const wrap = document.querySelector('#lib-banner-wrap'), intro = document.querySelector('#lib-intro'), img = document.querySelector('#lib-banner');
+  if (!wrap || !intro || !img) return;
+  const src = typeof paid.banner === 'string' ? paid.banner.trim() : '';
+  const hide = () => { wrap.hidden = true; intro.classList.remove('has-banner'); };
+  if (!src) { hide(); return; }
+  img.alt = String(paid.banner_alt || '').trim() || 'The Unwind Library: nine guided audio sessions';
+  img.onerror = hide;
+  img.src = src; wrap.hidden = false; intro.classList.add('has-banner');
+}
 function applyUnlock() {
   const url = typeof settings.checkout_url === 'string' && /^https:\/\//i.test(settings.checkout_url.trim()) ? settings.checkout_url.trim() : '';
   document.querySelectorAll('[data-unlock]').forEach(a => {
@@ -945,7 +966,7 @@ Promise.all([getJSON('content/sessions.json'), getJSON('content/focus.json'), ge
   tracks = Array.isArray(f.tracks) ? f.tracks : [];
   settings = cfg || {};
   paid = lib && Array.isArray(lib.sessions) ? lib : paid;
-  buildLibrary(); buildPaidLibrary(); buildTracks(); applySettings(); applyUnlock();
+  buildLibrary(); buildPaidLibrary(); applyLibBanner(); buildTracks(); applySettings(); applyUnlock();
   if (HOME_ANCHORS.includes(route) && !userScrolled) { const el = document.getElementById({ pack: 'pricing', updates: 'kit' }[route] || route); if (el) el.scrollIntoView(); }
   if (['overwhelm', 'start', 'thoughts', 'sleep', 'email'].includes(route)) render(route);
 });
