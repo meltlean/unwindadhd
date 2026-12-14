@@ -109,6 +109,16 @@ a.quick-card:hover{background:#ffffff15}
 .lake{background-image:url('lake.jpg'),linear-gradient(180deg,#1e2a6b,#6d7fd6)}
 .fern{background-image:url('fern.jpg'),linear-gradient(180deg,#1e4a2a,#7fae6a)}
 .ocean{background-image:url('ocean.jpg'),linear-gradient(180deg,#f3c6c0,#5f86a8)}
+/* Paid library */
+.paid .s-art .lock{position:absolute;right:12px;top:12px;background:#ffd2b9;color:#2e1f3e;border-radius:100px;padding:3px 10px;font-size:.78rem;font-weight:800;letter-spacing:.02em}
+.paid .focus-tag{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:100px;background:#ffffff14;border:1px solid #ffffff26;font-size:.78rem;color:#efe7fb}
+.paid .narr{font-size:.86rem;color:#e7dcff}
+.paid .prev-label{font-size:.84rem;font-weight:700;color:#ffe2cf;margin-top:auto}
+.paid audio{margin-top:0!important}
+.paid .unlock{margin-top:6px;width:100%}
+.lib-cta{margin-top:22px;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;border:1px solid #ffd2b955;border-radius:20px;padding:18px 22px;background:linear-gradient(120deg,#3a2c5c,#4a3058)}
+.lib-cta p{margin:0;color:#f3ecff}
+.lib-cta p strong{color:var(--peach)}
 /* Focus playlists */
 .playlists{display:grid;grid-template-columns:1.1fr .9fr;gap:26px;align-items:center;border:1px solid var(--border);border-radius:26px;padding:34px;background:linear-gradient(130deg,#2b2a58,#22204a)}
 .playlists p.sub{color:var(--muted);margin:10px 0 18px}
@@ -226,6 +236,38 @@ input::placeholder,textarea::placeholder{color:#c5bbdb}
 .visual-overlay h2,.visual-overlay p{color:white}
 .visual-overlay .clock{font-size:2rem}
 .visual-panel.full{position:fixed;inset:0;z-index:10;border-radius:0;margin:0;min-height:100dvh}
+.kit-section{padding-top:20px}
+.kit-card{position:relative;border:1px solid #ffffff38;border-radius:30px;background:radial-gradient(ellipse at 0% 0%,#ffd2b933,transparent 55%),radial-gradient(ellipse at 100% 100%,#c9b7ff33,transparent 55%),linear-gradient(135deg,#352c5c,#45305a 85%);padding:34px;display:grid;grid-template-columns:1.05fr 1fr;gap:38px;align-items:center;box-shadow:0 30px 80px #0a081f66}
+.kit-visual{position:relative}
+.kit-visual img{width:100%;height:auto;display:block;border-radius:20px;box-shadow:0 18px 50px #00000059}
+.kit-stamp{position:absolute;top:-12px;left:-12px;background:var(--peach);color:#3a2346;font-weight:800;font-size:.85rem;letter-spacing:.08em;text-transform:uppercase;padding:9px 15px;border-radius:100px;transform:rotate(-8deg);box-shadow:0 8px 20px #0000004d}
+.kit-badge{display:inline-flex;align-items:center;gap:7px;background:#ffd2b926;border:1px solid #ffd2b966;color:#ffe2cf;font-weight:700;font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;padding:6px 13px;border-radius:100px;margin-bottom:12px}
+.kit-body h2{font-size:clamp(2.2rem,4.4vw,3.2rem);line-height:1.05}
+.kit-body h2 em{color:var(--peach);font-style:italic}
+.kit-lead{color:#efe7fb;font-size:1.05rem;margin-top:12px;max-width:520px}
+.kit-sessions{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:8px}
+.kit-sessions li{display:flex;align-items:center;gap:12px;background:#ffffff0f;border:1px solid #ffffff1c;border-radius:14px;padding:9px 12px}
+.k-ico{flex:0 0 34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#2a2046;font-size:1rem}
+.k-txt{display:flex;flex-direction:column;line-height:1.3;flex:1;min-width:0}
+.k-txt strong{font-size:.97rem}
+.k-txt small{color:var(--muted);font-size:.85rem}
+.k-len{flex:0 0 auto;background:#ffd2b9;color:#3a2346;font-weight:700;font-size:.78rem;padding:4px 10px;border-radius:100px}
+.kit-total{color:var(--muted);font-size:.88rem;margin:12px 0 18px}
+.kit-body .kit-form{background:#15132e8c;border:1px solid #ffffff1f;border-radius:18px;padding:18px}
+.kit-form input[type=text],.kit-form input[type=email]{min-height:48px}
+.btn.kit-cta{background:linear-gradient(90deg,#ffd2b9,#ffe4a4);color:#2e1f3e;font-size:1.05rem;margin-top:4px;box-shadow:0 10px 26px #ffc9a64d}
+.btn.kit-cta:hover{transform:translateY(-1px);box-shadow:0 14px 30px #ffc9a666}
+.kit-pill{background:var(--peach);color:#2e1f3e!important;padding:9px 16px;border-radius:100px;min-height:40px}
+.kit-pill:hover{text-decoration:none!important;filter:brightness(1.05)}
+.hero-kit{display:inline-flex;align-items:center;gap:9px;margin-top:16px;background:#1b163acc;border:1px solid #ffd2b980;color:#fff;font-weight:600;font-size:.93rem;padding:10px 18px;border-radius:100px;min-height:44px}
+.hero-kit b{color:var(--peach)}
+.hero-kit:hover{background:#2a2150e6}
+.kit-nudge{display:grid;grid-template-columns:150px 1fr;gap:20px;align-items:center}
+.kit-nudge img{width:100%;height:auto;border-radius:14px;display:block}
+.kit-nudge h2{font-size:1.4rem}
+.kit-nudge p{color:var(--muted);margin:6px 0 12px}
+@media(max-width:920px){.kit-card{grid-template-columns:1fr;gap:24px;padding:24px}.kit-visual{max-width:560px;margin:0 auto}}
+@media(max-width:700px){.kit-card{padding:18px;border-radius:22px}.kit-stamp{top:-10px;left:-6px}.kit-lead{font-size:1rem}.kit-sessions li{padding:8px 10px;gap:10px}.k-ico{flex-basis:30px;height:30px}.kit-body .kit-form{padding:14px}.hero-kit{font-size:.86rem;padding:9px 14px}.kit-nudge{grid-template-columns:1fr}.kit-nudge img{max-width:260px}}
 @media(max-width:920px){.wrap{width:min(var(--max),100% - 42px)}.choice{gap:10px;padding:15px 12px}.choice-icon{width:39px;height:39px;flex-basis:39px;font-size:26px}.quick-card{align-items:flex-start}.quick-card p{font-size:.87rem}.reco-grid{grid-template-columns:1fr 1fr}.price-grid{grid-template-columns:1fr}.playlists{grid-template-columns:1fr}}
 @media(max-width:700px){.wrap{width:calc(100% - 32px)}.nav{height:67px;gap:12px}.brand{font-size:1.16rem;gap:7px}.brand-mark{width:29px;height:29px;font-size:24px}.brand-mark i{font-size:10px}nav{gap:12px}.nav-link{font-size:.86rem}.nav-link.wide{display:none}.saved-link{padding:8px 12px}.hero{min-height:0;padding:103px 0 52px;background-position:center top}.hero-description{font-size:1rem;max-width:340px;margin-top:13px}.hello{font-size:.86rem;margin-bottom:12px}h1{font-size:clamp(2.45rem,8vw,4rem)}.desktop-break{display:none}.intro{margin-bottom:24px}.choice-grid{grid-template-columns:1fr 1fr;gap:10px}.choice{align-items:flex-start;flex-direction:column;gap:8px;min-height:132px;padding:13px;border-radius:15px}.choice-icon{flex-basis:37px;width:37px;height:37px;font-size:24px}.choice strong{font-size:.98rem}.choice small{font-size:.82rem}.hero-note{font-size:.85rem;margin-top:20px;max-width:310px}.quick-section{padding:30px 0 42px}section.band{padding:42px 0 10px}.section-heading{align-items:flex-start;flex-direction:column;gap:10px}.quick-grid{grid-template-columns:1fr;gap:9px}.quick-card{align-items:center;padding:16px}.home-feature,.pack-card,.media-panel,.timer-panel{grid-template-columns:1fr}.feature-art{min-height:180px}.feature-text{padding:25px}.pack-card,.playlists{padding:24px;gap:21px}.reco-grid{grid-template-columns:1fr}.about{padding:42px 0 30px}.footer{gap:15px}.footer .brand{font-size:1.12rem}.experience{padding:18px 0 52px}.back{margin-bottom:12px}.experience-head{gap:10px;flex-wrap:wrap;margin-bottom:18px}.experience-head h1{font-size:2.15rem}.experience-head p{font-size:1rem;margin-top:6px}.save-button{padding:8px 13px}.panel{padding:21px}.media-art{min-height:96px}.media-content{padding:18px 20px 22px}.media-content h2{font-size:1.55rem;margin:4px 0 6px}.media-content p{margin-bottom:6px;font-size:.95rem}.clock-ring{width:178px;height:178px}.clock{font-size:2.7rem}.timer-panel{gap:21px}.tool-grid,.saved-grid{grid-template-columns:1fr}.visual-panel{min-height:380px;padding:0}.visual-overlay{padding:20px}}
 @media(max-width:400px){.brand{font-size:1.05rem}nav{gap:10px}.nav-link{font-size:.82rem}.saved-link{padding:7px 11px}}
@@ -242,6 +284,7 @@ input::placeholder,textarea::placeholder{color:#c5bbdb}
       <a href="#sessions" class="nav-link wide">Sessions</a>
       <a href="#pricing" class="nav-link wide">Pricing</a>
       <a href="#tools" class="nav-link">Quick tools</a>
+      <a href="#kit" class="nav-link wide kit-pill">Free Reset Kit</a>
       <a href="#saved" class="nav-link saved-link"><span aria-hidden="true">♡</span> My space</a>
     </nav>
   </div>
@@ -265,6 +308,7 @@ input::placeholder,textarea::placeholder{color:#c5bbdb}
           <a class="choice rose" href="#company"><span class="choice-icon" aria-hidden="true">♡</span><span><strong>I need company</strong><small>Let's work on one thing together.</small></span></a>
         </div>
         <p class="hero-note">Fidgeting allowed. No pressure. One moment at a time.</p>
+        <a class="hero-kit" href="#kit"><span aria-hidden="true">🎧</span> <span>Get the <b>free Reset Kit</b>: 5 short audio sessions</span> <span aria-hidden="true">→</span></a>
       </div>
     </section>
 
@@ -274,6 +318,33 @@ input::placeholder,textarea::placeholder{color:#c5bbdb}
         <a class="quick-card" href="#timer"><span class="tool-icon lavender" aria-hidden="true">◷</span><div><h3>Visual timer</h3><p>Give one tiny task a few minutes.</p></div></a>
         <a class="quick-card" href="#breathing"><span class="tool-icon mint" aria-hidden="true">◉</span><div><h3>A minute to breathe</h3><p>Follow a gentle visual rhythm.</p></div></a>
         <a class="quick-card" href="#dump"><span class="tool-icon peach" aria-hidden="true">▱</span><div><h3>Brain dump</h3><p>Give the thoughts somewhere to go.</p></div></a>
+      </div>
+    </section>
+
+    <section class="wrap band kit-section" id="kit" aria-labelledby="kit-title">
+      <div class="kit-card">
+        <div class="kit-visual">
+          <img src="reset-kit.jpg" srcset="reset-kit-720.jpg 720w, reset-kit.jpg 1200w" sizes="(max-width:920px) 92vw, 540px" width="1200" height="900" loading="lazy" decoding="async" alt="The Reset Kit from Unwind ADHD: five audio session cards (Morning launch, Task-switch reset, Doom-scroll escape, Before a hard conversation, Wind-down for bed) above a laptop and a phone playing the kit.">
+          <span class="kit-stamp" aria-hidden="true">Free</span>
+        </div>
+        <div class="kit-body">
+          <p class="kit-badge"><span aria-hidden="true">🎧</span> Free audio kit</p>
+          <h2 id="kit-title">The <em>Reset</em> Kit</h2>
+          <p class="kit-lead">Five short guided audio sessions for the moments that knock you off track. Press play, follow along, get back to your day. Free, straight to your inbox.</p>
+          <ul class="kit-sessions" aria-label="What's inside"><li><span class="k-ico peach" aria-hidden="true">☀︎</span><span class="k-txt"><strong>Morning launch</strong><small>Start the day with one small win.</small></span><span class="k-len">2 min</span></li><li><span class="k-ico mint" aria-hidden="true">⇄</span><span class="k-txt"><strong>Task-switch reset</strong><small>Clear your head between one thing and the next.</small></span><span class="k-len">1 min</span></li><li><span class="k-ico lavender" aria-hidden="true">▢</span><span class="k-txt"><strong>Doom-scroll escape</strong><small>Step out of the scroll, kindly.</small></span><span class="k-len">90 sec</span></li><li><span class="k-ico rose" aria-hidden="true">♡</span><span class="k-txt"><strong>Before a hard conversation</strong><small>Get steady before you talk.</small></span><span class="k-len">2 min</span></li><li><span class="k-ico sky" aria-hidden="true">☾</span><span class="k-txt"><strong>Wind-down for bed</strong><small>Help a busy brain clock out.</small></span><span class="k-len">3 min</span></li></ul>
+          <p class="kit-total">About 10 minutes in all · No sitting still required · No streaks to keep</p>
+          <form class="kit-form" id="kit-form" name="reset-kit" method="POST" data-netlify="true" netlify-honeypot="bot-field" action="thanks.html">
+          <input type="hidden" name="form-name" value="reset-kit">
+          <p hidden><label>Leave this field blank <input name="bot-field" tabindex="-1"></label></p>
+          <label class="l" for="kit-name">First name</label>
+          <input id="kit-name" name="first-name" type="text" autocomplete="given-name" required placeholder="Your first name">
+          <label class="l" for="kit-email">Email address</label>
+          <input id="kit-email" name="email" type="email" autocomplete="email" required placeholder="you@example.com">
+          <label class="consent"><input type="checkbox" name="consent" value="yes" required> Send me the kit and occasional updates from Unwind ADHD.</label>
+          <button class="btn kit-cta" type="submit">Send me the free kit <span aria-hidden="true">→</span></button>
+          <small>No spam, ever. Unsubscribe with one click. <a href="privacy.html">Privacy</a></small>
+        </form>
+        </div>
       </div>
     </section>
 
@@ -300,29 +371,17 @@ input::placeholder,textarea::placeholder{color:#c5bbdb}
       </div>
     </section>
 
-    <section class="wrap band" id="kit" aria-labelledby="kit-title">
-      <div class="pack-card">
-        <div><p class="eyebrow">Free</p><h2 id="kit-title">The ADHD Reset Kit</h2><p>Five short sessions for the moments that knock you off track, sent straight to your inbox.</p>
-          <ul class="kit-list"><li>Morning launch (2 min)</li><li>Task-switch reset (1 min)</li><li>Doom-scroll escape (90 sec)</li><li>Before a hard conversation (2 min)</li><li>Wind-down for bed (3 min)</li></ul></div>
-        <form class="kit-form" name="reset-kit" method="POST" data-netlify="true" netlify-honeypot="bot-field" action="thanks.html">
-          <input type="hidden" name="form-name" value="reset-kit">
-          <p hidden><label>Leave this field blank <input name="bot-field" tabindex="-1"></label></p>
-          <label class="l" for="kit-name">First name</label>
-          <input id="kit-name" name="first-name" type="text" autocomplete="given-name" required placeholder="Your first name">
-          <label class="l" for="kit-email">Email address</label>
-          <input id="kit-email" name="email" type="email" autocomplete="email" required placeholder="you@example.com">
-          <label class="consent"><input type="checkbox" name="consent" value="yes" required> Send me the kit and occasional updates from Unwind ADHD.</label>
-          <button class="btn primary" type="submit">Send me the kit</button>
-          <small>No spam. Unsubscribe anytime. <a href="privacy.html">Privacy</a></small>
-        </form>
-      </div>
+    <section class="wrap band" id="library" aria-labelledby="library-title">
+      <div class="section-heading"><div><p class="eyebrow">The Unwind Library</p><h2 id="library-title">Longer sessions for when you have a little more time.</h2><p class="sub">Nine guided meditations, 5 to 21 minutes. Hear the first minute of each one free.</p></div></div>
+      <div class="lib-grid" id="paid-grid"><p class="small-note">Loading the library…</p></div>
+      <div class="lib-cta"><p><strong>All 9 sessions, $29 one time.</strong> Download them and keep them forever.</p><a class="btn kit-cta unlock-all" href="#kit" data-unlock>Get launch updates</a></div>
     </section>
 
     <section class="wrap band" id="pricing" aria-labelledby="pricing-title">
       <div class="section-heading"><div><p class="eyebrow">Unwind library</p><h2 id="pricing-title">Take a little calm with you.</h2><p class="sub">Start free. Get the full library when you want more. No pressure either way.</p></div></div>
       <div class="price-grid">
         <div class="plan"><h3>Free</h3><p class="price">$0</p><ul><li>Every space and tool on this site</li><li>The guided sessions above</li><li>5-session Reset Kit by email</li></ul><a class="btn secondary" href="#kit">Get the free kit</a></div>
-        <div class="plan feat"><p class="most">Most popular</p><h3>The Unwind Library</h3><p class="price">$29 <small>one time</small></p><ul><li>30+ resets, 1–10 minutes</li><li>All 4 focus playlists</li><li>Download and keep forever</li><li>Listen offline anywhere</li></ul><a class="btn primary" id="checkout-link" hidden>Get the Library</a><a class="btn primary" id="library-soon" href="#kit">Get launch updates</a><p class="note" id="library-note">The library is being prepared.</p></div>
+        <div class="plan feat"><p class="most">Most popular</p><h3>The Unwind Library</h3><p class="price">$29 <small>one time</small></p><ul><li>9 guided meditations, 5–21 minutes</li><li>All 4 focus playlists</li><li>Download and keep forever</li><li>Listen offline anywhere</li></ul><a class="btn primary" id="checkout-link" hidden>Get the Library</a><a class="btn primary" id="library-soon" href="#kit">Get launch updates</a><p class="note" id="library-note">The library is being prepared.</p></div>
         <div class="plan"><h3>Membership</h3><p class="price">$9 <small>/ month</small></p><ul><li>Everything in the Library</li><li>New sessions every month</li><li>Live body-doubling focus room</li><li>Or $60 a year</li></ul><a class="btn secondary" href="#kit">Join the waitlist</a></div>
       </div>
     </section>
@@ -364,15 +423,16 @@ input::placeholder,textarea::placeholder{color:#c5bbdb}
 const SPACE_SESSIONS = {
   overwhelm: '60-second overwhelm reset',
   start: 'Just start the tiny thing',
+  thoughts: 'Untangle the loop',
   sleep: 'Put your thoughts in the box',
   email: "Send the email you've been putting off"
 };
 const SOUNDS = { brown: 'sounds/brown.mp3', rain: 'sounds/rain.mp3', fan: 'sounds/fan.mp3' };
 const ART = { a1: 'lake', a2: 'fern', a3: 'ocean' };
 const HOME_TITLE = document.title;
-const HOME_ANCHORS = ['sessions', 'playlists', 'kit', 'pricing', 'recommended', 'faq', 'pack', 'updates'];
+const HOME_ANCHORS = ['sessions', 'library', 'playlists', 'kit', 'pricing', 'recommended', 'faq', 'pack', 'updates'];
 
-let recordings = [], tracks = [], settings = {};
+let recordings = [], tracks = [], settings = {}, paid = { narrator: '', sessions: [] };
 const home = document.querySelector('#home-view');
 const experience = document.querySelector('#experience');
 const read = (key, fallback) => { try { const v = localStorage.getItem('unwind-' + key); return v ? JSON.parse(v) : fallback; } catch { return fallback; } };
@@ -429,6 +489,9 @@ function audioCard(space, optional) {
   const art = r.image ? '' : artClass(r), style = r.image ? ' style="background-image:url(\'' + esc(r.image) + '\')"' : '';
   const player = r.audio ? '<audio controls preload="metadata" aria-label="Play ' + esc(r.title) + '" src="' + esc(r.audio) + '"></audio>' : '<p class="small-note">Audio coming soon. You can read it below.</p>';
   return '<section class="media-panel" id="session-card"><div class="media-art ' + art + '"' + style + ' role="img" aria-label="Peaceful nature scenery"></div><div class="media-content"><p class="meta">Guided audio · ' + esc(wordsLen(r.length)) + '</p><h2 tabindex="-1">' + esc(r.title) + '</h2><p>' + esc(r.description) + '</p>' + player + '<details><summary>Read the transcript</summary><p>' + esc(r.transcript) + '</p></details></div></section>';
+}
+function kitNudge() {
+  return '<section class="panel kit-nudge"><img src="reset-kit-720.jpg" width="720" height="540" alt="" loading="lazy"><div><h2>Liked that? Get five more, free.</h2><p>The Reset Kit: short guided audio for mornings, task switching, doom-scrolling, hard conversations and bedtime. Sent to your inbox.</p><a class="btn kit-cta" href="#kit">Get the free Reset Kit</a></div></section>';
 }
 function nextPanel(title, desc, url, button) {
   return '<section class="panel"><h2>' + esc(title) + '</h2><p>' + esc(desc) + '</p><div class="inline-actions"><a class="btn secondary" href="#' + url + '">' + esc(button) + '</a></div></section>';
@@ -640,6 +703,27 @@ document.querySelectorAll('#sessions .chip').forEach(c => c.addEventListener('cl
   document.querySelectorAll('#sessions .chip').forEach(x => { x.classList.toggle('on', x === c); x.setAttribute('aria-pressed', String(x === c)); });
   document.querySelectorAll('#lib-grid .s-card').forEach(card => { card.hidden = !(f === 'all' || card.dataset.cat === f); });
 }));
+const FOCUS_LABEL = { overwhelm: 'Overwhelm', overthinking: 'Overthinking', sleep: 'Sleep', start: 'Getting started', focus: 'Focus' };
+function buildPaidLibrary() {
+  const grid = document.querySelector('#paid-grid');
+  const list = Array.isArray(paid.sessions) ? paid.sessions.filter(r => r && r.title) : [];
+  if (!list.length) { document.querySelector('#library').hidden = true; return; }
+  const narr = String(paid.narrator || '').trim();
+  grid.innerHTML = list.map(r => '<article class="s-card paid"><div class="s-art ' + artClass(r) + '"><span class="lock">✦ Library</span><span class="len">' + esc(clockLen(r.length)) + '</span></div><div class="s-body">' +
+    '<p class="meta">Guided audio · ' + esc(wordsLen(r.length)) + (FOCUS_LABEL[r.focus] ? '<span class="focus-tag">' + FOCUS_LABEL[r.focus] + '</span>' : '') + '</p><h3>' + esc(r.title) + '</h3><p class="desc">' + esc(r.description) + '</p>' +
+    (narr ? '<p class="narr">Narrated by ' + esc(narr) + '</p>' : '') +
+    (r.preview ? '<p class="prev-label">Free 1-minute preview</p><audio controls preload="none" aria-label="Play a preview of ' + esc(r.title) + '" src="' + esc(r.preview) + '"></audio>' : '') +
+    (r.preview_transcript ? '<details><summary>Read the preview</summary><p>' + esc(r.preview_transcript) + '</p></details>' : '') +
+    '<a class="btn secondary unlock" href="#kit" data-unlock>Get launch updates</a></div></article>').join('');
+  applyUnlock();
+}
+function applyUnlock() {
+  const url = typeof settings.checkout_url === 'string' && /^https:\/\//i.test(settings.checkout_url.trim()) ? settings.checkout_url.trim() : '';
+  document.querySelectorAll('[data-unlock]').forEach(a => {
+    if (url) { a.href = url; a.textContent = a.classList.contains('unlock-all') ? 'Get the Library · $29' : 'Unlock the full session'; }
+    else { a.href = '#kit'; a.textContent = 'Get launch updates'; }
+  });
+}
 function buildTracks() {
   const list = document.querySelector('#track-list');
   list.innerHTML = tracks.map(t => '<li><div><strong>' + esc(t.title) + '</strong><span class="d">' + esc(t.description) + '</span>' + (t.access === 'Free' && t.audio ? '<audio controls preload="none" src="' + esc(t.audio) + '" aria-label="Play ' + esc(t.title) + '"></audio>' : '') + '</div><span class="tag' + (t.access === 'Free' ? ' free' : '') + '">' + (t.access === 'Free' ? 'Free' : '✦ Library') + '</span></li>').join('');
@@ -663,11 +747,11 @@ function render(id, move = true) {
   }
   let html = '', wire = () => {}, focusCard = false;
   switch (id) {
-    case 'overwhelm': html = head(id, 'It feels like too much.', 'You can slow down for one minute. You don’t have to solve the whole day right now.') + audioCard('overwhelm') + nextPanel('A quiet visual break', 'A moment of peaceful scenery, with no talking.', 'visual', 'Take a visual break') + nextPanel('Still buzzing?', 'Follow a simple breathing rhythm for a minute.', 'breathing', 'A minute to breathe'); focusCard = true; break;
+    case 'overwhelm': html = head(id, 'It feels like too much.', 'You can slow down for one minute. You don’t have to solve the whole day right now.') + audioCard('overwhelm') + nextPanel('A quiet visual break', 'A moment of peaceful scenery, with no talking.', 'visual', 'Take a visual break') + nextPanel('Still buzzing?', 'Follow a simple breathing rhythm for a minute.', 'breathing', 'A minute to breathe') + kitNudge(); focusCard = true; break;
     case 'focus': html = head(id, 'Let’s find a little focus.', 'Choose a length, put one thing in front of you, and work at your pace.') + timerHTML('focus') + nextPanel('Can’t quite get going?', 'Let’s break one task into tiny steps.', 'start', 'Help me start'); wire = () => wireTimer('focus'); break;
-    case 'start': html = head(id, 'Let’s make it smaller.', 'Getting started is sometimes the hardest part. Choose one tiny move.') + audioCard('start') + nextPanel('That email you’ve been putting off', 'Five small steps. You decide when to continue.', 'email', 'Start with me') + nextPanel('Something else on your list?', 'Use the same small-step approach for any task.', 'tiny', 'Start one tiny task'); focusCard = true; break;
-    case 'thoughts': html = head(id, 'Give those thoughts a place to land.', 'You can set one thought down without needing to untangle all of it.') + dumpHTML() + nextPanel('Need a pause?', 'Follow a simple breathing rhythm.', 'breathing', 'A minute to breathe'); wire = wireDump; break;
-    case 'sleep': html = head(id, 'Let the day be done.', 'Get comfortable and choose a quiet wind-down or a timed sound.') + audioCard('sleep') + timerHTML('sleep'); wire = () => wireTimer('sleep'); focusCard = true; break;
+    case 'start': html = head(id, 'Let’s make it smaller.', 'Getting started is sometimes the hardest part. Choose one tiny move.') + audioCard('start') + nextPanel('That email you’ve been putting off', 'Five small steps. You decide when to continue.', 'email', 'Start with me') + nextPanel('Something else on your list?', 'Use the same small-step approach for any task.', 'tiny', 'Start one tiny task') + kitNudge(); focusCard = true; break;
+    case 'thoughts': html = head(id, 'Give those thoughts a place to land.', 'You can set one thought down without needing to untangle all of it.') + audioCard('thoughts', true) + dumpHTML() + nextPanel('Need a pause?', 'Follow a simple breathing rhythm.', 'breathing', 'A minute to breathe') + kitNudge(); wire = wireDump; focusCard = !!findSession(SPACE_SESSIONS.thoughts); break;
+    case 'sleep': html = head(id, 'Let the day be done.', 'Get comfortable and choose a quiet wind-down or a timed sound.') + audioCard('sleep') + timerHTML('sleep') + kitNudge(); wire = () => wireTimer('sleep'); focusCard = true; break;
     case 'company': html = head(id, 'I’m here with you.', 'A solo coworking timer with written check-ins. Work on one thing and take breaks when you need to.') + timerHTML('company'); wire = () => wireTimer('company'); break;
     case 'timer': html = head(id, 'A few minutes for one thing.', 'No streaks or pressure. Just a little time to start.') + timerHTML('timer'); wire = () => wireTimer('timer'); break;
     case 'breathing': html = head(id, 'Take a moment.', 'Try a slow rhythm or simply watch the circle.') + breathHTML(); wire = wireBreath; break;
@@ -709,14 +793,17 @@ function applySettings() {
 }
 
 /* Load content, then draw */
+let userScrolled = false; ['wheel', 'touchmove', 'keydown'].forEach(ev => addEventListener(ev, () => { userScrolled = true; }, { once: true, passive: true }));
 const getJSON = url => fetch(url, { cache: 'no-store' }).then(r => r.ok ? r.json() : {}).catch(() => ({}));
 render(currentRoute(), Boolean(location.hash));
-Promise.all([getJSON('content/sessions.json'), getJSON('content/focus.json'), getJSON('content/settings.json')]).then(([s, f, cfg]) => {
+Promise.all([getJSON('content/sessions.json'), getJSON('content/focus.json'), getJSON('content/settings.json'), getJSON('content/library.json')]).then(([s, f, cfg, lib]) => {
   recordings = Array.isArray(s.sessions) ? s.sessions : [];
   tracks = Array.isArray(f.tracks) ? f.tracks : [];
   settings = cfg || {};
-  buildLibrary(); buildTracks(); applySettings();
-  if (['overwhelm', 'start', 'sleep', 'email'].includes(route)) render(route);
+  paid = lib && Array.isArray(lib.sessions) ? lib : paid;
+  buildLibrary(); buildPaidLibrary(); buildTracks(); applySettings(); applyUnlock();
+  if (HOME_ANCHORS.includes(route) && !userScrolled) { const el = document.getElementById({ pack: 'pricing', updates: 'kit' }[route] || route); if (el) el.scrollIntoView(); }
+  if (['overwhelm', 'start', 'thoughts', 'sleep', 'email'].includes(route)) render(route);
 });
 
 /* Fireflies over the hero */

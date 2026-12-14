@@ -39,6 +39,42 @@ collections:
                   - {label: "Moonlit blue", value: a1}
                   - {label: "Violet dusk", value: a2}
                   - {label: "Deep ocean", value: a3}
+      - name: library
+        label: Library (paid sessions)
+        file: content/library.json
+        fields:
+          - name: narrator
+            label: Narrator's name
+            widget: string
+            required: false
+            hint: "Shown as 'Narrated by …' on every Library card. Leave empty to hide the line."
+          - name: sessions
+            label: Sessions
+            widget: list
+            summary: "{{fields.title}}"
+            fields:
+              - {name: title, label: Title, widget: string}
+              - {name: length, label: "Full length (like 8:25)", widget: string}
+              - name: focus
+                label: Good for
+                widget: select
+                options:
+                  - {label: "Overwhelm", value: overwhelm}
+                  - {label: "Overthinking", value: overthinking}
+                  - {label: "Sleep", value: sleep}
+                  - {label: "Getting started", value: start}
+                  - {label: "Focus", value: focus}
+              - {name: description, label: Short description, widget: text}
+              - {name: preview, label: "Preview audio (about 1 minute, never the full session)", widget: file, required: false}
+              - {name: preview_transcript, label: Preview transcript, widget: text, required: false}
+              - name: art
+                label: Card background
+                widget: select
+                default: a1
+                options:
+                  - {label: "Moonlit blue", value: a1}
+                  - {label: "Violet dusk", value: a2}
+                  - {label: "Deep ocean", value: a3}
       - name: focus
         label: Focus playlists
         file: content/focus.json

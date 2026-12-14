@@ -56,7 +56,14 @@
     if (!t || t.id === 'background-audio') { track('background_sound_play', {}); return; }
     var card = t.closest && t.closest('.s-card, .media-panel, .track-list li, .card, .track');
     var h = card && card.querySelector('h2, h3, strong');
-    track('session_play', { session_title: h ? h.textContent.trim() : (t.getAttribute('aria-label') || 'audio') });
+    var title = h ? h.textContent.trim() : (t.getAttribute('aria-label') || 'audio');
+    track(card && card.classList.contains('paid') ? 'library_preview_play' : 'session_play', { session_title: title });
+  }, true);
+  document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest && e.target.closest('[data-unlock]');
+    if (!a) return;
+    var card = a.closest('.s-card'); var h = card && card.querySelector('h3');
+    track(/^https:/i.test(a.getAttribute('href') || '') ? 'begin_checkout' : 'library_updates_click', { session_title: h ? h.textContent.trim() : 'all' });
   }, true);
   document.addEventListener('submit', function (e) {
     if (e.target && e.target.name === 'reset-kit') track('generate_lead', { form: 'reset-kit' });
