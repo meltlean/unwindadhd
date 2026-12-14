@@ -31,14 +31,21 @@ collections:
               - {name: description, label: Short description, widget: text}
               - {name: audio, label: Audio file, widget: file, required: false}
               - {name: transcript, label: Transcript, widget: text}
+              - name: image
+                label: Card picture
+                widget: image
+                required: false
+                media_folder: /images/sessions
+                public_folder: /images/sessions
+                hint: "The photo on this session's card. A wide picture works best (about 1200 x 675). Leave empty to use the backup background below."
               - name: art
-                label: Card background
+                label: Backup background (only used when there's no card picture)
                 widget: select
                 default: a1
                 options:
-                  - {label: "Moonlit blue", value: a1}
-                  - {label: "Violet dusk", value: a2}
-                  - {label: "Deep ocean", value: a3}
+                  - {label: "Lake", value: a1}
+                  - {label: "Fern", value: a2}
+                  - {label: "Ocean", value: a3}
       - name: library
         label: Library (paid sessions)
         file: content/library.json
@@ -67,14 +74,21 @@ collections:
               - {name: description, label: Short description, widget: text}
               - {name: preview, label: "Preview audio (about 1 minute, never the full session)", widget: file, required: false}
               - {name: preview_transcript, label: Preview transcript, widget: text, required: false}
+              - name: image
+                label: Card picture
+                widget: image
+                required: false
+                media_folder: /images/sessions
+                public_folder: /images/sessions
+                hint: "The photo on this session's card. A wide picture works best (about 1200 x 675). Leave empty to use the backup background below."
               - name: art
-                label: Card background
+                label: Backup background (only used when there's no card picture)
                 widget: select
                 default: a1
                 options:
-                  - {label: "Moonlit blue", value: a1}
-                  - {label: "Violet dusk", value: a2}
-                  - {label: "Deep ocean", value: a3}
+                  - {label: "Lake", value: a1}
+                  - {label: "Fern", value: a2}
+                  - {label: "Ocean", value: a3}
       - name: focus
         label: Focus playlists
         file: content/focus.json

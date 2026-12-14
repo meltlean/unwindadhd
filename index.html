@@ -101,7 +101,9 @@ a.quick-card:hover{background:#ffffff15}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
 .lib-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
 .s-card{border:1px solid #ffffff2a;border-radius:22px;overflow:hidden;background:#2a2650;display:flex;flex-direction:column}
-.s-art{height:170px;background-size:cover;background-position:center;position:relative}
+.s-art{height:170px;background-size:cover;background-position:center;position:relative;background-color:#3a3566}
+.s-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.media-art.has-pic{background-color:#3a3566}
 .s-art .len{position:absolute;left:14px;bottom:12px;background:#15122ccc;color:#fff;border-radius:8px;padding:2px 9px;font-size:.82rem;font-weight:600}
 .s-body{padding:20px 20px 22px;display:flex;flex-direction:column;gap:8px;flex:1}
 .s-body p.desc{color:var(--muted);font-size:.95rem}
@@ -443,6 +445,10 @@ const clockLen = len => { const s = secs(len); return s === null ? (len || '') :
 const wordsLen = len => { const s = secs(len); if (s === null) return len || ''; const m = Math.floor(s / 60), r = s % 60; return m ? m + ' min' + (r ? ' ' + r + ' sec' : '') : r + ' sec'; };
 const findSession = title => recordings.find(r => String(r.title || '').trim().toLowerCase() === String(title || '').trim().toLowerCase());
 const artClass = r => ART[r && r.art] || 'lake';
+/* A session's own picture (editor field "Card picture"). If it's missing or fails to load, the fallback background shows instead. */
+const picSrc = r => (r && typeof r.image === 'string') ? r.image.trim() : '';
+const artCls = r => picSrc(r) ? 'has-pic' : artClass(r);
+const pic = r => picSrc(r) ? '<img class="s-img" src="' + esc(picSrc(r)) + '" alt="" loading="lazy" decoding="async" onerror="this.parentNode.classList.add(\'' + artClass(r) + '\');this.remove()">' : '';
 
 const labels = {
   overwhelm: 'Overwhelm reset', focus: 'Focus session', start: 'Help me get started',
@@ -486,9 +492,8 @@ function saveCurrent() {
 function audioCard(space, optional) {
   const r = findSession(SPACE_SESSIONS[space]);
   if (!r) return optional ? '' : '<section class="panel"><p>This recording is on its way. Try one of the tools below in the meantime.</p></section>';
-  const art = r.image ? '' : artClass(r), style = r.image ? ' style="background-image:url(\'' + esc(r.image) + '\')"' : '';
   const player = r.audio ? '<audio controls preload="metadata" aria-label="Play ' + esc(r.title) + '" src="' + esc(r.audio) + '"></audio>' : '<p class="small-note">Audio coming soon. You can read it below.</p>';
-  return '<section class="media-panel" id="session-card"><div class="media-art ' + art + '"' + style + ' role="img" aria-label="Peaceful nature scenery"></div><div class="media-content"><p class="meta">Guided audio · ' + esc(wordsLen(r.length)) + '</p><h2 tabindex="-1">' + esc(r.title) + '</h2><p>' + esc(r.description) + '</p>' + player + '<details><summary>Read the transcript</summary><p>' + esc(r.transcript) + '</p></details></div></section>';
+  return '<section class="media-panel" id="session-card"><div class="media-art ' + artCls(r) + '" role="img" aria-label="Peaceful nature scenery">' + pic(r) + '</div><div class="media-content"><p class="meta">Guided audio · ' + esc(wordsLen(r.length)) + '</p><h2 tabindex="-1">' + esc(r.title) + '</h2><p>' + esc(r.description) + '</p>' + player + '<details><summary>Read the transcript</summary><p>' + esc(r.transcript) + '</p></details></div></section>';
 }
 function kitNudge() {
   return '<section class="panel kit-nudge"><img src="reset-kit-720.jpg" width="720" height="540" alt="" loading="lazy"><div><h2>Liked that? Get five more, free.</h2><p>The Reset Kit: short guided audio for mornings, task switching, doom-scrolling, hard conversations and bedtime. Sent to your inbox.</p><a class="btn kit-cta" href="#kit">Get the free Reset Kit</a></div></section>';
@@ -692,8 +697,7 @@ function buildLibrary() {
   const grid = document.querySelector('#lib-grid');
   if (!recordings.length) { grid.innerHTML = '<p class="small-note">Sessions are on their way.</p>'; return; }
   grid.innerHTML = recordings.map(r => {
-    const art = r.image ? '' : artClass(r), style = r.image ? ' style="background-image:url(\'' + esc(r.image) + '\')"' : '';
-    return '<article class="s-card" data-cat="' + esc(r.category) + '"><div class="s-art ' + art + '"' + style + '><span class="len">' + esc(clockLen(r.length)) + '</span></div><div class="s-body"><p class="meta">Guided audio · ' + esc(wordsLen(r.length)) + '</p><h3>' + esc(r.title) + '</h3><p class="desc">' + esc(r.description) + '</p>' +
+    return '<article class="s-card" data-cat="' + esc(r.category) + '"><div class="s-art ' + artCls(r) + '">' + pic(r) + '<span class="len">' + esc(clockLen(r.length)) + '</span></div><div class="s-body"><p class="meta">Guided audio · ' + esc(wordsLen(r.length)) + '</p><h3>' + esc(r.title) + '</h3><p class="desc">' + esc(r.description) + '</p>' +
       (r.audio ? '<audio controls preload="none" aria-label="Play ' + esc(r.title) + '" src="' + esc(r.audio) + '"></audio>' : '<p class="small-note">Audio coming soon.</p>') +
       '<details><summary>Read the transcript</summary><p>' + esc(r.transcript) + '</p></details></div></article>';
   }).join('');
@@ -709,7 +713,7 @@ function buildPaidLibrary() {
   const list = Array.isArray(paid.sessions) ? paid.sessions.filter(r => r && r.title) : [];
   if (!list.length) { document.querySelector('#library').hidden = true; return; }
   const narr = String(paid.narrator || '').trim();
-  grid.innerHTML = list.map(r => '<article class="s-card paid"><div class="s-art ' + artClass(r) + '"><span class="lock">✦ Library</span><span class="len">' + esc(clockLen(r.length)) + '</span></div><div class="s-body">' +
+  grid.innerHTML = list.map(r => '<article class="s-card paid"><div class="s-art ' + artCls(r) + '">' + pic(r) + '<span class="lock">✦ Library</span><span class="len">' + esc(clockLen(r.length)) + '</span></div><div class="s-body">' +
     '<p class="meta">Guided audio · ' + esc(wordsLen(r.length)) + (FOCUS_LABEL[r.focus] ? '<span class="focus-tag">' + FOCUS_LABEL[r.focus] + '</span>' : '') + '</p><h3>' + esc(r.title) + '</h3><p class="desc">' + esc(r.description) + '</p>' +
     (narr ? '<p class="narr">Narrated by ' + esc(narr) + '</p>' : '') +
     (r.preview ? '<p class="prev-label">Free 1-minute preview</p><audio controls preload="none" aria-label="Play a preview of ' + esc(r.title) + '" src="' + esc(r.preview) + '"></audio>' : '') +
