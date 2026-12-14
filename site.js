@@ -59,6 +59,7 @@
     var title = h ? h.textContent.trim() : (t.getAttribute('aria-label') || 'audio');
     track(card && card.classList.contains('paid') ? 'library_preview_play' : 'session_play', { session_title: title });
   }, true);
+  document.addEventListener('unwind:event', function (e) { if (e.detail && e.detail.name) track(e.detail.name, e.detail.params); });
   document.addEventListener('ended', function (e) {
     var card = e.target && e.target.closest && e.target.closest('.s-card.paid');
     if (!card) return;

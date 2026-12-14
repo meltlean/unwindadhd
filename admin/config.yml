@@ -89,6 +89,26 @@ collections:
                   - {label: "Lake", value: a1}
                   - {label: "Fern", value: a2}
                   - {label: "Ocean", value: a3}
+      - name: popup
+        label: Preview popup
+        file: content/popup.json
+        fields:
+          - name: show_popup
+            label: Show the popup when someone finishes a free preview
+            widget: boolean
+            default: true
+            required: false
+            hint: "It appears once per visit, right after a Library preview's free minute ends. Turn off to hide it."
+          - {name: heading, label: Headline, widget: string}
+          - {name: message, label: Message, widget: text}
+          - name: points
+            label: What they get
+            widget: list
+            field: {name: point, label: Point, widget: string}
+            hint: "Short lines, each shown with a check mark."
+          - {name: price, label: Price line, widget: string, required: false, hint: "For example: $29, one time. Leave empty to hide it."}
+          - {name: button, label: Button text, widget: string, hint: "Used once your Library checkout link is filled in (Site settings). Until then the button says 'Get launch updates' and goes to your email sign-up."}
+          - {name: membership_line, label: Membership note, widget: string, required: false, hint: "A small line under the button, followed by a 'Join the waitlist' link. Shown once the Library is on sale. Leave empty to hide it."}
       - name: focus
         label: Focus playlists
         file: content/focus.json
@@ -110,7 +130,7 @@ collections:
             label: Library checkout link
             widget: string
             required: false
-            hint: "Paste your Stripe or Lemon Squeezy checkout link (starts with https://). Leave empty to show 'Get launch updates' instead."
+            hint: "Paste your Stripe or Lemon Squeezy checkout link (starts with https://). The buy buttons and the preview popup all use it. Leave empty to show 'Get launch updates' instead."
           - name: support_email
             label: Contact email
             widget: string
