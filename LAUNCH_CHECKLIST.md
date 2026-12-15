@@ -13,7 +13,8 @@
 
 ## Offers and fulfillment (do not bypass readiness checks)
 
-- [ ] Record and approve all five actual Reset Kit audios. Confirm delivery mechanism and a real test submission to the Netlify `reset-kit` form results in an email containing working access to all five. Marketing updates must remain opt-in. Then set `kit_delivery_ready` to true in `content/settings.json`.
+- [x] All five Reset Kit recordings supplied; web playback versions normalized, encoded and fully decoded without errors. Actual durations are reflected on the website. Added `reset-kit.html` with all five players and individual downloads; confirmation page links directly to it.
+- [ ] Listen through the five finished recordings for content approval and test the deployed audio files on desktop and mobile. Configure email automation to send the access page URL (see RESET_KIT_DELIVERY.md). Confirm a real test submission to the Netlify `reset-kit` form receives the email. Marketing updates must remain opt-in. Then set `kit_delivery_ready` to true in `content/settings.json`.
 - [ ] Finish all nine paid audio tracks, confirm redistribution rights and the actual one-time $29 price, configure a secure payment/fulfillment provider and test purchase, receipt, access to all nine full files, and refund workflow. Only then add its HTTPS `checkout_url` and set `library_fulfillment_ready` to true.
 - [ ] Set the confirmed working support email. Replace any legal policy placeholders and ensure privacy, terms and refund language matches actual operations. Confirm digital-product tax and legal requirements separately.
 - [ ] Analytics is currently unconfigured. If desired, review Google Analytics enhanced measurement and disable collection of URL fragment, sensitive form fields, session choices and titles; keep analytics and optional scripts consent-based and avoid any health-related data collection.
