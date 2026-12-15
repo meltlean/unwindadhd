@@ -1,7 +1,7 @@
 {
   "narrator": "",
-  "banner": "/images/library/unwind-library.jpg",
-  "banner_alt": "The Unwind Library: 9 guided audio sessions shown as cards around a laptop and phone. Listen anytime, anywhere. Keep forever with a one-time purchase of $29.",
+  "banner": "/assets/brand/library.webp",
+  "banner_alt": "The Unwind Library: guided audio for everyday moments — reset, focus, and wind down.",
   "sessions": [
     {
       "title": "A Trip Back in Time",
