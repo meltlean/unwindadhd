@@ -1,13 +1,13 @@
 {
   "show_popup": false,
   "heading": "Want to hear the rest?",
-  "message": "Get every Library session in full. Pay once and they're yours to keep. No subscription, nothing to cancel.",
+  "message": "Get every Library session in full with one one-time purchase. No subscription, nothing to cancel.",
   "points": [
-    "All 9 guided meditations, full length",
-    "Listen as often as you like",
-    "Pay once, keep them forever"
+    "All 9 guided audio sessions, full length",
+    "Listen at your own pace",
+    "One-time purchase"
   ],
   "price": "$29, one time",
-  "button": "Get the Library · $29",
-  "membership_line": "Monthly membership coming soon."
+  "button": "Get the Library \u00b7 $29",
+  "membership_line": ""
 }
