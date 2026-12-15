@@ -188,7 +188,7 @@ html.pop-open{overflow:hidden}
 .consent input{accent-color:#e2d4ff}
 .kit-form small{color:var(--muted)}
 .kit-form small a{text-decoration:underline}
-.price-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.price-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .plan{border:1px solid var(--border);border-radius:22px;padding:28px 24px;background:#ffffff09;display:flex;flex-direction:column;gap:10px}
 .plan.feat{border-color:#e1d9ff88;background:linear-gradient(160deg,#3a2f5d,#2a2650);box-shadow:0 10px 40px #10093a66}
 .plan h3{font-size:1.4rem}
@@ -320,6 +320,7 @@ input::placeholder,textarea::placeholder{color:#c5bbdb}
 @media(max-width:400px){.brand{font-size:1.05rem}nav{gap:10px}.nav-link{font-size:.82rem}.saved-link{padding:7px 11px}}
 @media(max-width:355px){.wrap{width:calc(100% - 24px)}.site-header .brand > span:not(.brand-mark){display:none}.choice{padding:11px}.choice strong{font-size:.91rem}.choice small{font-size:.8rem}.saved-link{padding:7px 10px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}.choice:hover,.btn:hover{transform:none}.breath-circle.big{transform:scale(.8)}#flies{display:none}}
+[aria-disabled="true"],button:disabled{opacity:.55;cursor:not-allowed;pointer-events:none} #kit-readiness,#checkout-readiness,#library-note{display:block;margin-top:8px} #kit-readiness[hidden],#checkout-readiness[hidden],#library-note[hidden]{display:none}
 </style>
 <link rel="stylesheet" href="brand-refresh.css">
 </head>
@@ -373,12 +374,12 @@ input::placeholder,textarea::placeholder{color:#c5bbdb}
       <div class="kit-card">
         <div class="kit-visual">
           <img src="assets/brand/reset-kit.webp" srcset="assets/brand/reset-kit-720.webp 720w, assets/brand/reset-kit.webp 1200w" sizes="(max-width:920px) 92vw, 540px" width="1200" height="900" loading="lazy" decoding="async" alt="The Unwind ADHD Reset Kit: Morning Launch, Task-Switch Reset, Doom-Scroll Escape, Before a Hard Conversation, and Wind-Down for Bed.">
-          <span class="kit-stamp" aria-hidden="true">Free</span>
+          <span class="kit-stamp" aria-hidden="true">Free</span><p class="small-note">Digital audio only. Packaging and accessories are illustrative.</p>
         </div>
         <div class="kit-body">
-          <p class="kit-badge"><span aria-hidden="true">🎧</span> Free audio kit</p>
+          <p class="kit-badge"><span aria-hidden="true">🎧</span> Free digital audio kit</p>
           <h2 id="kit-title">The <em>Reset</em> Kit</h2>
-          <p class="kit-lead">Five short guided audio sessions for the moments that knock you off track. We’re preparing this free kit. Join the list to hear when it is ready.</p>
+          <p class="kit-lead">Five short guided audio sessions for the moments that knock you off track. Get your free digital Reset Kit by email and come back to it whenever you need a little space.</p>
           <ul class="kit-sessions" aria-label="What's inside"><li><span class="k-ico peach" aria-hidden="true">☀︎</span><span class="k-txt"><strong>Morning launch</strong><small>Start the day with one small win.</small></span><span class="k-len">2 min</span></li><li><span class="k-ico mint" aria-hidden="true">⇄</span><span class="k-txt"><strong>Task-switch reset</strong><small>Clear your head between one thing and the next.</small></span><span class="k-len">1 min</span></li><li><span class="k-ico lavender" aria-hidden="true">▢</span><span class="k-txt"><strong>Doom-scroll escape</strong><small>Step out of the scroll, kindly.</small></span><span class="k-len">90 sec</span></li><li><span class="k-ico rose" aria-hidden="true">♡</span><span class="k-txt"><strong>Before a hard conversation</strong><small>Get steady before you talk.</small></span><span class="k-len">2 min</span></li><li><span class="k-ico sky" aria-hidden="true">☾</span><span class="k-txt"><strong>Wind-down for bed</strong><small>Help a busy brain clock out.</small></span><span class="k-len">3 min</span></li></ul>
           <p class="kit-total">About 10 minutes in all · No sitting still required · No streaks to keep</p>
           <form class="kit-form" id="kit-form" name="reset-kit" method="POST" data-netlify="true" netlify-honeypot="bot-field" action="thanks.html">
@@ -388,9 +389,9 @@ input::placeholder,textarea::placeholder{color:#c5bbdb}
           <input id="kit-name" name="first-name" type="text" autocomplete="given-name" required placeholder="Your first name">
           <label class="l" for="kit-email">Email address</label>
           <input id="kit-email" name="email" type="email" autocomplete="email" required placeholder="you@example.com">
-          <label class="consent"><input type="checkbox" name="consent" value="yes" required> Send me Reset Kit launch updates and occasional emails from Unwind ADHD.</label>
-          <button class="btn kit-cta" type="submit">Join the Reset Kit list <span aria-hidden="true">→</span></button>
-          <small>You can unsubscribe anytime. <a href="privacy.html">Privacy</a></small>
+          <label class="consent"><input type="checkbox" name="consent" value="yes"> Yes, I’d also like occasional tips and updates from Unwind ADHD.</label>
+          <button class="btn kit-cta" type="submit" id="kit-submit" disabled>Get my free Reset Kit <span aria-hidden="true">→</span></button><p class="small-note" id="kit-readiness" role="status">Signup delivery is disabled in this review version.</p>
+          <small>We’ll use your details to deliver your kit. If you opt into additional emails, you can unsubscribe anytime. <a href="privacy.html">Privacy</a></small>
         </form>
         </div>
       </div>
@@ -421,19 +422,18 @@ input::placeholder,textarea::placeholder{color:#c5bbdb}
 
     <section class="wrap band" id="library" aria-labelledby="library-title">
       <div class="lib-intro" id="lib-intro">
-        <div class="lib-intro-text"><p class="eyebrow">The Unwind Library</p><h2 id="library-title">Longer sessions for when you have a little more time.</h2><p class="sub">Nine guided meditations, 5 to 21 minutes. <strong>Each card has a free one-minute preview</strong> so you can hear the voice and the music first.</p><a class="btn kit-cta unlock-all lib-intro-cta" href="#kit" data-unlock>Get launch updates</a></div>
-        <figure class="lib-banner" id="lib-banner-wrap" hidden><img id="lib-banner" alt="" width="1200" height="900" loading="lazy" decoding="async"></figure>
+        <div class="lib-intro-text"><p class="eyebrow">The Unwind Library</p><h2 id="library-title">Longer sessions for when you have a little more time.</h2><p class="sub">Nine guided meditations, 5 to 21 minutes. <strong>Each card has a free one-minute preview</strong> so you can hear the voice and the music first.</p><a class="btn kit-cta unlock-all lib-intro-cta" aria-disabled="true" data-unlock>Get the Library · $29</a></div>
+        <figure class="lib-banner" id="lib-banner-wrap" hidden><img id="lib-banner" alt="" width="1200" height="900" loading="lazy" decoding="async"><figcaption class="small-note" style="padding:10px 14px">Digital audio only. Packaging and accessories are illustrative.</figcaption></figure>
       </div>
       <div class="lib-grid" id="paid-grid"><p class="small-note">Loading the library…</p></div>
-      <div class="lib-cta"><p><strong>Planned offer: all 9 sessions for $29, one time.</strong> Preview the sessions today; the full library is being prepared.</p><a class="btn kit-cta unlock-all" href="#kit" data-unlock>Get launch updates</a></div>
+      <div class="lib-cta"><p><strong>All 9 sessions for $29, one time.</strong> No subscription. Listen at your own pace. <span class="small-note" id="checkout-readiness" role="status">Checkout is disabled in this review version.</span></p><a class="btn kit-cta unlock-all" aria-disabled="true" data-unlock>Get the Library · $29</a></div>
     </section>
 
     <section class="wrap band" id="pricing" aria-labelledby="pricing-title">
       <div class="section-heading"><div><p class="eyebrow">Unwind library</p><h2 id="pricing-title">Take a little calm with you.</h2><p class="sub">Start free. Get the full library when you want more. No pressure either way.</p></div></div>
       <div class="price-grid">
-        <div class="plan"><h3>Free</h3><p class="price">$0</p><ul><li>Every space and tool on this site</li><li>The guided sessions above</li><li>Free Reset Kit launch list</li></ul><a class="btn secondary" href="#kit">Join the Reset Kit list</a></div>
-        <div class="plan feat"><p class="most">Planned launch offer</p><h3>The Unwind Library</h3><p class="price">$29 <small>one time</small></p><ul><li>9 guided meditations, 5–21 minutes</li><li>Free one-minute previews now</li><li>One-time purchase planned</li></ul><a class="btn primary" id="checkout-link" hidden>Get the Library</a><a class="btn primary" id="library-soon" href="#kit">Get launch updates</a><p class="note" id="library-note">The library is being prepared.</p></div>
-        <div class="plan"><p class="most">Coming soon</p><h3>Membership</h3><p class="sub">We’re exploring a future membership. No subscription is available yet.</p><a class="btn secondary" href="#kit">Join the waitlist</a></div>
+        <div class="plan"><h3>Free</h3><p class="price">$0</p><ul><li>Every space and tool on this site</li><li>The guided sessions above</li><li>Free five-session Reset Kit</li></ul><a class="btn secondary" href="#kit">Get the free Reset Kit</a></div>
+        <div class="plan feat"><p class="most">One-time purchase</p><h3>The Unwind Library</h3><p class="price">$29 <small>one time</small></p><ul><li>9 full guided audio sessions, 5–21 minutes</li><li>Free one-minute previews of each</li><li>No subscription or recurring fee</li></ul><a class="btn primary unlock-all" id="checkout-link" aria-disabled="true" data-unlock>Get the Library · $29</a><p class="note" id="library-note">Checkout is disabled in this review version.</p></div>
       </div>
     </section>
 
@@ -455,7 +455,7 @@ input::placeholder,textarea::placeholder{color:#c5bbdb}
       <details><summary>Do I need an ADHD diagnosis?</summary><p>No. If your brain feels busy, scattered or hard to switch off, you're welcome here.</p></details>
       <details><summary>Do I need an account?</summary><p>No. Saved moments, your brain dump and your progress stay in your own browser, on your device.</p></details>
       <details><summary>Is this a treatment for ADHD?</summary><p>No. Unwind ADHD supports focus and calm, but it isn't medical treatment. Please keep working with your doctor or therapist.</p></details>
-      <details><summary>How do I get the Library after buying?</summary><p>The full library is being prepared. We’ll confirm how purchase access and delivery work before it opens.</p></details>
+      <details><summary>How do I get the Library after buying?</summary><p>Once you complete your purchase, look for an email from the checkout provider with your digital access or download instructions. No subscription is required.</p></details>
     </section>
   </div>
   <div id="experience" class="wrap experience" hidden></div>
@@ -476,14 +476,14 @@ input::placeholder,textarea::placeholder{color:#c5bbdb}
       <p class="mp-msg" id="mp-msg"></p>
       <ul class="mp-points" id="mp-points"></ul>
       <p class="mp-price" id="mp-price"></p>
-      <a class="btn kit-cta mp-join" id="mp-join" href="#kit">Get launch updates</a>
-      <p class="mp-note" id="mp-note">The Library opens soon. Leave your email and you'll be the first to know.</p>
-      <p class="mp-alt" id="mp-alt"><span id="mp-alt-text"></span> <a href="#kit" id="mp-alt-link">Join the waitlist</a></p>
+      <a class="btn kit-cta mp-join" id="mp-join" aria-disabled="true">Get the Library · $29</a>
+      <p class="mp-note" id="mp-note">Checkout is disabled in this review version.</p>
+      <p class="mp-alt" id="mp-alt" hidden><span id="mp-alt-text"></span> <a href="#kit" id="mp-alt-link">Get the free Reset Kit</a></p>
       <button type="button" class="mp-later" id="mp-later">Maybe later</button>
     </div>
   </div>
 </dialog>
-<noscript><div class="wrap">The interactive tools need JavaScript, but you can still read about the sessions and join the Reset Kit launch list above.</div></noscript>
+<noscript><div class="wrap">The interactive tools need JavaScript, but you can still read about the sessions and read about the Reset Kit above.</div></noscript>
 
 <script>
 'use strict';
@@ -509,7 +509,7 @@ const POPUP_DEFAULTS = {
   points: ['All 9 guided meditations, full length', 'Listen as often as you like', 'Pay once, keep them forever'],
   price: '$29, one time',
   button: 'Get the Library · $29',
-  membership_line: 'Monthly membership coming soon.'
+  membership_line: ''
 };
 const home = document.querySelector('#home-view');
 const experience = document.querySelector('#experience');
@@ -568,11 +568,11 @@ function saveCurrent() {
 function audioCard(space, optional) {
   const r = findSession(SPACE_SESSIONS[space]);
   if (!r) return optional ? '' : '<section class="panel"><p>This recording is on its way. Try one of the tools below in the meantime.</p></section>';
-  const player = r.audio ? '<audio controls preload="metadata" aria-label="Play ' + esc(r.title) + '" src="' + esc(r.audio) + '"></audio>' : '<p class="small-note">Audio coming soon. You can read it below.</p>';
+  const player = r.audio ? '<audio controls preload="metadata" aria-label="Play ' + esc(r.title) + '" src="' + esc(r.audio) + '"></audio>' : '<p class="small-note">You can read the guided steps below.</p>';
   return '<section class="media-panel" id="session-card"><div class="media-art ' + artCls(r) + '" role="img" aria-label="Peaceful nature scenery">' + pic(r) + '</div><div class="media-content"><p class="meta">Guided audio · ' + esc(wordsLen(r.length)) + '</p><h2 tabindex="-1">' + esc(r.title) + '</h2><p>' + esc(r.description) + '</p>' + player + '<details><summary>Read the transcript</summary><p>' + esc(r.transcript) + '</p></details></div></section>';
 }
 function kitNudge() {
-  return '<section class="panel kit-nudge"><img src="assets/brand/reset-kit-720.webp" width="720" height="540" alt="" loading="lazy"><div><h2>Meet the Reset Kit.</h2><p>The Reset Kit: short guided audio for mornings, task switching, doom-scrolling, hard conversations and bedtime. Join the list to hear when it’s ready.</p><a class="btn kit-cta" href="#kit">Join the Reset Kit list</a></div></section>';
+  return '<section class="panel kit-nudge"><img src="assets/brand/reset-kit-720.webp" width="720" height="540" alt="" loading="lazy"><div><h2>Meet the Reset Kit.</h2><p>The Reset Kit: short guided audio for mornings, task switching, doom-scrolling, hard conversations and bedtime. Get your free digital kit by email.</p><a class="btn kit-cta" href="#kit">Get the free Reset Kit</a></div></section>';
 }
 function nextPanel(title, desc, url, button) {
   return '<section class="panel"><h2>' + esc(title) + '</h2><p>' + esc(desc) + '</p><div class="inline-actions"><a class="btn secondary" href="#' + url + '">' + esc(button) + '</a></div></section>';
@@ -774,7 +774,7 @@ function buildLibrary() {
   if (!recordings.length) { grid.innerHTML = '<p class="small-note">Sessions are on their way.</p>'; return; }
   grid.innerHTML = recordings.map(r => {
     return '<article class="s-card" data-cat="' + esc(r.category) + '"><div class="s-art ' + artCls(r) + '">' + pic(r) + '<span class="len">' + esc(clockLen(r.length)) + '</span></div><div class="s-body"><p class="meta">Guided audio · ' + esc(wordsLen(r.length)) + '</p><h3>' + esc(r.title) + '</h3><p class="desc">' + esc(r.description) + '</p>' +
-      (r.audio ? '<audio controls preload="none" aria-label="Play ' + esc(r.title) + '" src="' + esc(r.audio) + '"></audio>' : '<p class="small-note">Audio coming soon.</p>') +
+      (r.audio ? '<audio controls preload="none" aria-label="Play ' + esc(r.title) + '" src="' + esc(r.audio) + '"></audio>' : '<p class="small-note">Read the guided session below.</p>') +
       '<details><summary>Read the transcript</summary><p>' + esc(r.transcript) + '</p></details></div></article>';
   }).join('');
 }
@@ -798,7 +798,7 @@ function buildPaidLibrary() {
       '<audio controls preload="none" aria-label="Play the free one-minute preview of ' + esc(r.title) + '. This is not the full session." src="' + esc(r.preview) + '"></audio>' +
       '<p class="prev-end" role="status" hidden>That was the free minute. The full <span class="nw">' + esc(wordsLen(r.length)) + '</span> session is in the Unwind Library.</p>' +
       (r.preview_transcript ? '<details><summary>Read the preview (first minute)</summary><p>' + esc(r.preview_transcript) + '</p></details>' : '') + '</div>' : '') +
-    '<a class="btn secondary unlock" href="#kit" data-unlock data-full="' + esc(clockLen(r.length)) + '">Get launch updates</a></div></article>').join('');
+    '<a class="btn secondary unlock" aria-disabled="true" data-unlock data-full="' + esc(clockLen(r.length)) + '">Get the Library</a></div></article>').join('');
   applyUnlock();
 }
 document.addEventListener('ended', e => {
@@ -820,13 +820,14 @@ const popupCfg = () => {
   c.points = (Array.isArray(c.points) ? c.points : []).map(x => typeof x === 'string' ? x : (x && (x.point || x.text)) || '').filter(x => String(x).trim());
   return c;
 };
-const checkoutUrl = () => typeof settings.checkout_url === 'string' && /^https:\/\//i.test(settings.checkout_url.trim()) ? settings.checkout_url.trim() : '';
+const checkoutUrl = () => settings.library_fulfillment_ready === true && typeof settings.checkout_url === 'string' && /^https:\/\//i.test(settings.checkout_url.trim()) ? settings.checkout_url.trim() : '';
+const kitReady = () => settings.kit_delivery_ready === true;
 let popReturn = null, popTitle = '';
 function openLibraryPop(r, audio) {
   const dlg = document.querySelector('#lib-pop');
   if (!dlg || typeof dlg.showModal !== 'function' || dlg.open) return;
   const c = popupCfg();
-  if (c.show_popup === false) return;
+  if (c.show_popup === false || !checkoutUrl()) return;
   try { if (sessionStorage.getItem('unwind-lib-pop')) return; sessionStorage.setItem('unwind-lib-pop', '1'); } catch {}
   popReturn = audio || null; popTitle = r.title;
   const art = document.querySelector('#mp-art'), img = document.querySelector('#mp-img');
@@ -839,11 +840,11 @@ function openLibraryPop(r, audio) {
   document.querySelector('#mp-points').innerHTML = c.points.map(x => '<li>' + esc(x) + '</li>').join('');
   const price = document.querySelector('#mp-price'); price.textContent = c.price; price.hidden = !String(c.price).trim();
   const url = checkoutUrl(), join = document.querySelector('#mp-join'), note = document.querySelector('#mp-note'), alt = document.querySelector('#mp-alt');
-  if (url) { join.href = url; join.textContent = c.button; note.hidden = true; }
-  else { join.href = '#kit'; join.textContent = 'Get launch updates'; note.hidden = false; }
-  // The membership waitlist line only shows once the Library is on sale (before that, the main button already goes to the sign-up).
+  if (url) { join.href = url; join.removeAttribute('aria-disabled'); join.textContent = c.button; note.hidden = true; }
+  else { join.removeAttribute('href'); join.setAttribute('aria-disabled','true'); note.hidden = false; }
+  // No additional offer is shown unless specifically configured.
   document.querySelector('#mp-alt-text').textContent = String(c.membership_line || '').trim();
-  alt.hidden = !url || !String(c.membership_line || '').trim();
+  alt.hidden = true;
   document.documentElement.classList.add('pop-open');
   dlg.showModal();
   sendEvent('library_popup_shown', { session_title: r.title });
@@ -858,11 +859,11 @@ function closeLibraryPop(how) {
   document.querySelector('#mp-later').addEventListener('click', () => closeLibraryPop('later'));
   dlg.addEventListener('click', e => { if (e.target === dlg) closeLibraryPop('outside'); });
   document.querySelector('#mp-join').addEventListener('click', () => {
-    sendEvent('library_popup_click', { session_title: popTitle, link: document.querySelector('#mp-join').getAttribute('href') === '#kit' ? 'launch_updates' : 'checkout' });
+    sendEvent('library_popup_click', { session_title: popTitle, link: 'checkout' });
     dlg.dataset.how = 'join'; dlg.close();
   });
   document.querySelector('#mp-alt-link').addEventListener('click', () => {
-    sendEvent('library_popup_click', { session_title: popTitle, link: 'membership_waitlist' });
+    sendEvent('library_popup_click', { session_title: popTitle, link: 'free_kit' });
     dlg.dataset.how = 'join'; dlg.close();
   });
   dlg.addEventListener('close', () => {
@@ -883,15 +884,18 @@ function applyLibBanner() {
   img.src = src; wrap.hidden = false; intro.classList.add('has-banner');
 }
 function applyUnlock() {
-  const url = typeof settings.checkout_url === 'string' && /^https:\/\//i.test(settings.checkout_url.trim()) ? settings.checkout_url.trim() : '';
+  const url = checkoutUrl();
   document.querySelectorAll('[data-unlock]').forEach(a => {
-    if (url) { a.href = url; a.textContent = a.classList.contains('unlock-all') ? 'Get the Library · $29' : 'Unlock the full session' + (a.dataset.full ? ' (' + a.dataset.full + ')' : ''); }
-    else { a.href = '#kit'; a.textContent = 'Get launch updates'; }
+    a.textContent = a.classList.contains('unlock-all') ? 'Get the Library · $29' : 'Unlock the full session' + (a.dataset.full ? ' (' + a.dataset.full + ')' : '');
+    if (url) { a.href = url; a.removeAttribute('aria-disabled'); }
+    else { a.removeAttribute('href'); a.setAttribute('aria-disabled','true'); }
   });
+  document.querySelector('#checkout-readiness').hidden = Boolean(url);
+  document.querySelector('#library-note').hidden = Boolean(url);
 }
 function buildTracks() {
   const list = document.querySelector('#track-list');
-  list.innerHTML = tracks.map(t => '<li><div><strong>' + esc(t.title) + '</strong><span class="d">' + esc(t.description) + '</span>' + (t.access === 'Free' && t.audio ? '<audio controls preload="none" src="' + esc(t.audio) + '" aria-label="Play ' + esc(t.title) + '"></audio>' : '') + '</div><span class="tag' + (t.access === 'Free' ? ' free' : '') + '">' + (t.access === 'Free' ? 'Free' : '✦ Library') + '</span></li>').join('');
+  list.innerHTML = tracks.filter(t => t.access === 'Free' && t.audio).map(t => '<li><div><strong>' + esc(t.title) + '</strong><span class="d">' + esc(t.description) + '</span>' + (t.access === 'Free' && t.audio ? '<audio controls preload="none" src="' + esc(t.audio) + '" aria-label="Play ' + esc(t.title) + '"></audio>' : '') + '</div><span class="tag' + (t.access === 'Free' ? ' free' : '') + '">' + (t.access === 'Free' ? 'Free' : '✦ Library') + '</span></li>').join('');
 }
 
 /* Router */
@@ -966,14 +970,21 @@ window.addEventListener('hashchange', () => render(currentRoute()));
 
 /* Settings from the editor: checkout link and contact email */
 function applySettings() {
-  if (typeof settings.checkout_url === 'string' && /^https:\/\//i.test(settings.checkout_url.trim())) {
-    const link = document.querySelector('#checkout-link'); link.href = settings.checkout_url.trim(); link.hidden = false;
-    document.querySelector('#library-soon').hidden = true; document.querySelector('#library-note').hidden = true;
-  }
+  const ready = kitReady();
+  document.querySelector('#kit-submit').disabled = !ready;
+  document.querySelector('#kit-readiness').hidden = ready;
   const mail = String(settings.support_email || '').trim();
   if (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) { const l = document.querySelector('#support-link'); l.href = 'mailto:' + mail; l.textContent = 'Contact'; l.title = mail; l.hidden = false; }
 }
 
+// Preview safeguards: no signup submission or paid navigation before fulfillment is verified.
+document.querySelector('#kit-form').addEventListener('submit', e => {
+  if (!kitReady()) { e.preventDefault(); document.querySelector('#kit-readiness').hidden = false; }
+});
+document.addEventListener('click',e => {
+  const a = e.target.closest && e.target.closest('[data-unlock][aria-disabled="true"]');
+  if (a) e.preventDefault();
+});
 /* Load content, then draw */
 let userScrolled = false; ['wheel', 'touchmove', 'keydown'].forEach(ev => addEventListener(ev, () => { userScrolled = true; }, { once: true, passive: true }));
 const getJSON = url => fetch(url, { cache: 'no-store' }).then(r => r.ok ? r.json() : {}).catch(() => ({}));
