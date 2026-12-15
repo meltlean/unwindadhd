@@ -10,3 +10,25 @@
 @media(max-width:860px){.moment-layout{grid-template-columns:1fr;gap:23px}.final-hero{padding:36px 0 34px}.final-hero h1{font-size:clamp(2.35rem,6vw,3.8rem)}.moment-choice.choice{min-height:76px}.hero-note{margin-top:15px}.home-guide{min-height:0}.home-kit{gap:20px}.featured-session{gap:18px}.teaser-head{align-items:start;flex-direction:column}}
 @media(max-width:600px){.site-header .final-nav{min-height:73px}.site-header .final-nav .brand{flex-basis:210px}.final-hero h1{font-size:clamp(2.15rem,9vw,3rem)}.moment-grid{gap:8px}.moment-choice.choice{min-height:94px;align-items:flex-start;flex-direction:column;padding:10px;gap:7px}.moment-choice.choice strong{font-size:.95rem}.moment-choice.choice small{font-size:.76rem}.home-guide{padding:20px;border-radius:18px}.guide-clock{flex-basis:72px}.how-grid{grid-template-columns:1fr;gap:9px}.how-grid article{padding:17px}.how-grid .moment-icon{margin-bottom:9px}.featured-session,.home-kit{grid-template-columns:1fr}.featured-art{min-height:180px}.concise-section{margin-block:29px}.library-teaser,.kit-list-panel{padding:17px}.library-preview{grid-template-columns:1fr;gap:20px}.library-mini .mini-art{aspect-ratio:16/8}.footer .brand{max-width:245px}}
 @media(prefers-reduced-motion:reduce){.moment-choice.choice{transition:none}}
+
+
+/* Restore the approved product mockups without competing with the guided homepage hero.
+   Use the existing optimized 4:3 assets, not new or duplicate downloads. */
+.home-kit{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"art intro" "art list";column-gap:32px;row-gap:18px;align-items:start}
+.home-kit-intro{grid-area:intro;align-self:end;min-width:0}
+.home-kit .kit-list-panel{grid-area:list;align-self:start}
+.home-package{margin:0;min-width:0;align-self:center}
+.home-kit-package{grid-area:art}
+.home-package a{display:block;border-radius:18px;overflow:hidden;background:var(--home-panel);border:1px solid var(--home-border)}
+.home-package img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:contain}
+.home-package figcaption{font-size:.78rem;line-height:1.4;color:var(--muted);margin:8px 0 0;text-align:center}
+.home-library-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.78fr);gap:26px;align-items:center}
+.home-library-intro{min-width:0}
+.home-library-intro .btn{margin-top:17px}
+.home-library-package{width:100%;max-width:420px;justify-self:end}
+@media(max-width:760px){
+ .home-kit{grid-template-columns:minmax(0,1fr);grid-template-areas:"intro" "art" "list";gap:17px}
+ .home-kit-package{width:100%;max-width:520px;justify-self:center}
+ .home-library-head{grid-template-columns:minmax(0,1fr);gap:19px}
+ .home-library-package{justify-self:center;max-width:520px}
+}

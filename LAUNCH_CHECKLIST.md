@@ -4,11 +4,11 @@
 
 ## Experience and visual QA
 
-- [x] Short, action-first homepage with a guided choice panel, four category colors, one free featured recording, simple kit and library previews.
+- [x] Short, action-first homepage with a guided choice panel, four category colors, one free featured recording, compact kit and library previews with the approved branded package mockups.
 - [x] Six choices start without an account; the decision flow narrows options to one; typed guide input remains in page memory and is discarded on leaving.
-- [x] Category routes, legacy tools, My space, free sessions, focus playlists, and dedicated product routes preserved; physical-style artwork only on product pages.
+- [x] Category routes, legacy tools, My space, free sessions, focus playlists, and dedicated product routes preserved; branded package mockups on the homepage and dedicated product pages, with digital-only captions.
 - [x] Mobile navigation and keyboard focus behavior implemented; timer controls start, pause, resume, stop or rest without autoplay.
-- [ ] Inspect a deployment preview on laptop and phone: confirm all six choices, especially decision maker, and timer completion; verify keyboard operation and readable layout.
+- [ ] Inspect a deployment preview on laptop and phone: confirm all six choices, especially decision maker, and timer completion; verify keyboard operation, both restored package graphics, and readable layout.
 - [ ] Play all four free recordings and nine one-minute previews from the preview; verify transcripts and imagery.
 
 ## Offers and fulfillment (do not bypass readiness checks)
