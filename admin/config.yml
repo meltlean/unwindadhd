@@ -155,6 +155,28 @@ collections:
             default: false
             required: false
             hint: "Enable only after an end-to-end checkout test confirms price, email, and access to all nine full recordings."
+          - name: monthly_checkout_url
+            label: Monthly Membership checkout start URL
+            widget: string
+            required: false
+            hint: "Use a verified HTTPS checkout start URL, not a short-lived Stripe Checkout Session URL."
+          - name: monthly_fulfillment_ready
+            label: Enable Monthly Membership checkout
+            widget: boolean
+            default: false
+            required: false
+            hint: "Enable only after the correct price, payment events, secure access, cancellation or refund handling, and end-to-end tests are verified."
+          - name: lifetime_checkout_url
+            label: Lifetime Membership checkout start URL
+            widget: string
+            required: false
+            hint: "Use a verified HTTPS checkout start URL, not a short-lived Stripe Checkout Session URL."
+          - name: lifetime_fulfillment_ready
+            label: Enable Lifetime Membership checkout
+            widget: boolean
+            default: false
+            required: false
+            hint: "Enable only after the correct price, payment events, secure access, cancellation or refund handling, and end-to-end tests are verified."
           - name: support_email
             label: Contact email
             widget: string

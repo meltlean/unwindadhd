@@ -6,5 +6,9 @@
   "head_scripts": "",
   "body_scripts": "",
   "kit_delivery_ready": false,
-  "library_fulfillment_ready": false
+  "library_fulfillment_ready": false,
+  "monthly_checkout_url": "",
+  "monthly_fulfillment_ready": false,
+  "lifetime_checkout_url": "",
+  "lifetime_fulfillment_ready": false
 }

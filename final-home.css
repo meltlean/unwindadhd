@@ -32,3 +32,23 @@
  .home-library-head{grid-template-columns:minmax(0,1fr);gap:19px}
  .home-library-package{justify-self:center;max-width:520px}
 }
+
+/* Paid access comparison: one aligned row at desktop widths; stack on mobile. */
+#pricing .price-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:stretch}
+#pricing .plan{min-width:0;padding:18px;gap:12px;background:linear-gradient(160deg,#34264b,#29213d);border-color:#ffffff2c}
+#pricing .plan h3{font-size:clamp(1.1rem,1.6vw,1.4rem);min-height:2.65em;display:flex;align-items:center;line-height:1.25}
+#pricing .offer-art{width:100%;height:auto;aspect-ratio:1;object-fit:contain;display:block;border-radius:14px;border:1px solid #ffffff26}
+#pricing .offer-summary{color:var(--muted);font-size:.97rem;line-height:1.4}
+#pricing .plan .price{line-height:1.1}
+#pricing .plan ul{margin:0 0 10px}
+#pricing .plan .btn{white-space:normal;text-align:center}
+#pricing .plan .note{font-size:.8rem;line-height:1.35}
+#pricing .plan .note[hidden]{display:none}
+#pricing .lifetime-plan{border-color:#e5b66d;background:linear-gradient(160deg,#48334a,#30233c);box-shadow:0 8px 25px #21132755}
+#pricing .offer-free{display:flex;align-items:center;justify-content:space-between;gap:16px;border:1px solid var(--border);background:#ffffff08;border-radius:16px;padding:16px 22px;margin-bottom:18px}
+#pricing .offer-free h3{font-size:1.08rem;margin-bottom:4px}
+#pricing .offer-free p{color:var(--muted);font-size:.9rem}
+#pricing .offer-free .btn{flex-shrink:0}
+#pricing .offer-terms{margin-top:14px;text-align:center}
+.home-library-intro .offer-compare{margin-left:7px}
+@media(max-width:920px){#pricing .price-grid{grid-template-columns:1fr;max-width:520px;margin-inline:auto}#pricing .plan h3{min-height:0}#pricing .offer-free{flex-direction:column;align-items:flex-start;max-width:520px;margin-inline:auto}.home-library-intro .offer-compare{margin-left:0}}

@@ -373,7 +373,7 @@ input::placeholder,textarea::placeholder{color:#c5bbdb}
             <p class="eyebrow">The Unwind Library</p>
             <h2 id="home-library-title">Longer sessions for when you have more time.</h2>
             <p>Nine guided meditations, 5–21 minutes. Hear each one’s free preview.</p>
-            <a class="btn guide-primary" href="#library">Hear the free previews</a>
+            <a class="btn guide-primary" href="#library">Hear the free previews</a> <a class="btn secondary offer-compare" href="#pricing">Compare access options</a>
           </div>
           <figure class="home-package home-library-package">
             <a href="#library" aria-label="Explore the Unwind Library"><img src="assets/brand/library.webp" width="1200" height="900" loading="lazy" decoding="async" alt="The Unwind Library — branded plum digital collection of nine guided audio sessions."></a>
@@ -390,9 +390,9 @@ input::placeholder,textarea::placeholder{color:#c5bbdb}
       <h2 id="faq-title">Questions</h2>
       <details><summary>Do I have to sit still?</summary><p>No. Fidget, rock, pace or tap. Everything here is built around movement.</p></details>
       <details><summary>Do I need an ADHD diagnosis?</summary><p>No. If your brain feels busy, scattered or hard to switch off, you're welcome here.</p></details>
-      <details><summary>Do I need an account?</summary><p>No. Saved moments, your brain dump and your progress stay in your own browser, on your device.</p></details>
+      <details><summary>Do I need an account?</summary><p>Free tools don't require an account. Saved moments, your brain dump and your progress stay in your own browser, on your device. Paid access will use the email you provide at checkout.</p></details>
       <details><summary>Is this a treatment for ADHD?</summary><p>No. Unwind ADHD supports focus and calm, but it isn't medical treatment. Please keep working with your doctor or therapist.</p></details>
-      <details><summary>How do I get the Library after buying?</summary><p>Once you complete your purchase, look for an email from the checkout provider with your digital access or download instructions. No subscription is required.</p></details>
+      <details><summary>How do I get the Library after buying?</summary><p>After a confirmed purchase, you'll receive digital access instructions by email. The Library and Lifetime Membership are one-time purchases; the Monthly Membership renews until canceled.</p></details>
     </section>
 </div>
 <div id="catalog-view" hidden>
@@ -431,11 +431,29 @@ input::placeholder,textarea::placeholder{color:#c5bbdb}
       <div class="lib-grid" id="paid-grid"><p class="small-note">Loading the library…</p></div>
       <div class="lib-cta"><p><strong>All 9 sessions for $29, one time.</strong> No subscription. Listen at your own pace. <span class="small-note" id="checkout-readiness" role="status">Checkout is disabled in this review version.</span></p><a class="btn kit-cta unlock-all" aria-disabled="true" data-unlock>Get the Library · $29</a></div>
     </section>    <section class="wrap band" id="pricing" aria-labelledby="pricing-title">
-      <div class="section-heading"><div><p class="eyebrow">Unwind library</p><h2 id="pricing-title">Take a little calm with you.</h2><p class="sub">Start free. Get the full library when you want more. No pressure either way.</p></div></div>
+      <div class="section-heading"><div><p class="eyebrow">Find your calm</p><h2 id="pricing-title">Choose the access that works for you.</h2><p class="sub">Start free, own the current collection, or join the growing membership.</p></div></div>
+      <div class="offer-free"><div><h3>Start free · $0</h3><p>Explore free sessions, everyday tools and the five-session Reset Kit.</p></div><a class="btn secondary" href="#kit">Get the free Reset Kit</a></div>
       <div class="price-grid">
-        <div class="plan"><h3>Free</h3><p class="price">$0</p><ul><li>Every space and tool on this site</li><li>The guided sessions above</li><li>Free five-session Reset Kit</li></ul><a class="btn secondary" href="#kit">Get the free Reset Kit</a></div>
-        <div class="plan feat"><p class="most">One-time purchase</p><h3>The Unwind Library</h3><p class="price">$29 <small>one time</small></p><ul><li>9 full guided audio sessions, 5–21 minutes</li><li>Free one-minute previews of each</li><li>No subscription or recurring fee</li></ul><a class="btn primary unlock-all" id="checkout-link" aria-disabled="true" data-unlock>Get the Library · $29</a><p class="note" id="library-note">Checkout is disabled in this review version.</p></div>
+        <article class="plan" aria-labelledby="monthly-title">
+          <img class="offer-art" src="assets/brand/membership-monthly.webp" width="640" height="640" loading="lazy" decoding="async" alt="The Unwind Membership, $9 per month.">
+          <h3 id="monthly-title">The Unwind Membership</h3><p class="price">$9 <small>per month</small></p><p class="offer-summary">Your calm, on demand.</p>
+          <ul><li>Full access to the membership library</li><li>Guided audio, ambient soundscapes and practical worksheets</li><li>New membership resources as they are released</li><li>Access while subscribed; cancel anytime</li></ul>
+          <a class="btn primary" data-offer="monthly" role="link" aria-disabled="true">Become a member</a><p class="note" id="monthly-note" role="status">Checkout is disabled in this review version.</p>
+        </article>
+        <article class="plan" aria-labelledby="library-offer-title">
+          <img class="offer-art" src="assets/brand/library-one-time.webp" width="640" height="640" loading="lazy" decoding="async" alt="The Unwind Library, $29 one-time purchase.">
+          <h3 id="library-offer-title">The Unwind Library</h3><p class="price">$29 <small>one time</small></p><p class="offer-summary">Your personal collection of calm.</p>
+          <ul><li>Access to the current digital collection</li><li>Guided audio, ambient soundscapes and practical printables</li><li>Use your purchased resources at your own pace</li><li>No subscription or recurring fees</li></ul>
+          <a class="btn primary unlock-all" id="checkout-link" aria-disabled="true" data-unlock>Get the Library · $29</a><p class="note" id="library-note">Checkout is disabled in this review version.</p>
+        </article>
+        <article class="plan lifetime-plan" aria-labelledby="lifetime-title">
+          <img class="offer-art" src="assets/brand/membership-lifetime.webp" width="640" height="640" loading="lazy" decoding="async" alt="The Unwind Lifetime Membership, $299 one-time payment.">
+          <h3 id="lifetime-title">The Unwind Lifetime Membership</h3><p class="price">$299 <small>one time</small></p><p class="offer-summary">Your calm, for a lifetime.</p>
+          <ul><li>Everything included in the monthly membership</li><li>Access to new membership resources as they are released</li><li>Ongoing access for as long as Unwind ADHD operates</li><li>One payment; no recurring membership fees</li></ul>
+          <a class="btn primary" data-offer="lifetime" role="link" aria-disabled="true">Unlock lifetime access</a><p class="note" id="lifetime-note" role="status">Checkout is disabled in this review version.</p>
+        </article>
       </div>
+      <p class="small-note offer-terms">All offers are digital. Applicable tax may be added at checkout.</p>
     </section></div>
   <div data-catalog="sessions" hidden>    <section class="wrap band" id="sessions" aria-labelledby="sessions-title">
       <div class="section-heading"><div><p class="eyebrow">Guided sessions</p><h2 id="sessions-title">Press play. Fidget if you like.</h2><p class="sub">Short guided audio for the moments that knock you off track. Most take less than two minutes.</p></div></div>
@@ -820,6 +838,29 @@ const popupCfg = () => {
   return c;
 };
 const checkoutUrl = () => settings.library_fulfillment_ready === true && typeof settings.checkout_url === 'string' && /^https:\/\//i.test(settings.checkout_url.trim()) ? settings.checkout_url.trim() : '';
+// Each membership requires its own verified payment-and-access workflow before enabling.
+const membershipOffers = {
+  monthly: {ready: 'monthly_fulfillment_ready', url: 'monthly_checkout_url', note: '#monthly-note'},
+  lifetime: {ready: 'lifetime_fulfillment_ready', url: 'lifetime_checkout_url', note: '#lifetime-note'}
+};
+function membershipCheckoutUrl(offer) {
+  const config = membershipOffers[offer];
+  if (!config || settings[config.ready] !== true || typeof settings[config.url] !== 'string') return '';
+  try {
+    const url = new URL(settings[config.url].trim());
+    return url.protocol === 'https:' && !url.username && !url.password ? url.href : '';
+  } catch { return ''; }
+}
+function applyMembershipOffers() {
+  document.querySelectorAll('[data-offer]').forEach(a => {
+    const offer = a.dataset.offer, config = membershipOffers[offer];
+    if (!config) return;
+    const url = membershipCheckoutUrl(offer), note = document.querySelector(config.note);
+    if (url) { a.href = url; a.removeAttribute('aria-disabled'); }
+    else { a.removeAttribute('href'); a.setAttribute('aria-disabled','true'); }
+    if (note) note.hidden = Boolean(url);
+  });
+}
 const kitReady = () => settings.kit_delivery_ready === true;
 let popReturn = null, popTitle = '';
 function openLibraryPop(r, audio) {
@@ -1000,7 +1041,7 @@ document.querySelector('#kit-form').addEventListener('submit', e => {
   if (!kitReady()) { e.preventDefault(); document.querySelector('#kit-readiness').hidden = false; }
 });
 document.addEventListener('click',e => {
-  const a = e.target.closest && e.target.closest('[data-unlock][aria-disabled="true"]');
+  const a = e.target.closest && e.target.closest('[data-unlock][aria-disabled="true"], [data-offer][aria-disabled="true"]');
   if (a) e.preventDefault();
 });
 function buildHomeHighlights() {
@@ -1023,7 +1064,7 @@ Promise.all([getJSON('content/sessions.json'), getJSON('content/focus.json'), ge
   tracks = Array.isArray(f.tracks) ? f.tracks : [];
   settings = cfg || {};
   paid = lib && Array.isArray(lib.sessions) ? lib : paid;
-  buildLibrary(); buildPaidLibrary(); applyLibBanner(); buildTracks(); applySettings(); applyUnlock();
+  buildLibrary(); buildPaidLibrary(); applyLibBanner(); buildTracks(); applySettings(); applyUnlock(); applyMembershipOffers();
   buildHomeHighlights();
   if ((route === 'pack' || route === 'pricing') && !userScrolled) document.getElementById('pricing')?.scrollIntoView();
   if (route === 'start') { const holder = $('#unstuck-audio'); if (holder) holder.innerHTML = audioCard('start'); }
