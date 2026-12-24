@@ -371,13 +371,13 @@ input::placeholder,textarea::placeholder{color:#c5bbdb}
         <div class="teaser-head home-library-head">
           <div class="home-library-intro">
             <p class="eyebrow">The Unwind Library</p>
-            <h2 id="home-library-title">Longer sessions for when you have more time.</h2>
-            <p>Nine guided meditations, 5–21 minutes. Hear each one’s free preview.</p>
-            <a class="btn guide-primary" href="#library">Hear the free previews</a> <a class="btn secondary offer-compare" href="#pricing">Compare access options</a>
+            <h2 id="home-library-title">Find support for the moment you’re in.</h2>
+            <p>33 digital resources: 21 guided audios, 7 voice-free soundscapes and 5 printable tools. Find what fits your moment.</p>
+            <a class="btn guide-primary" href="#library">Explore the Library</a> <a class="btn secondary offer-compare" href="#pricing">Compare access options</a>
           </div>
           <figure class="home-package home-library-package">
-            <a href="#library" aria-label="Explore the Unwind Library"><img src="assets/brand/library.webp" width="1200" height="900" loading="lazy" decoding="async" alt="The Unwind Library — branded plum digital collection of nine guided audio sessions."></a>
-            <figcaption>Digital audio only. Packaging and accessories are illustrative.</figcaption>
+            <a href="#library" aria-label="Explore the Unwind Library"><img src="assets/brand/library.webp" width="1200" height="900" loading="lazy" decoding="async" alt="The Unwind Library: 33 digital resources, illustrated with a box, phone and headphones."></a>
+            <figcaption>Digital audio and printable PDFs only. Packaging and accessories are illustrative.</figcaption>
           </figure>
         </div>
         <div class="library-preview" id="home-library-preview"></div>
@@ -425,11 +425,23 @@ input::placeholder,textarea::placeholder{color:#c5bbdb}
     </section></div>
   <div data-catalog="library" hidden>    <section class="wrap band" id="library" aria-labelledby="library-title">
       <div class="lib-intro" id="lib-intro">
-        <div class="lib-intro-text"><p class="eyebrow">The Unwind Library</p><h2 id="library-title">Longer sessions for when you have a little more time.</h2><p class="sub">Nine guided meditations, 5 to 21 minutes. <strong>Each card has a free one-minute preview</strong> so you can hear the voice and the music first.</p><a class="btn kit-cta unlock-all lib-intro-cta" aria-disabled="true" data-unlock>Get the Library · $29</a></div>
-        <figure class="lib-banner" id="lib-banner-wrap" hidden><img id="lib-banner" alt="" width="1200" height="900" loading="lazy" decoding="async"><figcaption class="small-note" style="padding:10px 14px">Digital audio only. Packaging and accessories are illustrative.</figcaption></figure>
+        <div class="lib-intro-text"><p class="eyebrow">The Unwind Library</p><h2 id="library-title">A little support for real, messy days.</h2><p class="sub">33 digital resources for everyday moments: 21 guided audios, 7 voice-free soundscapes, and 5 printable tools. <strong>Listen to free guided audio and soundscape previews.</strong></p><a class="btn kit-cta unlock-all lib-intro-cta" aria-disabled="true" data-unlock>Get the Library · $29</a></div>
+        <figure class="lib-banner" id="lib-banner-wrap" hidden><img id="lib-banner" alt="" width="1200" height="900" loading="lazy" decoding="async"><figcaption class="small-note" style="padding:10px 14px">Digital audio and printable PDFs only. Packaging and accessories are illustrative.</figcaption></figure>
       </div>
+      <h3 class="library-kind-title">21 guided audio sessions</h3><p class="small-note">Choose the area that fits today. Includes 12 short guided resets and 9 longer meditations.</p>
+      <div class="chips library-filters" role="group" aria-label="Browse Library sessions by category">
+        <button class="chip on accent-unstuck" type="button" data-paid-filter="start" aria-pressed="true">Get unstuck</button>
+        <button class="chip accent-focus" type="button" data-paid-filter="focus" aria-pressed="false">Focus</button>
+        <button class="chip accent-unwind" type="button" data-paid-filter="unwind" aria-pressed="false">Unwind</button>
+        <button class="chip accent-sleep" type="button" data-paid-filter="sleep" aria-pressed="false">Sleep</button>
+        <button class="chip" type="button" data-paid-filter="all" aria-pressed="false">All 21 sessions</button>
+      </div><p class="small-note library-results" id="paid-results" role="status"></p>
       <div class="lib-grid" id="paid-grid"><p class="small-note">Loading the library…</p></div>
-      <div class="lib-cta"><p><strong>All 9 sessions for $29, one time.</strong> No subscription. Listen at your own pace. <span class="small-note" id="checkout-readiness" role="status">Checkout is disabled in this review version.</span></p><a class="btn kit-cta unlock-all" aria-disabled="true" data-unlock>Get the Library · $29</a></div>
+      <div class="more-collections">
+        <details class="collection" id="soundscape-collection"><summary><span><strong>7 voice-free soundscapes</strong><small>106 minutes of original synthesized ambience · 30-second samples</small></span><span class="collection-arrow" aria-hidden="true">+</span></summary><div id="soundscape-grid" class="collection-grid"></div></details>
+        <details class="collection" id="printable-collection"><summary><span><strong>5 printable tools</strong><small>One-page, reusable PDFs · print as needed</small></span><span class="collection-arrow" aria-hidden="true">+</span></summary><div id="printable-grid" class="collection-grid"></div></details>
+      </div>
+      <div class="lib-cta"><p><strong>All 33 digital resources for $29, one time.</strong> No subscription. Listen at your own pace. <span class="small-note" id="checkout-readiness" role="status">Checkout is disabled in this review version.</span></p><a class="btn kit-cta unlock-all" aria-disabled="true" data-unlock>Get the Library · $29</a></div>
     </section>    <section class="wrap band" id="pricing" aria-labelledby="pricing-title">
       <div class="section-heading"><div><p class="eyebrow">Find your calm</p><h2 id="pricing-title">Choose the access that works for you.</h2><p class="sub">Start free, own the current collection, or join the growing membership.</p></div></div>
       <div class="offer-free"><div><h3>Start free · $0</h3><p>Explore free sessions, everyday tools and the five-session Reset Kit.</p></div><a class="btn secondary" href="#kit">Get the free Reset Kit</a></div>
@@ -523,7 +535,7 @@ const POPUP_DEFAULTS = {
   show_popup: true,
   heading: 'Want to hear the rest?',
   message: "Get every Library session in full. Pay once and they're yours to keep. No subscription, nothing to cancel.",
-  points: ['All 9 guided meditations, full length', 'Listen as often as you like', 'Pay once, keep them forever'],
+  points: ['21 guided audio sessions', '7 voice-free soundscapes', '5 one-page printable tools'],
   price: '$29, one time',
   button: 'Get the Library · $29',
   membership_line: ''
@@ -800,7 +812,9 @@ document.querySelectorAll('#sessions .chip').forEach(c => c.addEventListener('cl
   document.querySelectorAll('#sessions .chip').forEach(x => { x.classList.toggle('on', x === c); x.setAttribute('aria-pressed', String(x === c)); });
   document.querySelectorAll('#lib-grid .s-card').forEach(card => { card.hidden = !(f === 'all' || card.dataset.cat === f); });
 }));
-const FOCUS_LABEL = { overwhelm: 'Overwhelm', overthinking: 'Overthinking', sleep: 'Sleep', start: 'Getting started', focus: 'Focus' };
+const FOCUS_LABEL = { overwhelm: 'Unwind', overthinking: 'Unwind', sleep: 'Sleep', start: 'Get unstuck', focus: 'Focus' };
+const paidArea = focus => (focus === 'overwhelm' || focus === 'overthinking') ? 'unwind' : ['start','focus','sleep'].includes(focus) ? focus : 'unwind';
+let paidFilter = 'start';
 let paidList = [];
 function buildPaidLibrary() {
   const grid = document.querySelector('#paid-grid');
@@ -808,7 +822,7 @@ function buildPaidLibrary() {
   if (!list.length) { grid.innerHTML = '<p class="small-note">The Library previews could not load. Please try again or explore the <a href="#sessions">free sessions</a>.</p>'; return; }
   const narr = String(paid.narrator || '').trim();
   paidList = list;
-  grid.innerHTML = list.map((r, i) => '<article class="s-card paid" data-i="' + i + '"><div class="s-art ' + artCls(r) + '">' + pic(r) + '<span class="lock">✦ Library</span><span class="len full">Full session ' + esc(clockLen(r.length)) + '</span></div><div class="s-body">' +
+  grid.innerHTML = list.map((r, i) => '<article class="s-card paid" data-area="' + paidArea(r.focus) + '" data-i="' + i + '"><div class="s-art ' + artCls(r) + '">' + pic(r) + '<span class="lock">✦ Library</span><span class="len full">Full session ' + esc(clockLen(r.length)) + '</span></div><div class="s-body">' +
     '<p class="meta">Guided audio · ' + esc(wordsLen(r.length)) + (FOCUS_LABEL[r.focus] ? '<span class="focus-tag">' + FOCUS_LABEL[r.focus] + '</span>' : '') + '</p><h3>' + esc(r.title) + '</h3><p class="desc">' + esc(r.description) + '</p>' +
     (narr ? '<p class="narr">Narrated by ' + esc(narr) + '</p>' : '') +
     (r.preview ? '<div class="preview-box"><p class="prev-head"><span class="prev-tag">▶ Free preview</span><span class="prev-what">The first minute only. The full session is <span class="nw">' + esc(wordsLen(r.length)) + '</span>.</span></p>' +
@@ -816,8 +830,35 @@ function buildPaidLibrary() {
       '<p class="prev-end" role="status" hidden>That was the free minute. The full <span class="nw">' + esc(wordsLen(r.length)) + '</span> session is in the Unwind Library.</p>' +
       (r.preview_transcript ? '<details><summary>Read the preview (first minute)</summary><p>' + esc(r.preview_transcript) + '</p></details>' : '') + '</div>' : '') +
     '<a class="btn secondary unlock" aria-disabled="true" data-unlock data-full="' + esc(clockLen(r.length)) + '">Get the Library</a></div></article>').join('');
-  applyUnlock();
+  applyUnlock(); filterPaidLibrary();
 }
+function buildExtraCollections() {
+  const sounds = Array.isArray(paid.soundscapes) ? paid.soundscapes : [];
+  const tools = Array.isArray(paid.printables) ? paid.printables : [];
+  const soundGrid = document.getElementById('soundscape-grid'), printGrid = document.getElementById('printable-grid');
+  const color = area => ({'Get unstuck':'accent-unstuck','Focus':'accent-focus','Unwind':'accent-unwind','Sleep':'accent-sleep'}[area] || 'accent-unwind');
+  soundGrid.innerHTML = sounds.map(r=>'<article class="collection-item '+color(r.area)+'"><div class="collection-meta"><span class="area-dot" aria-hidden="true"></span>'+esc(r.area)+' · '+esc(wordsLen(r.length))+'</div><h4>'+esc(r.title)+'</h4><p>'+esc(r.description)+'</p>'+(r.preview?'<small>30-second sample</small><audio controls preload="none" aria-label="Play a 30-second sample of '+esc(r.title)+'" src="'+esc(r.preview)+'"></audio>':'')+'</article>').join('');
+  printGrid.innerHTML = tools.map(r=>'<article class="collection-item '+color(r.area)+'"><div class="collection-meta"><span class="area-dot" aria-hidden="true"></span>'+esc(r.area)+' · 1-page PDF</div><h4>'+esc(r.title)+'</h4><p>'+esc(r.description)+'</p></article>').join('');
+  document.getElementById('soundscape-collection').hidden=!sounds.length;
+  document.getElementById('printable-collection').hidden=!tools.length;
+}
+document.getElementById('soundscape-collection').addEventListener('toggle',e=>{if(!e.target.open)e.target.querySelectorAll('audio').forEach(a=>a.pause());});
+function filterPaidLibrary() {
+  let count = 0;
+  document.querySelectorAll('#paid-grid .s-card').forEach(card => {
+    const show = paidFilter === 'all' || card.dataset.area === paidFilter;
+    card.hidden = !show;
+    if (show) count++; else card.querySelector('audio')?.pause();
+  });
+  document.querySelectorAll('[data-paid-filter]').forEach(button => {
+    const pressed = button.dataset.paidFilter === paidFilter;
+    button.classList.toggle('on',pressed); button.setAttribute('aria-pressed',String(pressed));
+  });
+  document.getElementById('paid-results').textContent = count + (count === 1 ? ' session' : ' sessions');
+}
+document.querySelectorAll('[data-paid-filter]').forEach(button => button.addEventListener('click',() => {
+  paidFilter = button.dataset.paidFilter; filterPaidLibrary();
+}));
 document.addEventListener('ended', e => {
   const box = e.target && e.target.closest && e.target.closest('.paid .preview-box');
   if (!box) return;
@@ -919,7 +960,7 @@ function applyLibBanner() {
   const src = typeof paid.banner === 'string' ? paid.banner.trim() : '';
   const hide = () => { wrap.hidden = true; intro.classList.remove('has-banner'); };
   if (!src) { hide(); return; }
-  img.alt = String(paid.banner_alt || '').trim() || 'The Unwind Library: nine guided audio sessions';
+  img.alt = String(paid.banner_alt || '').trim() || 'The Unwind Library digital collection';
   img.onerror = hide;
   img.src = src; wrap.hidden = false; intro.classList.add('has-banner');
 }
@@ -1048,11 +1089,12 @@ function buildHomeHighlights() {
   const feature = findSession(SPACE_SESSIONS.start);
   const el = document.getElementById('home-featured');
   if (feature) el.innerHTML = '<div class="featured-art '+artCls(feature)+'">'+pic(feature)+'</div><div><p class="eyebrow">Free guided audio · no sign-up</p><h2 id="featured-title">'+esc(feature.title)+'</h2><p>'+esc(feature.description)+'</p>'+(feature.audio?'<audio controls preload="none" aria-label="Play '+esc(feature.title)+'" src="'+esc(feature.audio)+'"></audio>':'')+'<div class="feature-links"><details><summary>Read the transcript</summary><p>'+esc(feature.transcript)+'</p></details><a href="#sessions">All free sessions</a></div></div>';
-  const titles = ['A Trip Back in Time','The Meadow','Relaxation Beach Meditation'];
+  const titles = ['I Can’t Make Myself Start','The Meadow','My Brain Won’t Let Me Sleep'];
   const ordered = titles.map(title=>paid.sessions.find(r=>r.title.toLowerCase()===title.toLowerCase())).filter(Boolean);
   const chosen = [...ordered,...paid.sessions.filter(r=>!ordered.includes(r))].slice(0,3);
-  document.getElementById('home-library-preview').innerHTML = chosen.map(r=>'<a class="library-mini" href="#library"><div class="mini-art '+artCls(r)+'">'+pic(r)+'</div><strong>'+esc(r.title)+'</strong><small>'+esc(wordsLen(r.length))+'</small></a>').join('');
+  document.getElementById('home-library-preview').innerHTML = chosen.map(r=>'<a class="library-mini" data-preview-area="'+paidArea(r.focus)+'" href="#library"><div class="mini-art '+artCls(r)+'">'+pic(r)+'</div><strong>'+esc(r.title)+'</strong><small>'+esc(wordsLen(r.length))+'</small></a>').join('');
 }
+document.getElementById('home-library-preview').addEventListener('click', e => { const a=e.target.closest('[data-preview-area]'); if(a){paidFilter=a.dataset.previewArea;filterPaidLibrary();} });
 document.querySelectorAll('.mobile-nav a').forEach(a=>a.addEventListener('click',()=>{document.querySelector('.mobile-nav').open=false;}));
 /* Load content, then draw */
 let userScrolled = false; ['wheel', 'touchmove', 'keydown'].forEach(ev => addEventListener(ev, () => { userScrolled = true; }, { once: true, passive: true }));
@@ -1064,7 +1106,7 @@ Promise.all([getJSON('content/sessions.json'), getJSON('content/focus.json'), ge
   tracks = Array.isArray(f.tracks) ? f.tracks : [];
   settings = cfg || {};
   paid = lib && Array.isArray(lib.sessions) ? lib : paid;
-  buildLibrary(); buildPaidLibrary(); applyLibBanner(); buildTracks(); applySettings(); applyUnlock(); applyMembershipOffers();
+  buildLibrary(); buildPaidLibrary(); buildExtraCollections(); applyLibBanner(); buildTracks(); applySettings(); applyUnlock(); applyMembershipOffers();
   buildHomeHighlights();
   if ((route === 'pack' || route === 'pricing') && !userScrolled) document.getElementById('pricing')?.scrollIntoView();
   if (route === 'start') { const holder = $('#unstuck-audio'); if (holder) holder.innerHTML = audioCard('start'); }

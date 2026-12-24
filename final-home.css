@@ -52,3 +52,34 @@
 #pricing .offer-terms{margin-top:14px;text-align:center}
 .home-library-intro .offer-compare{margin-left:7px}
 @media(max-width:920px){#pricing .price-grid{grid-template-columns:1fr;max-width:520px;margin-inline:auto}#pricing .plan h3{min-height:0}#pricing .offer-free{flex-direction:column;align-items:flex-start;max-width:520px;margin-inline:auto}.home-library-intro .offer-compare{margin-left:0}}
+
+/* Short category list instead of an overwhelming wall of 21 audio players. */
+.library-filters{margin-top:20px;margin-bottom:6px}
+.library-filters .chip{min-height:44px}
+.library-filters .chip.on{background:var(--accent,var(--lav));color:#241B37;border-color:var(--accent,var(--lav))}
+.library-results{margin:0 0 16px}
+.paid[data-area="start"] .focus-tag{color:var(--unstuck);border-color:var(--unstuck)}
+.paid[data-area="focus"] .focus-tag{color:var(--focus);border-color:var(--focus)}
+.paid[data-area="unwind"] .focus-tag{color:var(--unwind);border-color:var(--unwind)}
+.paid[data-area="sleep"] .focus-tag{color:var(--sleep);border-color:var(--sleep)}
+
+/* Library extras: keep the focused guided session view and expand only when requested. */
+.library-kind-title{font-size:1.38rem;margin:28px 0 6px}
+.more-collections{display:grid;gap:14px;margin:28px 0}
+.collection{background:var(--home-panel);border:1px solid var(--home-border);border-radius:16px;padding:0 18px}
+.collection[hidden]{display:none}
+.collection summary{display:flex;align-items:center;justify-content:space-between;gap:15px;min-height:68px;padding:14px 0;cursor:pointer;list-style:none}
+.collection summary::-webkit-details-marker{display:none}
+.collection summary strong,.collection summary small{display:block}
+.collection summary strong{font-size:1.12rem;color:var(--text)}
+.collection summary small{font-size:.85rem;color:var(--muted);margin-top:4px}
+.collection-arrow{font-size:1.4rem;flex-shrink:0;color:var(--text)}
+.collection[open] .collection-arrow{transform:rotate(45deg)}
+.collection-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:0 0 18px}
+.collection-item{border-radius:12px;background:#392d4b;padding:15px;min-width:0}
+.collection-meta{color:var(--accent,var(--unwind));font-size:.82rem;font-weight:700;display:flex;align-items:center;gap:4px;line-height:1.4}
+.collection-item h4{font-size:1.05rem;margin:7px 0}
+.collection-item p{font-size:.93rem;color:var(--muted);line-height:1.5;margin:0 0 10px}
+.collection-item small{display:block;color:var(--muted);font-size:.8rem;margin:10px 0 6px}
+.collection-item audio{display:block;width:100%;max-width:100%}
+@media(max-width:640px){.collection-grid{grid-template-columns:1fr}.collection{padding:0 13px}.collection summary strong{font-size:1rem}}

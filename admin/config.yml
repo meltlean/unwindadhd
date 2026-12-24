@@ -101,6 +101,26 @@ collections:
                   - {label: "Lake", value: a1}
                   - {label: "Fern", value: a2}
                   - {label: "Ocean", value: a3}
+          - name: soundscapes
+            label: Voice-free soundscapes
+            widget: list
+            summary: "{{fields.title}}"
+            required: false
+            fields:
+              - {name: title, label: Title, widget: string}
+              - {name: length, label: "Full length (like 12:00)", widget: string}
+              - {name: area, label: Area, widget: select, options: ["Get unstuck", Focus, Unwind, Sleep]}
+              - {name: description, label: Description, widget: text}
+              - {name: preview, label: "30-second preview only - never the full paid track", widget: file, required: false}
+          - name: printables
+            label: Printable tools
+            widget: list
+            summary: "{{fields.title}}"
+            required: false
+            fields:
+              - {name: title, label: Title, widget: string}
+              - {name: area, label: Area, widget: select, options: ["Get unstuck", Focus, Unwind, Sleep]}
+              - {name: description, label: Description, widget: text}
       - name: popup
         label: Preview popup
         file: content/popup.json
@@ -154,7 +174,7 @@ collections:
             widget: boolean
             default: false
             required: false
-            hint: "Enable only after an end-to-end checkout test confirms price, email, and access to all nine full recordings."
+            hint: "Enable only after an end-to-end checkout test confirms price, email, and access to the complete paid Library, including 21 full guided recordings, 7 full soundscapes and 5 printable tools."
           - name: monthly_checkout_url
             label: Monthly Membership checkout start URL
             widget: string
