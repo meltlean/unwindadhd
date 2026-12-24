@@ -99,7 +99,8 @@
       "focus": "start",
       "description": "Find the first motion instead of facing the whole task.",
       "preview": "/audio/library/targeted/cant-make-myself-start-preview.m4a",
-      "art": "a2"
+      "art": "a2",
+      "preview_seconds": 30
     },
     {
       "title": "Get Me Off the Couch",
@@ -107,7 +108,8 @@
       "focus": "start",
       "description": "Make one gentle transition at a pace that works for your body.",
       "preview": "/audio/library/targeted/get-me-off-the-couch-preview.m4a",
-      "art": "a2"
+      "art": "a2",
+      "preview_seconds": 30
     },
     {
       "title": "I’ve Wasted the Whole Morning",
@@ -115,7 +117,8 @@
       "focus": "start",
       "description": "Let the morning go and choose a manageable next step.",
       "preview": "/audio/library/targeted/wasted-the-whole-morning-preview.m4a",
-      "art": "a2"
+      "art": "a2",
+      "preview_seconds": 30
     },
     {
       "title": "I Can’t Decide What to Do First",
@@ -123,7 +126,8 @@
       "focus": "start",
       "description": "Narrow your options and choose a small, reversible first action.",
       "preview": "/audio/library/targeted/cant-decide-what-to-do-first-preview.m4a",
-      "art": "a2"
+      "art": "a2",
+      "preview_seconds": 30
     },
     {
       "title": "Help Me Put My Phone Down",
@@ -131,7 +135,8 @@
       "focus": "start",
       "description": "Interrupt a scrolling loop without guilt and choose what’s next.",
       "preview": "/audio/library/targeted/help-me-put-my-phone-down-preview.m4a",
-      "art": "a2"
+      "art": "a2",
+      "preview_seconds": 30
     },
     {
       "title": "My Brain Has Too Many Tabs Open",
@@ -139,7 +144,8 @@
       "focus": "focus",
       "description": "Set down competing thoughts and return to one thing.",
       "preview": "/audio/library/targeted/too-many-tabs-open-preview.m4a",
-      "art": "a2"
+      "art": "a2",
+      "preview_seconds": 30
     },
     {
       "title": "Help Me Get Back to Work",
@@ -147,7 +153,8 @@
       "focus": "focus",
       "description": "Find a gentle re-entry point after distraction or interruption.",
       "preview": "/audio/library/targeted/get-back-to-work-preview.m4a",
-      "art": "a2"
+      "art": "a2",
+      "preview_seconds": 30
     },
     {
       "title": "I Have an Appointment Later",
@@ -155,7 +162,8 @@
       "focus": "focus",
       "description": "Make space for the time before an appointment or commitment.",
       "preview": "/audio/library/targeted/appointment-later-preview.m4a",
-      "art": "a2"
+      "art": "a2",
+      "preview_seconds": 30
     },
     {
       "title": "Everything Feels Like Too Much",
@@ -163,7 +171,8 @@
       "focus": "overwhelm",
       "description": "Lower the demand for this moment and notice something steady.",
       "preview": "/audio/library/targeted/everything-feels-like-too-much-preview.m4a",
-      "art": "a1"
+      "art": "a1",
+      "preview_seconds": 30
     },
     {
       "title": "I Can’t Stop Replaying That Conversation",
@@ -171,7 +180,8 @@
       "focus": "overthinking",
       "description": "Separate a useful next action from replaying a past conversation.",
       "preview": "/audio/library/targeted/replaying-that-conversation-preview.m4a",
-      "art": "a1"
+      "art": "a1",
+      "preview_seconds": 30
     },
     {
       "title": "I Don’t Have Anything Left Today",
@@ -179,7 +189,8 @@
       "focus": "overwhelm",
       "description": "Let rest count when you have little energy left.",
       "preview": "/audio/library/targeted/nothing-left-today-preview.m4a",
-      "art": "a1"
+      "art": "a1",
+      "preview_seconds": 30
     },
     {
       "title": "My Brain Won’t Let Me Sleep",
@@ -187,7 +198,8 @@
       "focus": "sleep",
       "description": "Set thoughts down and make room for quiet rest.",
       "preview": "/audio/library/targeted/brain-wont-let-me-sleep-preview.m4a",
-      "art": "a3"
+      "art": "a3",
+      "preview_seconds": 30
     }
   ],
   "soundscapes": [

@@ -816,6 +816,9 @@ const FOCUS_LABEL = { overwhelm: 'Unwind', overthinking: 'Unwind', sleep: 'Sleep
 const paidArea = focus => (focus === 'overwhelm' || focus === 'overthinking') ? 'unwind' : ['start','focus','sleep'].includes(focus) ? focus : 'unwind';
 let paidFilter = 'start';
 let paidList = [];
+const previewSecs = r => { const n = Math.round(Number(r && r.preview_seconds)); return n > 0 && n < 60 ? n : 60; };
+const previewFirst = r => previewSecs(r) === 60 ? 'first minute' : 'first ' + previewSecs(r) + ' seconds';
+const previewAdj = r => previewSecs(r) === 60 ? 'one-minute' : previewSecs(r) + '-second';
 function buildPaidLibrary() {
   const grid = document.querySelector('#paid-grid');
   const list = Array.isArray(paid.sessions) ? paid.sessions.filter(r => r && r.title) : [];
@@ -825,10 +828,10 @@ function buildPaidLibrary() {
   grid.innerHTML = list.map((r, i) => '<article class="s-card paid" data-area="' + paidArea(r.focus) + '" data-i="' + i + '"><div class="s-art ' + artCls(r) + '">' + pic(r) + '<span class="lock">✦ Library</span><span class="len full">Full session ' + esc(clockLen(r.length)) + '</span></div><div class="s-body">' +
     '<p class="meta">Guided audio · ' + esc(wordsLen(r.length)) + (FOCUS_LABEL[r.focus] ? '<span class="focus-tag">' + FOCUS_LABEL[r.focus] + '</span>' : '') + '</p><h3>' + esc(r.title) + '</h3><p class="desc">' + esc(r.description) + '</p>' +
     (narr ? '<p class="narr">Narrated by ' + esc(narr) + '</p>' : '') +
-    (r.preview ? '<div class="preview-box"><p class="prev-head"><span class="prev-tag">▶ Free preview</span><span class="prev-what">The first minute only. The full session is <span class="nw">' + esc(wordsLen(r.length)) + '</span>.</span></p>' +
-      '<audio controls preload="none" aria-label="Play the free one-minute preview of ' + esc(r.title) + '. This is not the full session." src="' + esc(r.preview) + '"></audio>' +
-      '<p class="prev-end" role="status" hidden>That was the free minute. The full <span class="nw">' + esc(wordsLen(r.length)) + '</span> session is in the Unwind Library.</p>' +
-      (r.preview_transcript ? '<details><summary>Read the preview (first minute)</summary><p>' + esc(r.preview_transcript) + '</p></details>' : '') + '</div>' : '') +
+    (r.preview ? '<div class="preview-box"><p class="prev-head"><span class="prev-tag">▶ Free preview</span><span class="prev-what">The ' + previewFirst(r) + ' only. The full session is <span class="nw">' + esc(wordsLen(r.length)) + '</span>.</span></p>' +
+      '<audio controls preload="none" aria-label="Play the free ' + previewAdj(r) + ' preview of ' + esc(r.title) + '. This is not the full session." src="' + esc(r.preview) + '"></audio>' +
+      '<p class="prev-end" role="status" hidden>That was the free ' + (previewSecs(r) === 60 ? 'minute' : previewSecs(r) + ' seconds') + '. The full <span class="nw">' + esc(wordsLen(r.length)) + '</span> session is in the Unwind Library.</p>' +
+      (r.preview_transcript ? '<details><summary>Read the preview (' + previewFirst(r) + ')</summary><p>' + esc(r.preview_transcript) + '</p></details>' : '') + '</div>' : '') +
     '<a class="btn secondary unlock" aria-disabled="true" data-unlock data-full="' + esc(clockLen(r.length)) + '">Get the Library</a></div></article>').join('');
   applyUnlock(); filterPaidLibrary();
 }
@@ -916,7 +919,7 @@ function openLibraryPop(r, audio) {
   if (picSrc(r)) { img.hidden = false; img.src = picSrc(r); img.onerror = () => { img.hidden = true; art.classList.add(artClass(r)); }; }
   else { img.hidden = true; img.removeAttribute('src'); art.classList.add(artClass(r)); }
   document.querySelector('#mp-title').textContent = c.heading;
-  document.querySelector('#mp-heard').innerHTML = 'You just heard the first minute of <strong>' + esc(r.title) + '</strong>. The full session is <span class="nw">' + esc(wordsLen(r.length)) + '</span>.';
+  document.querySelector('#mp-heard').innerHTML = 'You just heard the ' + previewFirst(r) + ' of <strong>' + esc(r.title) + '</strong>. The full session is <span class="nw">' + esc(wordsLen(r.length)) + '</span>.';
   document.querySelector('#mp-msg').textContent = c.message;
   document.querySelector('#mp-points').innerHTML = c.points.map(x => '<li>' + esc(x) + '</li>').join('');
   const price = document.querySelector('#mp-price'); price.textContent = c.price; price.hidden = !String(c.price).trim();
