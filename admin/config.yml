@@ -84,7 +84,8 @@ collections:
                   - {label: "Getting started", value: start}
                   - {label: "Focus", value: focus}
               - {name: description, label: Short description, widget: text}
-              - {name: preview, label: "Preview audio (about 1 minute, never the full session)", widget: file, required: false}
+              - {name: preview, label: "Preview audio (30 to 60 seconds, never the full session)", widget: file, required: false}
+              - {name: preview_seconds, label: "Preview length in seconds (leave empty for one minute)", widget: number, value_type: int, min: 10, max: 60, required: false}
               - {name: preview_transcript, label: Preview transcript, widget: text, required: false}
               - name: image
                 label: Card picture
@@ -101,6 +102,26 @@ collections:
                   - {label: "Lake", value: a1}
                   - {label: "Fern", value: a2}
                   - {label: "Ocean", value: a3}
+          - name: soundscapes
+            label: Voice-free soundscapes
+            widget: list
+            summary: "{{fields.title}}"
+            required: false
+            fields:
+              - {name: title, label: Title, widget: string}
+              - {name: length, label: "Full length (like 12:00)", widget: string}
+              - {name: area, label: Area, widget: select, options: ["Get unstuck", Focus, Unwind, Sleep]}
+              - {name: description, label: Description, widget: text}
+              - {name: preview, label: "30-second preview only - never the full paid track", widget: file, required: false}
+          - name: printables
+            label: Printable tools
+            widget: list
+            summary: "{{fields.title}}"
+            required: false
+            fields:
+              - {name: title, label: Title, widget: string}
+              - {name: area, label: Area, widget: select, options: ["Get unstuck", Focus, Unwind, Sleep]}
+              - {name: description, label: Description, widget: text}
       - name: popup
         label: Preview popup
         file: content/popup.json
@@ -110,7 +131,7 @@ collections:
             widget: boolean
             default: true
             required: false
-            hint: "It appears once per visit, right after a Library preview's free minute ends. Turn off to hide it."
+            hint: "It appears once per visit, right after a Library preview ends. Turn off to hide it."
           - {name: heading, label: Headline, widget: string}
           - {name: message, label: Message, widget: text}
           - name: points
@@ -119,8 +140,8 @@ collections:
             field: {name: point, label: Point, widget: string}
             hint: "Short lines, each shown with a check mark."
           - {name: price, label: Price line, widget: string, required: false, hint: "For example: $29, one time. Leave empty to hide it."}
-          - {name: button, label: Button text, widget: string, hint: "Used once your Library checkout link is filled in (Site settings). Until then the button says 'Get launch updates' and goes to your email sign-up."}
-          - {name: membership_line, label: Membership note, widget: string, required: false, hint: "A small line under the button, followed by a 'Join the waitlist' link. Shown once the Library is on sale. Leave empty to hide it."}
+          - {name: button, label: Button text, widget: string, hint: "Used only when your checkout and fulfillment are verified in Site settings."}
+          - {name: membership_line, label: Membership note, widget: string, required: false, hint: "Not shown in the launch release; leave empty."}
       - name: focus
         label: Focus playlists
         file: content/focus.json
@@ -142,7 +163,41 @@ collections:
             label: Library checkout link
             widget: string
             required: false
-            hint: "Paste your Stripe or Lemon Squeezy checkout link (starts with https://). The buy buttons and the preview popup all use it. Leave empty to show 'Get launch updates' instead."
+            hint: "Paste the verified secure checkout link (starts with https://). Buy buttons also require the fulfillment-ready flag below."
+          - name: kit_delivery_ready
+            label: Enable Reset Kit delivery
+            widget: boolean
+            default: false
+            required: false
+            hint: "Enable only after a test signup receives all five real audio resets. Marketing consent is optional."
+          - name: library_fulfillment_ready
+            label: Enable Library checkout
+            widget: boolean
+            default: false
+            required: false
+            hint: "Enable only after an end-to-end checkout test confirms price, email, and access to the complete paid Library, including 21 full guided recordings, 7 full soundscapes and 5 printable tools."
+          - name: monthly_checkout_url
+            label: Monthly Membership checkout start URL
+            widget: string
+            required: false
+            hint: "Use a verified HTTPS checkout start URL, not a short-lived Stripe Checkout Session URL."
+          - name: monthly_fulfillment_ready
+            label: Enable Monthly Membership checkout
+            widget: boolean
+            default: false
+            required: false
+            hint: "Enable only after the correct price, payment events, secure access, cancellation or refund handling, and end-to-end tests are verified."
+          - name: lifetime_checkout_url
+            label: Lifetime Membership checkout start URL
+            widget: string
+            required: false
+            hint: "Use a verified HTTPS checkout start URL, not a short-lived Stripe Checkout Session URL."
+          - name: lifetime_fulfillment_ready
+            label: Enable Lifetime Membership checkout
+            widget: boolean
+            default: false
+            required: false
+            hint: "Enable only after the correct price, payment events, secure access, cancellation or refund handling, and end-to-end tests are verified."
           - name: support_email
             label: Contact email
             widget: string

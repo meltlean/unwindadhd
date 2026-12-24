@@ -38,43 +38,25 @@
     window.dataLayer = window.dataLayer || [];
     window.gtag = function () { window.dataLayer.push(arguments); };
     window.gtag('js', new Date());
-    window.gtag('config', id);
+    window.gtag('config', id, {send_page_view:false, page_location: location.origin + location.pathname, page_referrer: '', allow_google_signals:false, allow_ad_personalization_signals:false});
+    window.gtag('event','page_view',{page_location:location.origin + location.pathname,page_referrer:'',page_title:'Unwind ADHD'});
   }
 
-  /* Sends helpful events to Google Analytics once it's running: which homepage choice people tap and which sessions they play. */
-  function track(name, params) { if (typeof window.gtag === 'function') window.gtag('event', name, params || {}); }
+  /* Aggregate activity only. Never report selected feelings, route hashes, session titles or input. */
+  function track(name) { if (typeof window.gtag === 'function') window.gtag('event', name, {page_location:location.origin + location.pathname,page_referrer:'',page_title:'Unwind ADHD'}); }
   document.addEventListener('click', function (e) {
-    var c = e.target.closest && e.target.closest('.choice');
-    if (c) track('homepage_choice', { choice: (c.querySelector('strong') || c).textContent.trim() });
-  });
-  window.addEventListener('hashchange', function () {
-    var space = location.hash.slice(1);
-    if (space) track('open_space', { space: space });
+    if (e.target.closest && e.target.closest('.choice')) track('guide_open');
+    var a = e.target.closest && e.target.closest('[data-unlock]');
+    if (a && /^https:/i.test(a.getAttribute('href') || '')) track('begin_checkout');
   });
   document.addEventListener('play', function (e) {
     var t = e.target;
-    if (!t || t.id === 'background-audio') { track('background_sound_play', {}); return; }
-    var card = t.closest && t.closest('.s-card, .media-panel, .track-list li, .card, .track');
-    var h = card && card.querySelector('h2, h3, strong');
-    var title = h ? h.textContent.trim() : (t.getAttribute('aria-label') || 'audio');
-    track(card && card.classList.contains('paid') ? 'library_preview_play' : 'session_play', { session_title: title });
-  }, true);
-  document.addEventListener('unwind:event', function (e) { if (e.detail && e.detail.name) track(e.detail.name, e.detail.params); });
-  document.addEventListener('ended', function (e) {
-    var card = e.target && e.target.closest && e.target.closest('.s-card.paid');
-    if (!card) return;
-    var h = card.querySelector('h3');
-    track('library_preview_complete', { session_title: h ? h.textContent.trim() : 'audio' });
-  }, true);
-  document.addEventListener('click', function (e) {
-    var a = e.target && e.target.closest && e.target.closest('[data-unlock]');
-    if (!a) return;
-    var card = a.closest('.s-card'); var h = card && card.querySelector('h3');
-    track(/^https:/i.test(a.getAttribute('href') || '') ? 'begin_checkout' : 'library_updates_click', { session_title: h ? h.textContent.trim() : 'all' });
+    if (!t || t.id === 'background-audio') return;
+    track(t.closest && t.closest('.s-card.paid') ? 'library_preview_play' : 'session_play');
   }, true);
   document.addEventListener('submit', function (e) {
-    if (e.target && e.target.name === 'reset-kit') track('generate_lead', { form: 'reset-kit' });
-  }, true);
+    if (e.target && e.target.name === 'reset-kit' && !e.defaultPrevented) track('generate_lead');
+  });
 
   function askFirst(onYes) {
     var bar = document.createElement('div');
@@ -83,7 +65,7 @@
     bar.style.cssText = 'position:fixed;left:16px;right:16px;bottom:16px;z-index:50;max-width:620px;margin:0 auto;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:16px 18px;border-radius:18px;background:#221c58;color:#f3f1ff;border:1px solid rgba(255,255,255,.18);box-shadow:0 10px 40px rgba(0,0,0,.45);font:15px/1.5 Inter,system-ui,sans-serif';
     var msg = document.createElement('p');
     msg.style.cssText = 'margin:0;flex:1 1 260px';
-    msg.appendChild(document.createTextNode('Can we use analytics cookies to see which sessions help most? '));
+    msg.appendChild(document.createTextNode('Can we use analytics cookies to understand how the site is used? '));
     var more = document.createElement('a');
     more.href = new URL('privacy.html#cookies', here).href;
     more.textContent = 'Privacy';
@@ -117,7 +99,7 @@
         addSnippet(cfg.head_scripts, document.head);
         addSnippet(cfg.body_scripts, document.body);
       }
-      if (!cfg.consent_banner) return run();
+      // Analytics and any optional scripts require an affirmative consent choice.
       var choice = remembered();
       if (choice === 'yes') run();
       else if (choice !== 'no') askFirst(run);
