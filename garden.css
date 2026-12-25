@@ -32,11 +32,15 @@ body.garden-on :is(h1,h2):focus:not(:focus-visible){outline:none}
 .g-picture{top:0;height:100%}
 .g-ripple{position:absolute;inset:0;width:100%;height:100%;visibility:hidden}.g-ripple.g-moving{visibility:visible}
 .g-ripple.g-pond-only{top:60.081%;height:39.919%}
-.g-light{position:absolute;aspect-ratio:1;translate:-50% -50%;border-radius:50%;opacity:.8;
-  background:radial-gradient(circle,#fff3cf 0 7%,#ffc861 12%,#ffa63d80 20%,#ff952e33 40%,transparent 68%);animation:g-twinkle 6s ease-in-out infinite}
-@keyframes g-twinkle{0%,100%{opacity:1;scale:1.12}28%{opacity:.3;scale:.82}46%{opacity:.8;scale:1}70%{opacity:.12;scale:.72}}
+.g-light{position:absolute;aspect-ratio:1;translate:-50% -50%;opacity:.8}
+/* A small soft halo, a bright centre, and a four-point sparkle that catches now and then. */
+.g-light::before,.g-light::after{content:"";position:absolute;inset:0;animation:g-glint 4s linear infinite;animation-duration:inherit;animation-delay:inherit}
+.g-light::before{border-radius:50%;background:radial-gradient(circle,#fff6da 0 6%,#ffd27a 11%,#ffa63d70 18%,#ff952e26 36%,transparent 60%)}
+.g-light::after{inset:-30%;opacity:0;animation-name:g-sparkle;background:radial-gradient(ellipse 50% 2.6% at center,#fff3cf,#ffd27a80 45%,transparent),radial-gradient(ellipse 2.6% 50% at center,#fff3cf,#ffd27a80 45%,transparent)}
+@keyframes g-glint{0%,100%{opacity:.30;scale:.80}7%{opacity:1;scale:1.12}14%{opacity:.45;scale:.88}22%{opacity:.9;scale:1.04}32%{opacity:.28;scale:.8}50%{opacity:.42;scale:.86}57%{opacity:1;scale:1.15}65%{opacity:.35;scale:.84}82%{opacity:.12;scale:.72}}
+@keyframes g-sparkle{0%,14%,50%,66%,100%{opacity:0;scale:.35;rotate:0deg}7%{opacity:.9;scale:1;rotate:8deg}58%{opacity:1;scale:1.1;rotate:-6deg}}
 /* Still mode, and the visitor's reduced-motion setting, stop all movement. The lights stay lit, but steady. */
-.g-still .g-ripple{display:none}.g-still .g-light{animation:none}
+.g-still .g-ripple{display:none}.g-still .g-light::before,.g-still .g-light::after{animation:none}
 .g-veil{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 34% 40% at 30% 44%,#03101bcc 0,#03101b99 50%,transparent 100%),linear-gradient(180deg,#03101b99 0,transparent 14%)}
 @media(min-width:761px){[data-place="home"] .g-veil::after{content:"";position:absolute;inset:0 0 auto 45%;height:110px;background:linear-gradient(180deg,#03101bd9 0,#03101ba6 62%,transparent)}}
 [data-state="linger"] .g-veil{opacity:.35}
@@ -114,7 +118,7 @@ body.garden-on[data-garden="garden"] .footer{display:none}
   .g-stage,[data-place="home"] .g-stage{min-height:max(100svh,600px)}
   [data-place="home"] .g-stage{min-height:clamp(590px,88svh,820px)}
   .g-scene,[data-place="home"] .g-scene{--zoom:1.08;--fx:.845;--fy:0}
-  .g-veil{background:linear-gradient(180deg,#03101bf2 0,#03101bcc 30%,#03101b40 44%,transparent 52%),linear-gradient(0deg,#03101bcc 0,#03101b66 26%,transparent 42%)}
+  .g-veil{background:linear-gradient(180deg,#03101beb 0,#03101bbf 24%,#03101b73 32%,transparent 42%),linear-gradient(0deg,#03101bcc 0,#03101b66 26%,transparent 42%)}
   .g-panel,[data-place="home"] .g-panel{padding:130px 22px 88px;justify-content:flex-start}
   .g-title{font-size:clamp(2.35rem,10.6vw,3rem)}.g-title.g-calm{font-size:clamp(2.1rem,9.4vw,2.7rem)}
   .g-line{font-size:1.22rem;margin-top:10px}

@@ -219,7 +219,7 @@ window.UnwindGarden = (function () {
 
   /* ---------- Moving water and leaves ----------
      Draws only the pond and chosen leaves, over the still picture. motion-map.webp says what may move:
-     red is water, green is how far a leaf can sway (nothing at the stem, most at the tip), blue staggers the groups.
+     red is water, green is how far a leaf can sway: nothing at the stem, most at the tip.
      Flamingos, lily pads, orchids and stones are outside the map, so they can't move. */
   const VERTEX = 'attribute vec2 p;varying vec2 uv;void main(){uv=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}';
   const FRAGMENT = `
@@ -236,26 +236,27 @@ window.UnwindGarden = (function () {
       vec3 c; float a;
       if (water >= leaf) {
         float near = clamp((px.y - 600.) / 392., 0., 1.);          // 0 at the far bank, 1 closest to us
-        float y = pow(near, .72) * 60.;                              // ripples widen as they come nearer
-        float drift = noise(vec2(px.x * .012 + t * .22, y * .35 - t * .5)) * 6.28;
-        float w = sin(y * 2.3 - t * 1.9 + drift) * .6 + sin(y * 1.1 - t * 1.15 + px.x * .013) * .55 + sin(y * 4.1 - t * 2.7 - px.x * .02) * .25;
-        float reach = mix(2., 9., near) * water;
-        c = texture2D(scene, uv + vec2(w * reach, cos(y * 1.7 - t * 1.5 + drift) * reach * .16) / SIZE).rgb;
-        // thin crests that travel across the pond, broken up so they read as light on water
-        vec2 q = vec2((px.x - t * 26.) * mix(.020, .009, near), y * 1.15 - t * .62);
-        float crest = smoothstep(.60, .86, noise(q) * .62 + noise(q * vec2(2.3, 2.1) + vec2(t * .16, 7.)) * .38);
+        float y = pow(near, .72) * 46.;                              // ripples widen as they come nearer
+        float drift = noise(vec2(px.x * .010 + t * .38, y * .30 - t * .8)) * 6.28;
+        float w = sin(y * 1.9 - t * 2.9 + drift) * .60 + sin(y * .85 - t * 1.8 + px.x * .012) * .70 + sin(y * 3.7 - t * 3.9 - px.x * .02) * .22;
+        float reach = mix(5., 21., near) * water;
+        c = texture2D(scene, uv + vec2(w * reach, cos(y * 1.3 - t * 2.2 + drift) * reach * .30) / SIZE).rgb;
+        // broad swells roll toward us, thin crests race across them
+        float swell = sin(y * .62 - t * 1.5 + noise(vec2(px.x * .006, t * .25)) * 5.);
+        vec2 q = vec2((px.x - t * 62.) * mix(.018, .008, near), y * 1.15 - t * 1.35);
+        float crest = smoothstep(.55, .80, noise(q) * .62 + noise(q * vec2(2.3, 2.1) + vec2(t * .35, 7.)) * .38);
         float light = max(c.r, max(c.g, c.b));
-        // brighten existing reflections as a crest passes; elsewhere only a faint moonlit line
-        float bank = smoothstep(0., .06, near);
-        c = c * (1. + crest * 1.15 * smoothstep(.10, .5, light)) - c * .16 * (1. - crest) * smoothstep(.2, .7, light);
-        c += crest * bank * mix(vec3(.050, .100, .135), vec3(.085, .070, .140), noise(vec2(px.x * .004, 3.)));
+        // reflections brighten as a crest passes and dim between; dark water gets a moonlit line
+        float bank = smoothstep(0., .06, near), lit = smoothstep(.10, .5, light);
+        c *= 1. + lit * (crest * 1.25 + swell * .30 - .30);
+        c += crest * bank * (1. + .35 * swell) * mix(vec3(.080, .165, .215), vec3(.140, .110, .225), noise(vec2(px.x * .004, 3.)));
         a = smoothstep(0., .5, water);
       } else {
-        float ph = m.b * 40.;
-        float gust = .55 + .45 * sin(t * .23 + ph) * sin(t * .137 + ph * 1.7);  // the breeze comes and goes
-        float s = sin(t * .92 + ph) * .62 + sin(t * 1.57 + ph * 2.3 + px.y * .008) * .30;
-        float flutter = (noise(px * .022 + vec2(t * .55, ph)) - .5) * 1.1;       // each leaf slightly its own way
-        vec2 d = vec2(s * gust + flutter * .5, s * .42 * gust + flutter * .55) * 7.5 * leaf;
+        float ph = px.x * .0052 + px.y * .0034;                         // one breeze, crossing the garden
+        float gust = .72 + .28 * sin(t * .43 + ph) * sin(t * .27 + ph * 1.7);  // the breeze comes and goes
+        float s = sin(t * 1.45 + ph) * .70 + sin(t * 2.35 + ph * 2.6) * .34;
+        float flutter = (noise(px * .013 + vec2(t * 1.25, t * .4)) - .5) * 1.2;      // each leaf slightly its own way
+        vec2 d = vec2(s * gust + flutter * .40, s * .45 * gust + flutter * .45) * 19. * leaf;
         c = texture2D(scene, uv + d / SIZE).rgb;
         a = smoothstep(.012, .06, leaf);
       }
@@ -312,7 +313,7 @@ window.UnwindGarden = (function () {
         pond.globalAlpha = 1; pond.drawImage(scene, 0, TOP, W, H, 0, 0, W, H);
         glints.forEach((g, i) => { pond.globalAlpha = Math.max(0, .42 + .48 * Math.sin(t * (1.05 + i * .23) + i * 2.1)); pond.drawImage(g, 0, 0); });
         out.globalCompositeOperation = 'source-over'; out.clearRect(0, 0, W, H);
-        for (let y = 0; y < H; y += ROW) out.drawImage(work, 0, y, W, ROW, (2 + 7 * y / H) * (Math.sin(y * .17 - t * 1.7) * .65 + Math.sin(y * .061 + t * 1.05) * .55), y, W, ROW);
+        for (let y = 0; y < H; y += ROW) out.drawImage(work, 0, y, W, ROW, (4 + 12 * y / H) * (Math.sin(y * .17 - t * 2.4) * .65 + Math.sin(y * .061 + t * 1.05) * .55), y, W, ROW);
         out.globalCompositeOperation = 'destination-in'; out.drawImage(mask, 0, 0);
       }
     };
