@@ -18,7 +18,7 @@
     const q=s=>root.querySelector(s);
     const bind=(s,fn)=>q(s)?.addEventListener('click',fn);
     const clear=()=>{clearInterval(interval); interval=0; running=false;};
-    const exits=()=>'<div class="guide-exits"><a href="#home">Choose something else</a>'+ (key==='rest' ? '<a href="#home">Stop for now</a>' : '<a href="#guide-rest">I’d rather rest</a>')+'</div>';
+    const exits=()=>'<div class="guide-exits"><a href="#explore">Choose something else</a>'+ (key==='rest' ? '<a href="#explore">Stop for now</a>' : '<a href="#guide-rest">I’d rather rest</a>')+'</div>';
     const pre=(label,step,title,desc='')=>'<div class="guide-top"><span>'+esc(label)+'</span><small>'+esc(step)+'</small></div><h2 tabindex="-1">'+esc(title)+'</h2>'+(desc?'<p>'+esc(desc)+'</p>':'');
     const change=(html, focus=true)=>{root.innerHTML=html; if(focus)q('h2')?.focus({preventScroll:true});};
     const button=(id,label,secondary=false)=>'<button type="button" id="'+id+'" class="btn '+(secondary?'guide-secondary':'guide-primary')+'">'+esc(label)+'</button>';

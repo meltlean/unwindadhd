@@ -35,3 +35,10 @@
 - [ ] Test UnwindADHD.com on desktop and phone and test real form/payment/end-to-end delivery again. Only then start promotion. Do not merge older PRs separately.
 
 The site is not a medical treatment. Prioritize calm, choice and actual functionality over adding more features before release.
+
+## Midnight garden first draft (UW-008, branch `garden/midnight-first-draft`)
+- [ ] Lisa reviews the homepage, garden welcome, little break and ending on desktop and phone.
+- [ ] Lisa approves the welcome voice and water by ear (headphones and phone speaker). Current files are review versions.
+- [ ] Add a transcript of the spoken welcome from the final script.
+- [ ] Test on a real iPhone and Android phone, including sound with the silent switch on and off.
+- [ ] Decide whether the older plum pages (Explore, Library, tools) should take on the garden look.
