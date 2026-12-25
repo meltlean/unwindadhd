@@ -93,3 +93,5 @@
 #artwork-drafts{margin-top:28px}#artwork-draft-grid{margin-top:14px}#artwork-draft-grid h4{font-size:1.2rem;margin:0 0 6px}
 #artwork-draft-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr))}#artwork-draft-grid .s-card{max-width:400px}
 .s-card h3:focus:not(:focus-visible){outline:none}.s-card h3:focus-visible{outline:3px solid #E5A58E;outline-offset:4px}
+/* Sessions without their own picture use the site's scenery here too. */
+.mini-art.lake{background-image:url('lake.jpg')}.mini-art.fern{background-image:url('fern.jpg')}.mini-art.ocean{background-image:url('ocean.jpg')}
