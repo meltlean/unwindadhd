@@ -30,7 +30,8 @@ body.garden-on :is(h1,h2):focus:not(:focus-visible){outline:none}
 [data-place="home"] .g-scene{--fy:.64}
 .g-scene>img{position:absolute;left:0;width:100%}
 .g-picture{top:0;height:100%}
-.g-ripple{position:absolute;left:0;top:60.081%;width:100%;height:39.919%}
+.g-ripple{position:absolute;inset:0;width:100%;height:100%;visibility:hidden}.g-ripple.g-moving{visibility:visible}
+.g-ripple.g-pond-only{top:60.081%;height:39.919%}
 .g-light{position:absolute;aspect-ratio:1;translate:-50% -50%;border-radius:50%;opacity:.8;
   background:radial-gradient(circle,#fff3cf 0 7%,#ffc861 12%,#ffa63d80 20%,#ff952e33 40%,transparent 68%);animation:g-twinkle 6s ease-in-out infinite}
 @keyframes g-twinkle{0%,100%{opacity:1;scale:1.12}28%{opacity:.3;scale:.82}46%{opacity:.8;scale:1}70%{opacity:.12;scale:.72}}

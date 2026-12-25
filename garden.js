@@ -217,42 +217,129 @@ window.UnwindGarden = (function () {
   });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !view.hidden && state === 'linger') setState('welcome', true); });
 
-  /* ---------- Moving water ----------
-     Only the pond moves: its reflections sway sideways, row by row, and glints fade in and out over them.
-     A mask keeps the flamingos, lily pads, flowers and leaves perfectly still. */
-  const ripple = (() => {
-    const canvas = $('g-ripple'), out = canvas.getContext('2d');
-    const W = canvas.width, H = canvas.height, TOP = 596, ROW = 2;
+  /* ---------- Moving water and leaves ----------
+     Draws only the pond and chosen leaves, over the still picture. motion-map.webp says what may move:
+     red is water, green is how far a leaf can sway (nothing at the stem, most at the tip), blue staggers the groups.
+     Flamingos, lily pads, orchids and stones are outside the map, so they can't move. */
+  const VERTEX = 'attribute vec2 p;varying vec2 uv;void main(){uv=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}';
+  const FRAGMENT = `
+    precision highp float;
+    varying vec2 uv; uniform sampler2D scene, map; uniform float t;
+    const vec2 SIZE = vec2(1585., 992.);
+    float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+    float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
+      return mix(mix(hash(i), hash(i+vec2(1,0)), f.x), mix(hash(i+vec2(0,1)), hash(i+vec2(1,1)), f.x), f.y); }
+    void main(){
+      vec3 m = texture2D(map, uv).rgb; vec2 px = uv * SIZE;
+      float water = m.r, leaf = m.g;
+      if (water + leaf < .012) { gl_FragColor = vec4(0.); return; }
+      vec3 c; float a;
+      if (water >= leaf) {
+        float near = clamp((px.y - 600.) / 392., 0., 1.);          // 0 at the far bank, 1 closest to us
+        float y = pow(near, .72) * 60.;                              // ripples widen as they come nearer
+        float drift = noise(vec2(px.x * .012 + t * .22, y * .35 - t * .5)) * 6.28;
+        float w = sin(y * 2.3 - t * 1.9 + drift) * .6 + sin(y * 1.1 - t * 1.15 + px.x * .013) * .55 + sin(y * 4.1 - t * 2.7 - px.x * .02) * .25;
+        float reach = mix(2., 9., near) * water;
+        c = texture2D(scene, uv + vec2(w * reach, cos(y * 1.7 - t * 1.5 + drift) * reach * .16) / SIZE).rgb;
+        // thin crests that travel across the pond, broken up so they read as light on water
+        vec2 q = vec2((px.x - t * 26.) * mix(.020, .009, near), y * 1.15 - t * .62);
+        float crest = smoothstep(.60, .86, noise(q) * .62 + noise(q * vec2(2.3, 2.1) + vec2(t * .16, 7.)) * .38);
+        float light = max(c.r, max(c.g, c.b));
+        // brighten existing reflections as a crest passes; elsewhere only a faint moonlit line
+        float bank = smoothstep(0., .06, near);
+        c = c * (1. + crest * 1.15 * smoothstep(.10, .5, light)) - c * .16 * (1. - crest) * smoothstep(.2, .7, light);
+        c += crest * bank * mix(vec3(.050, .100, .135), vec3(.085, .070, .140), noise(vec2(px.x * .004, 3.)));
+        a = smoothstep(0., .5, water);
+      } else {
+        float ph = m.b * 40.;
+        float gust = .55 + .45 * sin(t * .23 + ph) * sin(t * .137 + ph * 1.7);  // the breeze comes and goes
+        float s = sin(t * .92 + ph) * .62 + sin(t * 1.57 + ph * 2.3 + px.y * .008) * .30;
+        float flutter = (noise(px * .022 + vec2(t * .55, ph)) - .5) * 1.1;       // each leaf slightly its own way
+        vec2 d = vec2(s * gust + flutter * .5, s * .42 * gust + flutter * .55) * 7.5 * leaf;
+        c = texture2D(scene, uv + d / SIZE).rgb;
+        a = smoothstep(.012, .06, leaf);
+      }
+      gl_FragColor = vec4(min(c, 1.) * a, a);
+    }`;
+  const load = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = 'assets/garden/' + src; });
+
+  function livelyPainter(canvas) {
+    canvas.width = 1585; canvas.height = 992;
+    const gl = canvas.getContext('webgl', { alpha: true, antialias: false, depth: false, powerPreference: 'low-power' });
+    if (!gl) return null;
+    let time = null;
+    const files = ['midnight-garden.webp', 'motion-map.webp'];
+    function ready(images) {
+      const program = gl.createProgram();
+      [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, FRAGMENT]].forEach(([type, src]) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); gl.attachShader(program, s); });
+      gl.linkProgram(program);
+      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error('Garden motion: ' + gl.getProgramInfoLog(program));
+      gl.useProgram(program);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+      const p = gl.getAttribLocation(program, 'p'); gl.enableVertexAttribArray(p); gl.vertexAttribPointer(p, 2, gl.FLOAT, false, 0, 0);
+      images.forEach((image, n) => {
+        gl.activeTexture(gl.TEXTURE0 + n); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+        gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, image);
+        [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]].forEach(([k, v]) => gl.texParameteri(gl.TEXTURE_2D, k, v));
+        gl.uniform1i(gl.getUniformLocation(program, n ? 'map' : 'scene'), n);
+      });
+      time = gl.getUniformLocation(program, 't');
+      gl.enable(gl.SCISSOR_TEST);
+    }
+    function paint(t) {
+      /* Only the part on screen is drawn: a phone shows about a third of the picture. */
+      const box = canvas.getBoundingClientRect(), frame = canvas.parentNode.parentNode.getBoundingClientRect(), k = canvas.width / box.width;
+      const x = Math.max(0, Math.floor((frame.left - box.left) * k)), y = Math.max(0, Math.floor((box.bottom - frame.bottom) * k));
+      gl.scissor(x, y, Math.ceil(frame.width * k) + 1, Math.ceil(frame.height * k) + 1);
+      gl.uniform1f(time, t % 3600); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    }
+    return { files, ready, paint };
+  }
+
+  /* For the rare browser without WebGL: the pond still ripples, the leaves stay still. */
+  function simplePainter(canvas) {
+    const W = canvas.width = 1585, H = canvas.height = 396, TOP = 596, ROW = 2, out = canvas.getContext('2d');
+    canvas.classList.add('g-pond-only');
     const work = document.createElement('canvas'); work.width = W; work.height = H;
     const pond = work.getContext('2d', { alpha: false });
-    let art = null, frame = 0, last = 0, onScreen = true, wanted = false;
-    const load = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = 'assets/garden/' + src; });
+    let scene, mask, glints;
+    return {
+      files: ['midnight-garden.webp', 'water-mask.webp', 'shimmer-1.webp', 'shimmer-2.webp', 'shimmer-3.webp'],
+      ready(images) { [scene, mask, ...glints] = images; },
+      paint(t) {
+        pond.globalAlpha = 1; pond.drawImage(scene, 0, TOP, W, H, 0, 0, W, H);
+        glints.forEach((g, i) => { pond.globalAlpha = Math.max(0, .42 + .48 * Math.sin(t * (1.05 + i * .23) + i * 2.1)); pond.drawImage(g, 0, 0); });
+        out.globalCompositeOperation = 'source-over'; out.clearRect(0, 0, W, H);
+        for (let y = 0; y < H; y += ROW) out.drawImage(work, 0, y, W, ROW, (2 + 7 * y / H) * (Math.sin(y * .17 - t * 1.7) * .65 + Math.sin(y * .061 + t * 1.05) * .55), y, W, ROW);
+        out.globalCompositeOperation = 'destination-in'; out.drawImage(mask, 0, 0);
+      }
+    };
+  }
+
+  const ripple = (() => {
+    const canvas = $('g-ripple');
+    let painter = null, images = null, set = false, frame = 0, last = 0, onScreen = true, wanted = false, broken = false;
     function draw(now) {
       frame = requestAnimationFrame(draw);
       if (now - last < 32) return;   // about 30 pictures a second is plenty for slow water
-      last = now;
-      const t = now / 1000, [scene, mask, ...glints] = art;
-      pond.globalAlpha = 1; pond.drawImage(scene, 0, TOP, W, H, 0, 0, W, H);
-      glints.forEach((g, i) => { pond.globalAlpha = Math.max(0, .42 + .48 * Math.sin(t * (1.05 + i * .23) + i * 2.1)); pond.drawImage(g, 0, 0); });
-      out.globalCompositeOperation = 'source-over'; out.clearRect(0, 0, W, H);
-      for (let y = 0; y < H; y += ROW) {
-        const reach = 1.2 + 6 * y / H;   // calmer by the far bank, wider nearby
-        const dx = reach * (Math.sin(y * .17 - t * 1.7) * .65 + Math.sin(y * .061 + t * 1.05) * .55);
-        out.drawImage(work, 0, y, W, ROW, dx, y, W, ROW);
-      }
-      out.globalCompositeOperation = 'destination-in'; out.drawImage(mask, 0, 0);
+      last = now; painter.paint(now / 1000);
     }
+    function halt() { if (frame) { cancelAnimationFrame(frame); frame = 0; } }
     function update() {
-      const go = wanted && onScreen && !view.hidden;
-      if (go && !art) {
-        art = [];
-        Promise.all(['midnight-garden.webp', 'water-mask.webp', 'shimmer-1.webp', 'shimmer-2.webp', 'shimmer-3.webp'].map(load))
-          .then(loaded => { art = loaded; update(); }).catch(() => {});   // without them the picture simply stays still
-        return;
+      const go = wanted && onScreen && !view.hidden && !broken;
+      if (!go) return halt();
+      if (!painter) {
+        painter = livelyPainter(canvas) || simplePainter(canvas);
+        Promise.all(painter.files.map(load)).then(loaded => { images = loaded; painter.ready(images); set = true; canvas.classList.add('g-moving'); update(); })
+          .catch(err => { broken = true; console.warn(err); });   // the picture simply stays still
       }
-      if (go && art.length && !frame) frame = requestAnimationFrame(draw);
-      if (!go && frame) { cancelAnimationFrame(frame); frame = 0; }
+      if (set && !frame) frame = requestAnimationFrame(draw);
     }
+    /* Phones can reclaim graphics memory while the page is in the background. */
+    canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); set = false; canvas.classList.remove('g-moving'); halt(); });
+    canvas.addEventListener('webglcontextrestored', () => { if (!images) return; painter.ready(images); set = true; canvas.classList.add('g-moving'); update(); });
     if ('IntersectionObserver' in window) new IntersectionObserver(e => { onScreen = e[e.length - 1].isIntersecting; update(); }).observe(canvas.parentNode);
     return { move(on) { wanted = on; update(); }, update, get moving() { return !!frame; } };
   })();
