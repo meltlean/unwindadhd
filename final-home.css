@@ -83,3 +83,13 @@
 .collection-item small{display:block;color:var(--muted);font-size:.8rem;margin:10px 0 6px}
 .collection-item audio{display:block;width:100%;max-width:100%}
 @media(max-width:640px){.collection-grid{grid-template-columns:1fr}.collection{padding:0 13px}.collection summary strong{font-size:1rem}}
+
+/* Named experience covers: the whole 16:9 picture, lettering and all, never cropped or covered by labels. */
+.s-art.named-cover,.mini-art.named-cover{height:auto;min-height:0;aspect-ratio:16/9;background:#241B37}
+.library-mini .mini-art.named-cover{aspect-ratio:16/9}
+.named-cover .s-img{object-fit:contain}
+.cover-lock{display:inline-block;margin-left:8px;background:#ffd2b9;color:#2e1f3e;border-radius:100px;padding:2px 10px;font-size:.78rem;font-weight:800}
+.s-card[id^="session-"]{scroll-margin-top:20px}
+#artwork-drafts{margin-top:28px}#artwork-draft-grid{margin-top:14px}#artwork-draft-grid h4{font-size:1.2rem;margin:0 0 6px}
+#artwork-draft-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr))}#artwork-draft-grid .s-card{max-width:400px}
+.s-card h3:focus:not(:focus-visible){outline:none}.s-card h3:focus-visible{outline:3px solid #E5A58E;outline-offset:4px}

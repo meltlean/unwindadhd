@@ -488,6 +488,7 @@ input::placeholder,textarea::placeholder{color:#c5bbdb}
         <button class="chip" type="button" data-paid-filter="all" aria-pressed="false">All 21 sessions</button>
       </div><p class="small-note library-results" id="paid-results" role="status"></p>
       <div class="lib-grid" id="paid-grid"><p class="small-note">Loading the library…</p></div>
+      <div id="artwork-drafts" hidden><h3 class="library-kind-title">Artwork in review</h3><p class="small-note">These covers are waiting for a confirmed recording, so there’s nothing to play yet.</p><div class="lib-grid" id="artwork-draft-grid"></div></div>
       <div class="more-collections">
         <details class="collection" id="soundscape-collection"><summary><span><strong>7 voice-free soundscapes</strong><small>106 minutes of original synthesized ambience · 30-second samples</small></span><span class="collection-arrow" aria-hidden="true">+</span></summary><div id="soundscape-grid" class="collection-grid"></div></details>
         <details class="collection" id="printable-collection"><summary><span><strong>5 printable tools</strong><small>One-page, reusable PDFs · print as needed</small></span><span class="collection-arrow" aria-hidden="true">+</span></summary><div id="printable-grid" class="collection-grid"></div></details>
@@ -578,6 +579,7 @@ const SPACE_SESSIONS = {
 const SOUNDS = { brown: 'sounds/brown.mp3', rain: 'sounds/rain.mp3', fan: 'sounds/fan.mp3' };
 const ART = { a1: 'lake', a2: 'fern', a3: 'ocean' };
 const EXPLORE_TITLE = 'Explore | Unwind ADHD';
+const metaDescription = document.querySelector('meta[name="description"]'), SITE_DESCRIPTION = metaDescription.content;
 const CATALOG_ROUTES = {sessions:'sessions',library:'library',playlists:'playlists',kit:'kit',pricing:'library',pack:'library',updates:'kit'};
 const GUIDE_KEYS = new Set(['start','overwhelm','focus','rest','decide','sleep']);
 const catalog = document.querySelector('#catalog-view');
@@ -603,8 +605,13 @@ const wordsLen = len => { const s = secs(len); if (s === null) return len || '';
 const findSession = title => recordings.find(r => String(r.title || '').trim().toLowerCase() === String(title || '').trim().toLowerCase());
 const artClass = r => ART[r && r.art] || 'lake';
 /* A session's own picture (editor field "Card picture"). If it's missing or fails to load, the fallback background shows instead. */
-const picSrc = r => (r && typeof r.image === 'string') ? r.image.trim() : '';
-const artCls = r => picSrc(r) ? 'has-pic' : artClass(r);
+const imageSrc = r => (r && typeof r.image === 'string') ? r.image.trim() : '';
+/* A named cover has the experience's title drawn into it, so it's always shown whole, with nothing on top. */
+const coverSrc = r => (r && typeof r.cover === 'string') ? r.cover.trim() : '';
+const picSrc = r => coverSrc(r) || imageSrc(r);
+const artCls = r => coverSrc(r) ? 'has-pic named-cover' : picSrc(r) ? 'has-pic' : artClass(r);
+const slug = t => String(t || '').toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const sessionRoute = r => 'session-' + (r.id || slug(r.title));
 const pic = r => picSrc(r) ? '<img class="s-img" src="' + esc(picSrc(r)) + '" alt="" loading="lazy" decoding="async" onerror="this.parentNode.classList.add(\'' + artClass(r) + '\');this.remove()">' : '';
 
 const labels = {
@@ -877,8 +884,8 @@ function buildPaidLibrary() {
   if (!list.length) { grid.innerHTML = '<p class="small-note">The Library previews could not load. Please try again or explore the <a href="#sessions">free sessions</a>.</p>'; return; }
   const narr = String(paid.narrator || '').trim();
   paidList = list;
-  grid.innerHTML = list.map((r, i) => '<article class="s-card paid" data-area="' + paidArea(r.focus) + '" data-i="' + i + '"><div class="s-art ' + artCls(r) + '">' + pic(r) + '<span class="lock">✦ Library</span><span class="len full">Full session ' + esc(clockLen(r.length)) + '</span></div><div class="s-body">' +
-    '<p class="meta">Guided audio · ' + esc(wordsLen(r.length)) + (FOCUS_LABEL[r.focus] ? '<span class="focus-tag">' + FOCUS_LABEL[r.focus] + '</span>' : '') + '</p><h3>' + esc(r.title) + '</h3><p class="desc">' + esc(r.description) + '</p>' +
+  grid.innerHTML = list.map((r, i) => '<article class="s-card paid" id="' + esc(sessionRoute(r)) + '" data-area="' + paidArea(r.focus) + '" data-i="' + i + '"><div class="s-art ' + artCls(r) + '">' + pic(r) + (coverSrc(r) ? '' : '<span class="lock">✦ Library</span><span class="len full">Full session ' + esc(clockLen(r.length)) + '</span>') + '</div><div class="s-body">' +
+    '<p class="meta">Guided audio · ' + esc(wordsLen(r.length)) + (FOCUS_LABEL[r.focus] ? '<span class="focus-tag">' + FOCUS_LABEL[r.focus] + '</span>' : '') + (coverSrc(r) ? '<span class="cover-lock">✦ Library</span>' : '') + '</p><h3 tabindex="-1">' + esc(r.title) + '</h3><p class="desc">' + esc(r.description) + '</p>' +
     (narr ? '<p class="narr">Narrated by ' + esc(narr) + '</p>' : '') +
     (r.preview ? '<div class="preview-box"><p class="prev-head"><span class="prev-tag">▶ Free preview</span><span class="prev-what">The ' + previewFirst(r) + ' only. The full session is <span class="nw">' + esc(wordsLen(r.length)) + '</span>.</span></p>' +
       '<audio controls preload="none" aria-label="Play the free ' + previewAdj(r) + ' preview of ' + esc(r.title) + '. This is not the full session." src="' + esc(r.preview) + '"></audio>' +
@@ -886,6 +893,19 @@ function buildPaidLibrary() {
       (r.preview_transcript ? '<details><summary>Read the preview (' + previewFirst(r) + ')</summary><p>' + esc(r.preview_transcript) + '</p></details>' : '') + '</div>' : '') +
     '<a class="btn secondary unlock" aria-disabled="true" data-unlock data-full="' + esc(clockLen(r.length)) + '">Get the Library</a></div></article>').join('');
   applyUnlock(); filterPaidLibrary();
+  /* Artwork waiting for a confirmed recording: shown without playback, length or an offer. Hidden when the list is empty. */
+  const drafts = (Array.isArray(paid.artwork_drafts) ? paid.artwork_drafts : []).filter(r => r && r.title && coverSrc(r));
+  document.getElementById('artwork-drafts').hidden = !drafts.length;
+  document.getElementById('artwork-draft-grid').innerHTML = drafts.map(r => '<article class="s-card"><div class="s-art ' + artCls(r) + '">' + pic(r) + '</div><div class="s-body"><h4>' + esc(r.title) + '</h4><p class="desc">' + esc(r.description) + '</p></div></article>').join('');
+  if (route.startsWith('session-')) openSession(true);
+}
+/* Direct link to one Library session, such as #session-the-meadow */
+function openSession(move) {
+  const r = paidList.find(x => sessionRoute(x) === route); if (!r) return;
+  document.title = r.title + ' | Unwind ADHD';
+  metaDescription.content = r.meta_description || r.description || SITE_DESCRIPTION;
+  paidFilter = paidArea(r.focus); filterPaidLibrary();
+  if (move) requestAnimationFrame(() => { const card = document.getElementById(route); if (!card) return; card.scrollIntoView({ block: 'start' }); card.querySelector('h3').focus({ preventScroll: true }); });
 }
 function buildExtraCollections() {
   const sounds = Array.isArray(paid.soundscapes) ? paid.soundscapes : [];
@@ -961,13 +981,13 @@ const kitReady = () => settings.kit_delivery_ready === true;
 let popReturn = null, popTitle = '';
 function openLibraryPop(r, audio) {
   const dlg = document.querySelector('#lib-pop');
-  if (!dlg || typeof dlg.showModal !== 'function' || dlg.open || !['library','pricing','pack'].includes(route)) return;
+  if (!dlg || typeof dlg.showModal !== 'function' || dlg.open || !(['library','pricing','pack'].includes(route) || route.startsWith('session-'))) return;
   const c = popupCfg();
   if (c.show_popup === false || !checkoutUrl()) return;
   try { if (sessionStorage.getItem('unwind-lib-pop')) return; sessionStorage.setItem('unwind-lib-pop', '1'); } catch {}
   popReturn = audio || null; popTitle = r.title;
   const art = document.querySelector('#mp-art'), img = document.querySelector('#mp-img');
-  art.className = 'mp-art';
+  art.className = 'mp-art' + (coverSrc(r) ? ' named-cover' : '');
   if (picSrc(r)) { img.hidden = false; img.src = picSrc(r); img.onerror = () => { img.hidden = true; art.classList.add(artClass(r)); }; }
   else { img.hidden = true; img.removeAttribute('src'); art.classList.add(artClass(r)); }
   document.querySelector('#mp-title').textContent = c.heading;
@@ -1052,10 +1072,12 @@ function wireUnstuck(){
 
 function render(id, move = true) {
   stopPage();
+  metaDescription.content = SITE_DESCRIPTION;
   if (id === 'recommended') id = 'tools';
   route = id;
   const key = id === 'decide' ? 'decide' : id.startsWith('guide-') && GUIDE_KEYS.has(id.slice(6)) ? id.slice(6) : '';
-  const catalogKey = CATALOG_ROUTES[id];
+  const isSession = id.startsWith('session-');
+  const catalogKey = isSession ? 'library' : CATALOG_ROUTES[id];
   if (id === 'home' || id === 'garden') {
     home.hidden = catalog.hidden = experience.hidden = true;
     document.body.classList.remove('app-view');
@@ -1078,8 +1100,9 @@ function render(id, move = true) {
     });
     return;
   }
+  if (isSession && paidList.some(r => sessionRoute(r) === id)) { openSession(move); return; }
   if (catalogKey) {
-    const target = document.getElementById(id === 'pack' ? 'pricing' : id === 'updates' ? 'kit' : id);
+    const target = document.getElementById(isSession ? 'library' : id === 'pack' ? 'pricing' : id === 'updates' ? 'kit' : id);
     document.title = (target?.querySelector('h2')?.textContent || 'Explore') + ' | Unwind ADHD';
     if (move) requestAnimationFrame(() => {
       if (id === 'pricing' || id === 'pack') target?.scrollIntoView(); else window.scrollTo(0,0);
@@ -1153,8 +1176,9 @@ function buildHomeHighlights() {
   if (feature) el.innerHTML = '<div class="featured-art '+artCls(feature)+'">'+pic(feature)+'</div><div><p class="eyebrow">Free guided audio · no sign-up</p><h2 id="featured-title">'+esc(feature.title)+'</h2><p>'+esc(feature.description)+'</p>'+(feature.audio?'<audio controls preload="none" aria-label="Play '+esc(feature.title)+'" src="'+esc(feature.audio)+'"></audio>':'')+'<div class="feature-links"><details><summary>Read the transcript</summary><p>'+esc(feature.transcript)+'</p></details><a href="#sessions">All free sessions</a></div></div>';
   const titles = ['I Can’t Make Myself Start','The Meadow','My Brain Won’t Let Me Sleep'];
   const ordered = titles.map(title=>paid.sessions.find(r=>r.title.toLowerCase()===title.toLowerCase())).filter(Boolean);
-  const chosen = [...ordered,...paid.sessions.filter(r=>!ordered.includes(r))].slice(0,3);
-  document.getElementById('home-library-preview').innerHTML = chosen.map(r=>'<a class="library-mini" data-preview-area="'+paidArea(r.focus)+'" href="#library"><div class="mini-art '+artCls(r)+'">'+pic(r)+'</div><strong>'+esc(r.title)+'</strong><small>'+esc(wordsLen(r.length))+'</small></a>').join('');
+  const covered = paid.sessions.filter(coverSrc).slice(0,2);
+  const chosen = [...covered,...ordered.filter(r=>!covered.includes(r)),...paid.sessions.filter(r=>!ordered.includes(r)&&!covered.includes(r))].slice(0,3);
+  document.getElementById('home-library-preview').innerHTML = chosen.map(r=>'<a class="library-mini" data-preview-area="'+paidArea(r.focus)+'" href="#'+esc(sessionRoute(r))+'"><div class="mini-art '+artCls(r)+'">'+pic(r)+'</div><strong>'+esc(r.title)+'</strong><small>'+esc(wordsLen(r.length))+'</small></a>').join('');
 }
 document.getElementById('home-library-preview').addEventListener('click', e => { const a=e.target.closest('[data-preview-area]'); if(a){paidFilter=a.dataset.previewArea;filterPaidLibrary();} });
 document.querySelectorAll('.mobile-nav a').forEach(a=>a.addEventListener('click',()=>{document.querySelector('.mobile-nav').open=false;}));

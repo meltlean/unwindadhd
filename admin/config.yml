@@ -84,6 +84,15 @@ collections:
                   - {label: "Getting started", value: start}
                   - {label: "Focus", value: focus}
               - {name: description, label: Short description, widget: text}
+              - {name: id, label: "Link name (like the-meadow; leave empty to use the title)", widget: string, required: false}
+              - {name: meta_description, label: "Search description (one factual sentence)", widget: text, required: false}
+              - name: cover
+                label: Named cover
+                widget: image
+                required: false
+                media_folder: /images/covers
+                public_folder: /images/covers
+                hint: "Approved cover with the experience's title on it, 16:9. Shown whole and used instead of the card picture. Files added here become public."
               - {name: preview, label: "Preview audio (30 to 60 seconds, never the full session)", widget: file, required: false}
               - {name: preview_seconds, label: "Preview length in seconds (leave empty for one minute)", widget: number, value_type: int, min: 10, max: 60, required: false}
               - {name: preview_transcript, label: Preview transcript, widget: text, required: false}

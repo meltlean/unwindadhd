@@ -11,7 +11,9 @@
       "preview": "/audio/library/A Trip Back in Time - preview.mp3",
       "preview_transcript": "Begin in a comfortable seated position. Feel rooted, safe, and comfortable in your present space. This guided meditation will help you feel less anxious, as you will visit a time when things moved at a slower pace. A time before you were even born. Once you're settled, close your eyes. …",
       "art": "a1",
-      "image": "/images/sessions/a-trip-back-in-time.jpg"
+      "image": "/images/sessions/a-trip-back-in-time.jpg",
+      "id": "a-trip-back-in-time",
+      "meta_description": "A guided meditation imagining a slower time while sitting on a porch swing, with breathing and sensory imagery."
     },
     {
       "title": "Farm House Ambience",
@@ -91,7 +93,9 @@
       "preview": "/audio/library/The Meadow - preview.mp3",
       "preview_transcript": "This is a time for relaxation, a time for self-care. You will devote this slice of time to your personal relaxation. My voice will guide you to relax your whole body. Find a comfortable position to sit or lie down. This relaxation session will allow you to relax your body and calm your mind. Take a deep breath in. …",
       "art": "a3",
-      "image": "/images/sessions/the-meadow.jpg"
+      "image": "/images/sessions/the-meadow.jpg",
+      "id": "the-meadow",
+      "meta_description": "A guided relaxation using breathing, body awareness and the image of lying in a warm, sunny meadow."
     },
     {
       "title": "I Can’t Make Myself Start",
