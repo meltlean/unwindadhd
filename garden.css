@@ -56,6 +56,9 @@ body.garden-on :is(h1,h2):focus:not(:focus-visible){outline:none}
 .g-title .g-space{color:var(--g-champagne)}
 .g-title.g-calm{font-size:clamp(2.3rem,3.5vw,3.7rem)}
 .g-line{font-style:italic;font-size:clamp(1.25rem,1.85vw,1.85rem);line-height:1.35;margin:14px 0 0;color:var(--g-ivory);text-shadow:0 1px 14px var(--g-night);max-width:27em}
+body.garden-on .g-title:focus{outline:none}   /* focused for screen readers on arrival; not a control */
+.g-free{margin:14px 0 0;font-size:1.12rem;line-height:1.35;color:var(--g-champagne);text-shadow:0 1px 14px var(--g-night)}
+.g-more{display:flex;flex-wrap:wrap;gap:4px 28px}
 .g-actions{display:flex;flex-direction:column;align-items:flex-start;gap:16px;margin-top:30px}
 .g-btn{display:inline-flex;align-items:center;justify-content:center;gap:18px;min-height:60px;padding:10px 40px;border-radius:99px;cursor:pointer;
   font:450 1.45rem/1.2 "Newsreader Garden",Georgia,serif;color:var(--g-ivory);text-decoration:none;background:linear-gradient(#5b3377,#3e2157);border:1.5px solid #d8c595cc;box-shadow:0 6px 26px #03101b99}
@@ -124,6 +127,8 @@ body.garden-on[data-garden="garden"] .footer{display:none}
   .g-line{font-size:1.22rem;margin-top:10px}
   .g-actions,.g-player{width:100%;margin-top:auto}
   .g-actions{align-items:center;gap:8px}
+  .g-more{justify-content:center}
+  .g-free{margin-top:8px}
   .g-actions .g-btn{width:min(100%,360px)}
   .g-switches{left:22px;right:22px;bottom:22px;justify-content:center}
   .g-player{max-width:440px;margin-inline:auto;padding:16px 18px 10px;border-radius:20px;background:#03101bdb}
@@ -139,6 +144,7 @@ body.garden-on[data-garden="garden"] .footer{display:none}
   .g-player{padding-inline:14px}.g-transport{gap:10px;flex-wrap:nowrap}.g-transport .g-btn{padding-inline:20px}.g-quiet{font-size:1.18rem;white-space:nowrap}
   .g-switches{gap:10px}.g-pill{padding-inline:13px;gap:8px;font-size:1.02rem}.g-layers{gap:12px}.g-layer .g-pill{padding-inline:11px}
 }
+@media(max-width:380px) and (max-height:620px){[data-state="welcome"] .g-line{font-size:1.08rem;margin-top:4px}[data-state="welcome"] .g-free{font-size:1rem;margin-top:2px}[data-state="welcome"][data-place="garden"] .g-title.g-calm{font-size:1.95rem}}
 /* Short, wide screens (phone held sideways) */
 @media(max-height:520px) and (min-width:560px){
   .g-stage,[data-place="home"] .g-stage{min-height:100svh}

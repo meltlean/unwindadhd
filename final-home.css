@@ -95,3 +95,11 @@
 .s-card h3:focus:not(:focus-visible){outline:none}.s-card h3:focus-visible{outline:3px solid #E5A58E;outline-offset:4px}
 /* Sessions without their own picture use the site's scenery here too. */
 .mini-art.lake{background-image:url('lake.jpg')}.mini-art.fern{background-image:url('fern.jpg')}.mini-art.ocean{background-image:url('ocean.jpg')}
+
+/* Free / Full recording in the Library */
+.free-full .focus-tag{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:100px;background:#ffffff14;border:1px solid var(--unwind);font-size:.78rem;color:var(--unwind)}
+.free-full .narr{font-size:.86rem;color:#e7dcff}
+.free-full .preview-box{margin-top:auto;border:1.5px solid #d8c595;border-radius:16px;padding:14px 14px 12px;display:flex;flex-direction:column;gap:10px}
+.free-full .prev-head{margin:0}.free-full .preview-box audio{margin-top:0!important;width:100%}
+.free-tag{display:inline-block;background:#d8c595;color:#1c1530;border-radius:100px;padding:4px 12px;font-size:.86rem;font-weight:800}
+.free-full .btn{margin-top:6px;width:100%}

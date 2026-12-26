@@ -42,3 +42,13 @@ The site is not a medical treatment. Prioritize calm, choice and actual function
 - [ ] Add a transcript of the spoken welcome from the final script.
 - [ ] Test on a real iPhone and Android phone, including sound with the silent switch on and off.
 - [ ] Decide whether the older plum pages (Explore, Library, tools) should take on the garden look.
+
+## Free first listening experience (UW-010, review draft)
+
+- [x] `audio/free/everything-feels-like-too-much-free-full.m4a` matches the approved SHA-256 `6e1f5404dca2f69c61a97cf2545b6e3497e7f15d3fad81507c8dc52abefdc225`.
+- [x] Plays in full in the garden with no account, email or payment. The short welcome is optional.
+- [x] I Can’t Make Myself Start: 30-second preview only.
+- [ ] Lisa reviews the changed flow on her iPhone.
+- [ ] Transcript for Everything Feels Like Too Much (none supplied).
+- [ ] Confirm the 33-resource and 21-audio counts against deliverable files. Three full masters are unresolved.
+- [ ] Secure member access before any member recording is delivered (UW-003, UW-004).

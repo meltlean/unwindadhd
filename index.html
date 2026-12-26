@@ -354,13 +354,14 @@ input::placeholder,textarea::placeholder{color:#c5bbdb}
       <div class="g-actions"><a class="g-btn" href="#garden">Enter the garden <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18M15 6l6 6-6 6"/></svg></a></div>
     </div>
     <div class="g-panel" data-panel="welcome" hidden>
-      <h1 class="g-title g-calm" tabindex="-1">Take a little break.</h1>
-      <p class="g-line">A few quiet minutes. Then back to your day, at your own pace.</p>
-      <div class="g-actions"><button type="button" class="g-btn" id="g-start"><svg id="g-start-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M7 4.500v15l12-7.500z"/></svg> Start my break</button><button type="button" class="g-quiet" id="g-linger">Just enjoy the garden</button></div>
+      <h1 class="g-title g-calm" tabindex="-1">Everything Feels Like Too Much</h1>
+      <p class="g-line">A little support when everything feels like too much.</p>
+      <p class="g-free">Free full recording, <span id="g-free-length">2:18</span></p>
+      <div class="g-actions"><button type="button" class="g-btn" id="g-start"><svg id="g-start-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M7 4.500v15l12-7.500z"/></svg> Start listening</button><div class="g-more"><button type="button" class="g-quiet" id="g-welcome">Play the short welcome</button><button type="button" class="g-quiet" id="g-linger">Just enjoy the garden</button></div></div>
     </div>
     <div class="g-panel" data-panel="playing" hidden>
-      <h1 class="g-title g-calm" tabindex="-1">Take a little break.</h1>
-      <div class="g-player" role="group" aria-label="Little break player">
+      <h1 class="g-title g-calm" id="g-playing-title" tabindex="-1">Everything Feels Like Too Much</h1>
+      <div class="g-player" role="group" aria-labelledby="g-playing-title">
         <p class="g-time"><span><span class="sr-only">Time played </span><span id="g-elapsed">0:00</span></span><span><span class="sr-only">Length </span><span id="g-length"></span></span></p>
         <div class="g-bar" aria-hidden="true"><span id="g-progress"></span></div>
         <div class="g-transport"><button type="button" class="g-btn" id="g-pause"><svg id="g-icon-pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M8.500 5v14M15.500 5v14"/></svg><svg id="g-icon-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true" hidden><path d="M7 4.500v15l12-7.500z"/></svg><span id="g-pause-label">Pause</span></button><button type="button" class="g-quiet" id="g-end">End my break</button></div>
@@ -370,7 +371,7 @@ input::placeholder,textarea::placeholder{color:#c5bbdb}
     </div>
     <div class="g-panel" data-panel="done" hidden>
       <h1 class="g-title g-calm" tabindex="-1">That was your little break.</h1>
-      <div class="g-actions"><button type="button" class="g-btn" id="g-stay">Stay in the garden</button><a class="g-quiet" href="#library">Explore the library</a></div>
+      <div class="g-actions"><button type="button" class="g-btn" id="g-stay">Stay in the garden</button><a class="g-quiet" href="#pricing">Explore membership</a><div class="g-more"><button type="button" class="g-quiet" id="g-again">Listen again</button><a class="g-quiet" href="#explore">Keep exploring free</a></div></div>
     </div>
     <div class="g-panel" data-panel="linger" hidden><button type="button" class="g-pill" id="g-controls">Show break controls</button></div>
     <div class="g-switches" role="group" aria-label="Garden settings"><button type="button" class="g-pill" id="g-sound" role="switch" aria-checked="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5v5h4l5 4v-13l-5 4z"/><path class="mute" d="m16 9.5 5 5m0-5-5 5"/><path class="wave" d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg><span>Sound<span id="g-sound-state" aria-hidden="true"> off</span></span></button><button type="button" class="g-pill" id="g-still" role="switch" aria-checked="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20C8 14 12 11 16 9M6.5 16.5C3.5 9 9 4 20.5 4c.3 10-5 15.500-12 13.500"/></svg><span>Still mode<span id="g-still-state" aria-hidden="true"></span></span></button></div>
@@ -479,7 +480,7 @@ input::placeholder,textarea::placeholder{color:#c5bbdb}
         <div class="lib-intro-text"><p class="eyebrow">The Unwind Library</p><h2 id="library-title">A little support for real, messy days.</h2><p class="sub">33 digital resources for everyday moments: 21 guided audios, 7 voice-free soundscapes, and 5 printable tools. <strong>Listen to free guided audio and soundscape previews.</strong></p><a class="btn kit-cta unlock-all lib-intro-cta" aria-disabled="true" data-unlock>Get the Library · $29</a></div>
         <figure class="lib-banner" id="lib-banner-wrap" hidden><img id="lib-banner" alt="" width="1200" height="900" loading="lazy" decoding="async"><figcaption class="small-note" style="padding:10px 14px">Digital audio and printable PDFs only. Packaging and accessories are illustrative.</figcaption></figure>
       </div>
-      <h3 class="library-kind-title">21 guided audio sessions</h3><p class="small-note">Choose the area that fits today. Includes 12 short guided resets and 9 longer meditations.</p>
+      <h3 class="library-kind-title">21 guided audio sessions</h3><p class="small-note">Choose the area that fits today. Includes 12 short guided resets and 9 longer meditations. <a href="#session-everything-feels-like-too-much">Everything Feels Like Too Much</a> is free for everyone, in full.</p>
       <div class="chips library-filters" role="group" aria-label="Browse Library sessions by category">
         <button class="chip on accent-unstuck" type="button" data-paid-filter="start" aria-pressed="true">Get unstuck</button>
         <button class="chip accent-focus" type="button" data-paid-filter="focus" aria-pressed="false">Focus</button>
@@ -493,7 +494,7 @@ input::placeholder,textarea::placeholder{color:#c5bbdb}
         <details class="collection" id="soundscape-collection"><summary><span><strong>7 voice-free soundscapes</strong><small>106 minutes of original synthesized ambience · 30-second samples</small></span><span class="collection-arrow" aria-hidden="true">+</span></summary><div id="soundscape-grid" class="collection-grid"></div></details>
         <details class="collection" id="printable-collection"><summary><span><strong>5 printable tools</strong><small>One-page, reusable PDFs · print as needed</small></span><span class="collection-arrow" aria-hidden="true">+</span></summary><div id="printable-grid" class="collection-grid"></div></details>
       </div>
-      <div class="lib-cta"><p><strong>All 33 digital resources for $29, one time.</strong> No subscription. Listen at your own pace. <span class="small-note" id="checkout-readiness" role="status">Checkout is disabled in this review version.</span></p><a class="btn kit-cta unlock-all" aria-disabled="true" data-unlock>Get the Library · $29</a></div>
+      <div class="lib-cta"><p><strong>All 33 digital resources for $29, one time.</strong> No subscription. Listen at your own pace. One of them, Everything Feels Like Too Much, is already free in full. <span class="small-note" id="checkout-readiness" role="status">Checkout is disabled in this review version.</span></p><a class="btn kit-cta unlock-all" aria-disabled="true" data-unlock>Get the Library · $29</a></div>
     </section>    <section class="wrap band" id="pricing" aria-labelledby="pricing-title">
       <div class="section-heading"><div><p class="eyebrow">Find your calm</p><h2 id="pricing-title">Choose the access that works for you.</h2><p class="sub">Start free, own the current collection, or join the growing membership.</p></div></div>
       <div class="offer-free"><div><h3>Start free · $0</h3><p>Explore free sessions, everyday tools and the five-session Reset Kit.</p></div><a class="btn secondary" href="#kit">Get the free Reset Kit</a></div>
@@ -878,13 +879,21 @@ let paidList = [];
 const previewSecs = r => { const n = Math.round(Number(r && r.preview_seconds)); return n > 0 && n < 60 ? n : 60; };
 const previewFirst = r => previewSecs(r) === 60 ? 'first minute' : 'first ' + previewSecs(r) + ' seconds';
 const previewAdj = r => previewSecs(r) === 60 ? 'one-minute' : previewSecs(r) + '-second';
+/* A Library recording that is free in full: no lock, no preview, no upgrade message. */
+const isFree = r => r.access === 'free' && Boolean(r.full_audio);
+const freeCard = (r, i, narr) => '<article class="s-card free-full" id="' + esc(sessionRoute(r)) + '" data-area="' + paidArea(r.focus) + '" data-i="' + i + '"><div class="s-art ' + artCls(r) + '">' + pic(r) + '</div><div class="s-body">' +
+  '<p class="meta">Guided audio · ' + esc(wordsLen(r.length)) + (FOCUS_LABEL[r.focus] ? '<span class="focus-tag">' + FOCUS_LABEL[r.focus] + '</span>' : '') + '</p><h3 tabindex="-1">' + esc(r.title) + '</h3><p class="desc">' + esc(r.description) + '</p>' +
+  (narr ? '<p class="narr">Narrated by ' + esc(narr) + '</p>' : '') +
+  '<div class="preview-box"><p class="prev-head"><span class="free-tag">Free / Full recording</span></p>' +
+  '<audio controls preload="none" aria-label="Play the free full recording of ' + esc(r.title) + '" src="' + esc(r.full_audio) + '"></audio></div>' +
+  '<a class="btn secondary" href="#garden">Listen in the garden</a></div></article>';
 function buildPaidLibrary() {
   const grid = document.querySelector('#paid-grid');
   const list = Array.isArray(paid.sessions) ? paid.sessions.filter(r => r && r.title) : [];
   if (!list.length) { grid.innerHTML = '<p class="small-note">The Library previews could not load. Please try again or explore the <a href="#sessions">free sessions</a>.</p>'; return; }
   const narr = String(paid.narrator || '').trim();
   paidList = list;
-  grid.innerHTML = list.map((r, i) => '<article class="s-card paid" id="' + esc(sessionRoute(r)) + '" data-area="' + paidArea(r.focus) + '" data-i="' + i + '"><div class="s-art ' + artCls(r) + '">' + pic(r) + (coverSrc(r) ? '' : '<span class="lock">✦ Library</span><span class="len full">Full session ' + esc(clockLen(r.length)) + '</span>') + '</div><div class="s-body">' +
+  grid.innerHTML = list.map((r, i) => isFree(r) ? freeCard(r, i, narr) : '<article class="s-card paid" id="' + esc(sessionRoute(r)) + '" data-area="' + paidArea(r.focus) + '" data-i="' + i + '"><div class="s-art ' + artCls(r) + '">' + pic(r) + (coverSrc(r) ? '' : '<span class="lock">✦ Library</span><span class="len full">Full session ' + esc(clockLen(r.length)) + '</span>') + '</div><div class="s-body">' +
     '<p class="meta">Guided audio · ' + esc(wordsLen(r.length)) + (FOCUS_LABEL[r.focus] ? '<span class="focus-tag">' + FOCUS_LABEL[r.focus] + '</span>' : '') + (coverSrc(r) ? '<span class="cover-lock">✦ Library</span>' : '') + '</p><h3 tabindex="-1">' + esc(r.title) + '</h3><p class="desc">' + esc(r.description) + '</p>' +
     (narr ? '<p class="narr">Narrated by ' + esc(narr) + '</p>' : '') +
     (r.preview ? '<div class="preview-box"><p class="prev-head"><span class="prev-tag">▶ Free preview</span><span class="prev-what">The ' + previewFirst(r) + ' only. The full session is <span class="nw">' + esc(wordsLen(r.length)) + '</span>.</span></p>' +
@@ -1178,7 +1187,7 @@ function buildHomeHighlights() {
   const ordered = titles.map(title=>paid.sessions.find(r=>r.title.toLowerCase()===title.toLowerCase())).filter(Boolean);
   const covered = paid.sessions.filter(coverSrc).slice(0,2);
   const chosen = [...covered,...ordered.filter(r=>!covered.includes(r)),...paid.sessions.filter(r=>!ordered.includes(r)&&!covered.includes(r))].slice(0,3);
-  document.getElementById('home-library-preview').innerHTML = chosen.map(r=>'<a class="library-mini" data-preview-area="'+paidArea(r.focus)+'" href="#'+esc(sessionRoute(r))+'"><div class="mini-art '+artCls(r)+'">'+pic(r)+'</div><strong>'+esc(r.title)+'</strong><small>'+esc(wordsLen(r.length))+'</small></a>').join('');
+  document.getElementById('home-library-preview').innerHTML = chosen.map(r=>'<a class="library-mini" data-preview-area="'+paidArea(r.focus)+'" href="#'+esc(sessionRoute(r))+'"><div class="mini-art '+artCls(r)+'">'+pic(r)+'</div><strong>'+esc(r.title)+'</strong><small>'+(isFree(r)?'Free / Full recording · ':'')+esc(wordsLen(r.length))+'</small></a>').join('');
 }
 document.getElementById('home-library-preview').addEventListener('click', e => { const a=e.target.closest('[data-preview-area]'); if(a){paidFilter=a.dataset.previewArea;filterPaidLibrary();} });
 document.querySelectorAll('.mobile-nav a').forEach(a=>a.addEventListener('click',()=>{document.querySelector('.mobile-nav').open=false;}));

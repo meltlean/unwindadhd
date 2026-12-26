@@ -93,6 +93,15 @@ collections:
                 media_folder: /images/covers
                 public_folder: /images/covers
                 hint: "Approved cover with the experience's title on it, 16:9. Shown whole and used instead of the card picture. Files added here become public."
+              - name: access
+                label: Who can hear the full recording
+                widget: select
+                default: member
+                required: false
+                options:
+                  - {label: "Members only", value: member}
+                  - {label: "Free for everyone, in full", value: free}
+              - {name: full_audio, label: "Free full recording (only for a session Lisa approved as free)", widget: file, required: false, media_folder: /audio/free, public_folder: /audio/free, hint: "Anything added here is public. Never add a member recording."}
               - {name: preview, label: "Preview audio (30 to 60 seconds, never the full session)", widget: file, required: false}
               - {name: preview_seconds, label: "Preview length in seconds (leave empty for one minute)", widget: number, value_type: int, min: 10, max: 60, required: false}
               - {name: preview_transcript, label: Preview transcript, widget: text, required: false}

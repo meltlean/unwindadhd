@@ -1,9 +1,13 @@
-/* Midnight garden: homepage scene, garden welcome, guided little break and linger state.
+/* Midnight garden: homepage scene, garden arrival, the free full recording, the optional short welcome and linger state.
    index.html's router calls UnwindGarden.show('home' | 'garden', moveFocus) and UnwindGarden.leave().
    Voice and water are separate recordings. Nothing plays until the visitor asks for it. */
 window.UnwindGarden = (function () {
   'use strict';
-  const VOICE_SRC = 'assets/garden/garden-welcome-voice-review.m4a';
+  /* One player handles both recordings, so they can never overlap. Length and ending always come from the recording itself. */
+  const TRACKS = {
+    free: { src: 'audio/free/everything-feels-like-too-much-free-full.m4a', title: 'Everything Feels Like Too Much', water: false },
+    welcome: { src: 'assets/garden/garden-welcome-voice-review.m4a', title: 'Take a little break.', water: true }
+  };
   const WATER_SRC = 'assets/garden/garden-water-bed-review.m4a';
   const STILL_KEY = 'unwind-still';
   const $ = id => document.getElementById(id);
@@ -12,9 +16,9 @@ window.UnwindGarden = (function () {
   /* Kept out of the page on purpose, so the site-wide "one player at a time" rule doesn't mute the water. */
   const voice = new Audio(), water = new Audio();
   voice.preload = 'none'; water.preload = 'none';
-  voice.src = VOICE_SRC; water.src = WATER_SRC;
+  voice.src = TRACKS.free.src; water.src = WATER_SRC;
 
-  let place = 'home', state = 'welcome';
+  let place = 'home', state = 'welcome', track = 'free';
   let gardenSound = false;   // the visitor switched the garden's water on themselves
   let breakWater = true;     // the water layer during a break
   let wantsVoice = false;    // the break should be playing, not paused
@@ -69,8 +73,8 @@ window.UnwindGarden = (function () {
     body.classList.add('garden-on');
     $('g-wander').hidden = where !== 'home';
     document.querySelectorAll('[data-garden-nav]').forEach(n => { n.hidden = n.dataset.gardenNav !== where; });
-    document.title = where === 'home' ? 'Unwind ADHD | Less overwhelm. More momentum.' : 'Take a little break | Unwind ADHD';
-    if (where === 'garden') { voice.preload = 'metadata'; water.preload = 'metadata'; }
+    document.title = where === 'home' ? 'Unwind ADHD | Less overwhelm. More momentum.' : 'Everything Feels Like Too Much, free full recording | Unwind ADHD';
+    if (where === 'garden') { chooseTrack('free'); voice.preload = 'metadata'; water.preload = 'metadata'; }
     view.classList.remove('g-arrive');
     if (arriving && moveFocus) { void view.offsetWidth; view.classList.add('g-arrive'); }
     ripple.update();
@@ -112,6 +116,13 @@ window.UnwindGarden = (function () {
   const say = text => { $('g-status').textContent = text; };
   const clock = s => { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 
+  function chooseTrack(name) {
+    if (track === name) return;
+    voice.pause();
+    track = name;
+    voice.src = TRACKS[name].src;
+    paintTime();
+  }
   function playVoice() {
     wantsVoice = true;
     voice.play().catch(err => {
@@ -122,11 +133,15 @@ window.UnwindGarden = (function () {
   }
   function playBreakWater() {
     if (!breakWater) return;
-    if (!gardenSound) { water.loop = false; if (Math.abs(water.currentTime - voice.currentTime) > .5) water.currentTime = voice.currentTime; }
+    if (!gardenSound && !TRACKS[track].water) water.loop = true;   // longer than the water recording, so the water repeats gently
+    else if (!gardenSound) { water.loop = false; if (Math.abs(water.currentTime - voice.currentTime) > .5) water.currentTime = voice.currentTime; }
     water.play().catch(err => { if (err.name !== 'AbortError') { breakWater = false; paintLayers(); } });
   }
-  function startBreak() {
-    breakWater = true;
+  function startBreak(name) {
+    chooseTrack(name);
+    $('g-playing-title').textContent = TRACKS[name].title;
+    /* The free recording plays exactly as delivered: water joins only if the visitor turns it on. */
+    breakWater = TRACKS[name].water || gardenSound;
     voiceOn = true;
     wakeSound();
     if (voice.error) voice.load();
@@ -161,6 +176,7 @@ window.UnwindGarden = (function () {
     $('g-elapsed').textContent = clock(t);
     $('g-length').textContent = known ? clock(d) : '';
     $('g-progress').style.transform = 'scaleX(' + (known ? Math.min(1, t / d) : 0) + ')';
+    if (known && track === 'free') $('g-free-length').textContent = clock(d);
   }
   function paintLayers() {
     [['voice', voiceOn], ['water', breakWater]].forEach(([name, isOn]) => {
@@ -198,7 +214,9 @@ window.UnwindGarden = (function () {
 
   /* ---------- Controls ---------- */
   $('g-sound').addEventListener('click', () => setGardenSound(!gardenSound));
-  $('g-start').addEventListener('click', startBreak);
+  $('g-start').addEventListener('click', () => startBreak('free'));
+  $('g-welcome').addEventListener('click', () => startBreak('welcome'));
+  $('g-again').addEventListener('click', () => startBreak(track));
   $('g-linger').addEventListener('click', () => setState('linger', true));
   $('g-stay').addEventListener('click', () => setState('linger', true));
   $('g-controls').addEventListener('click', () => setState('welcome', true));
