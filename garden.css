@@ -90,7 +90,7 @@ body.garden-on .g-title:focus{outline:none}   /* focused for screen readers on a
 .g-layer input::-moz-range-track{height:6px;border-radius:6px;background:linear-gradient(90deg,var(--g-champagne) var(--level,100%),#f7f2ec45 var(--level,100%))}
 .g-layer input::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-10px;border-radius:50%;background:var(--g-champagne);border:3px solid var(--g-night)}
 .g-layer input::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--g-champagne);border:3px solid var(--g-night)}
-.g-layer input:disabled{opacity:.4;cursor:default}
+.g-layer input.g-off{opacity:.4;cursor:default}
 .g-status{margin:12px 0 0;font-size:1.08rem}.g-status:empty{margin:0}
 
 /* Linger: only the garden, with one clear way back */

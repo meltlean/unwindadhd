@@ -5,8 +5,8 @@ window.UnwindGarden = (function () {
   'use strict';
   /* One player handles both recordings, so they can never overlap. Length and ending always come from the recording itself. */
   const TRACKS = {
-    free: { src: 'audio/free/everything-feels-like-too-much-free-full.m4a', title: 'Everything Feels Like Too Much', water: false },
-    welcome: { src: 'assets/garden/garden-welcome-voice-review.m4a', title: 'Take a little break.', water: true }
+    free: { src: 'audio/free/everything-feels-like-too-much-free-full.m4a', title: 'Everything Feels Like Too Much', loopWater: true },
+    welcome: { src: 'assets/garden/garden-welcome-voice-review.m4a', title: 'Take a little break.', loopWater: false }
   };
   const WATER_SRC = 'assets/garden/garden-water-bed-review.m4a';
   const STILL_KEY = 'unwind-still';
@@ -133,15 +133,14 @@ window.UnwindGarden = (function () {
   }
   function playBreakWater() {
     if (!breakWater) return;
-    if (!gardenSound && !TRACKS[track].water) water.loop = true;   // longer than the water recording, so the water repeats gently
+    if (!gardenSound && TRACKS[track].loopWater) water.loop = true;   // longer than the water recording, so the water repeats gently
     else if (!gardenSound) { water.loop = false; if (Math.abs(water.currentTime - voice.currentTime) > .5) water.currentTime = voice.currentTime; }
     water.play().catch(err => { if (err.name !== 'AbortError') { breakWater = false; paintLayers(); } });
   }
   function startBreak(name) {
     chooseTrack(name);
     $('g-playing-title').textContent = TRACKS[name].title;
-    /* The free recording plays exactly as delivered: water joins only if the visitor turns it on. */
-    breakWater = TRACKS[name].water || gardenSound;
+    breakWater = true;
     voiceOn = true;
     wakeSound();
     if (voice.error) voice.load();
@@ -182,7 +181,7 @@ window.UnwindGarden = (function () {
     [['voice', voiceOn], ['water', breakWater]].forEach(([name, isOn]) => {
       $('g-' + name).setAttribute('aria-checked', String(isOn));
       $('g-' + name + '-state').textContent = isOn ? ' on' : ' off';
-      $('g-' + name + '-level').disabled = !isOn;
+      $('g-' + name + '-level').classList.toggle('g-off', !isOn);
     });
   }
 
@@ -222,16 +221,22 @@ window.UnwindGarden = (function () {
   $('g-controls').addEventListener('click', () => setState('welcome', true));
   $('g-pause').addEventListener('click', () => wantsVoice ? pauseBreak() : resumeBreak());
   $('g-end').addEventListener('click', finishBreak);
-  $('g-voice').addEventListener('click', () => { voiceOn = !voiceOn; wakeSound(); paintLayers(); });
-  $('g-water').addEventListener('click', () => {
-    breakWater = !breakWater;
-    if (!breakWater) water.pause(); else if (wantsVoice) playBreakWater();
+  function setVoice(isOn) { voiceOn = isOn; wakeSound(); paintLayers(); }
+  function setWater(isOn) {
+    breakWater = isOn;
+    if (!isOn) water.pause(); else if (wantsVoice) { wakeSound(); playBreakWater(); }
     paintLayers();
-  });
+  }
+  $('g-voice').addEventListener('click', () => setVoice(!voiceOn));
+  $('g-water').addEventListener('click', () => setWater(!breakWater));
   [['voice', 100], ['water', 50]].forEach(([name, normal]) => {
     const slider = $('g-' + name + '-level');
     const move = () => { levels[name] = slider.value / normal; slider.style.setProperty('--level', slider.value + '%'); applyLevels(); };
     slider.addEventListener('input', move); move();
+    /* Moving a slider always does something: it also switches its sound back on. */
+    slider.addEventListener('input', () => { if (state !== 'playing') return; if (name === 'voice' ? !voiceOn : !breakWater) (name === 'voice' ? setVoice : setWater)(true); });
+    /* iPhone allows sound to start when the finger lifts, not while it drags. */
+    slider.addEventListener('change', () => { if (state === 'playing' && name === 'water' && wantsVoice && water.paused) setWater(true); });
   });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !view.hidden && state === 'linger') setState('welcome', true); });
 
