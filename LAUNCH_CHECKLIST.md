@@ -52,3 +52,9 @@ The site is not a medical treatment. Prioritize calm, choice and actual function
 - [ ] Transcript for Everything Feels Like Too Much (none supplied).
 - [ ] Confirm the 33-resource and 21-audio counts against deliverable files. Three full masters are unresolved.
 - [ ] Secure member access before any member recording is delivered (UW-003, UW-004).
+
+## Search engines (check at launch)
+
+- [ ] Test links are for reviewers only. Never send customers to a `netlify.app` address.
+- [ ] Before going live, decide with Lisa whether search engines should list the site. unwindadhd.com currently allows it (`robots.txt` and `sitemap.xml`).
+- [ ] If a temporary block is ever added to unwindadhd.com, remove it at launch and confirm the live page has no `noindex`.
