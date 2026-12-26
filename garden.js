@@ -1,0 +1,373 @@
+/* Midnight garden: homepage scene, garden arrival, the free full recording, the optional short welcome and linger state.
+   index.html's router calls UnwindGarden.show('home' | 'garden', moveFocus) and UnwindGarden.leave().
+   Voice and water are separate recordings. Nothing plays until the visitor asks for it. */
+window.UnwindGarden = (function () {
+  'use strict';
+  /* One player handles both recordings, so they can never overlap. Length and ending always come from the recording itself. */
+  const TRACKS = {
+    free: { src: 'audio/free/everything-feels-like-too-much-free-full.m4a', title: 'Everything Feels Like Too Much', loopWater: true },
+    welcome: { src: 'assets/garden/garden-welcome-voice-review.m4a', title: 'Take a little break.', loopWater: false }
+  };
+  const WATER_SRC = 'assets/garden/garden-water-bed-review.m4a';
+  const STILL_KEY = 'unwind-still';
+  const $ = id => document.getElementById(id);
+  const view = $('garden-view'), body = document.body, root = document.documentElement;
+
+  /* Kept out of the page on purpose, so the site-wide "one player at a time" rule doesn't mute the water. */
+  const voice = new Audio(), water = new Audio();
+  voice.preload = 'none'; water.preload = 'none';
+  voice.src = TRACKS.free.src; water.src = WATER_SRC;
+
+  let place = 'home', state = 'welcome', track = 'free';
+  let gardenSound = false;   // the visitor switched the garden's water on themselves
+  let breakWater = true;     // the water layer during a break
+  let wantsVoice = false;    // the break should be playing, not paused
+
+  /* ---------- Sound levels ----------
+     iPhone and iPad ignore an audio element's own volume, so levels go through Web Audio, which they respect.
+     The water recording is very quiet: the middle of its slider is the supplied level, the top is twice that. */
+  const levels = { voice: 1, water: 1 }, gains = {};
+  let voiceOn = true, sound = null;
+  function applyLevels() {
+    const v = voiceOn ? levels.voice : 0;
+    if (sound) {
+      gains.voice.gain.setTargetAtTime(v, sound.currentTime, .03);
+      gains.water.gain.setTargetAtTime(levels.water, sound.currentTime, .03);
+    } else { voice.muted = !voiceOn; voice.volume = levels.voice; water.volume = Math.min(1, levels.water); }
+  }
+  /* Must run inside a tap. */
+  function wakeSound() {
+    if (!sound) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return applyLevels();
+      try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {}
+      const ctx = new Ctx();
+      [['voice', voice], ['water', water]].forEach(([name, el]) => {
+        gains[name] = ctx.createGain();
+        ctx.createMediaElementSource(el).connect(gains[name]).connect(ctx.destination);
+        gains[name].gain.value = name === 'voice' && !voiceOn ? 0 : levels[name];
+      });
+      sound = ctx;
+    }
+    if (sound.state !== 'running') sound.resume().catch(() => {});
+    applyLevels();
+  }
+
+  /* ---------- Garden states ---------- */
+  function setState(next, focus) {
+    state = next;
+    view.dataset.state = next;
+    view.querySelectorAll('[data-panel]').forEach(p => { p.hidden = p.dataset.panel !== (place === 'home' ? 'home' : next); });
+    if (!focus) return;
+    const target = next === 'playing' ? $('g-pause') : next === 'linger' ? $('g-controls') : view.querySelector('[data-panel]:not([hidden]) h1');
+    if (target) target.focus({ preventScroll: true });
+  }
+
+  function show(where, moveFocus) {
+    const arriving = where === 'garden' && place !== 'garden' || view.hidden;
+    if (state === 'playing') stopBreak();
+    place = where;
+    view.hidden = false;
+    view.dataset.place = where;
+    body.dataset.garden = where;
+    body.classList.add('garden-on');
+    $('g-wander').hidden = where !== 'home';
+    document.querySelectorAll('[data-garden-nav]').forEach(n => { n.hidden = n.dataset.gardenNav !== where; });
+    document.title = where === 'home' ? 'Unwind ADHD | Less overwhelm. More momentum.' : 'Everything Feels Like Too Much, free full recording | Unwind ADHD';
+    if (where === 'garden') { chooseTrack('free'); voice.preload = 'metadata'; water.preload = 'metadata'; }
+    view.classList.remove('g-arrive');
+    if (arriving && moveFocus) { void view.offsetWidth; view.classList.add('g-arrive'); }
+    ripple.update();
+    setState('welcome', false);
+    if (moveFocus) requestAnimationFrame(() => {
+      window.scrollTo(0, 0);
+      const h = view.querySelector('[data-panel]:not([hidden]) h1');
+      if (h) h.focus({ preventScroll: true });
+    });
+  }
+
+  function leave() {
+    if (state === 'playing') stopBreak();
+    setGardenSound(false);
+    setState('welcome', false);
+    view.hidden = true;
+    ripple.update();
+    body.classList.remove('garden-on');
+    delete body.dataset.garden;
+  }
+
+  /* ---------- Garden sound (outside a break) ---------- */
+  function setGardenSound(onNow) {
+    gardenSound = onNow;
+    if (onNow) {
+      wakeSound();
+      water.loop = true;   // the recording fades in and out, so it repeats gently
+      if (water.ended) water.currentTime = 0;
+      water.play().catch(err => { if (err.name !== 'AbortError') { gardenSound = false; paintSound(); } });
+    } else water.pause();
+    paintSound();
+  }
+  function paintSound() {
+    $('g-sound').setAttribute('aria-checked', String(gardenSound));
+    $('g-sound-state').textContent = gardenSound ? ' on' : ' off';
+  }
+
+  /* ---------- Little break ---------- */
+  const say = text => { $('g-status').textContent = text; };
+  const clock = s => { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+
+  function chooseTrack(name) {
+    if (track === name) return;
+    voice.pause();
+    track = name;
+    voice.src = TRACKS[name].src;
+    paintTime();
+  }
+  function playVoice() {
+    wantsVoice = true;
+    voice.play().catch(err => {
+      if (err.name === 'AbortError') return;
+      pauseBreak();
+      say('The recording didn’t load. Check your connection, then choose Resume.');
+    });
+  }
+  function playBreakWater() {
+    if (!breakWater) return;
+    if (!gardenSound && TRACKS[track].loopWater) water.loop = true;   // longer than the water recording, so the water repeats gently
+    else if (!gardenSound) { water.loop = false; if (Math.abs(water.currentTime - voice.currentTime) > .5) water.currentTime = voice.currentTime; }
+    water.play().catch(err => { if (err.name !== 'AbortError') { breakWater = false; paintLayers(); } });
+  }
+  function startBreak(name) {
+    chooseTrack(name);
+    $('g-playing-title').textContent = TRACKS[name].title;
+    breakWater = true;
+    voiceOn = true;
+    wakeSound();
+    if (voice.error) voice.load();
+    if (water.error) water.load();
+    if (voice.currentTime) voice.currentTime = 0;
+    if (!gardenSound && water.currentTime) water.currentTime = 0;
+    say('');
+    playVoice(); playBreakWater();   // both inside the visitor's tap, which phones require
+    paintLayers(); paintTime(); paintTransport();
+    setState('playing', true);
+  }
+  function pauseBreak() { wantsVoice = false; voice.pause(); water.pause(); paintTransport(); }
+  function resumeBreak() { wakeSound(); say(''); if (voice.error) voice.load(); playVoice(); playBreakWater(); paintTransport(); }
+  /* Stops the voice. The water carries on only if the visitor had the garden sound on beforehand. */
+  function stopBreak() {
+    wantsVoice = false;
+    voice.pause();
+    state = 'ending';
+    if (gardenSound && breakWater) { water.loop = true; if (water.paused) water.play().catch(() => {}); }
+    else { water.pause(); gardenSound = false; }
+    paintSound();
+  }
+  function finishBreak() { stopBreak(); setState('done', true); }
+
+  function paintTransport() {
+    $('g-pause-label').textContent = wantsVoice ? 'Pause' : 'Resume';
+    $('g-icon-pause').toggleAttribute('hidden', !wantsVoice);
+    $('g-icon-play').toggleAttribute('hidden', wantsVoice);
+  }
+  function paintTime() {
+    const d = voice.duration, t = voice.currentTime, known = Number.isFinite(d) && d > 0;
+    $('g-elapsed').textContent = clock(t);
+    $('g-length').textContent = known ? clock(d) : '';
+    $('g-progress').style.transform = 'scaleX(' + (known ? Math.min(1, t / d) : 0) + ')';
+    if (known && track === 'free') $('g-free-length').textContent = clock(d);
+  }
+  function paintLayers() {
+    [['voice', voiceOn], ['water', breakWater]].forEach(([name, isOn]) => {
+      $('g-' + name).setAttribute('aria-checked', String(isOn));
+      $('g-' + name + '-state').textContent = isOn ? ' on' : ' off';
+      $('g-' + name + '-level').classList.toggle('g-off', !isOn);
+    });
+  }
+
+  voice.addEventListener('timeupdate', paintTime);
+  voice.addEventListener('loadedmetadata', paintTime);
+  voice.addEventListener('ended', () => { if (state === 'playing') finishBreak(); });
+  voice.addEventListener('waiting', () => { if (state === 'playing' && wantsVoice) say('Loading…'); });
+  voice.addEventListener('playing', () => { say(''); });
+  /* Headphone buttons, calls and lock screens can pause or resume the voice without our button. */
+  voice.addEventListener('pause', () => { if (state === 'playing' && wantsVoice && !voice.ended) pauseBreak(); });
+  voice.addEventListener('play', () => { if (state !== 'playing') return; if (!wantsVoice) { wantsVoice = true; playBreakWater(); } paintTransport(); });
+
+  /* ---------- Still mode ---------- */
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const saved = () => { try { return JSON.parse(localStorage.getItem(STILL_KEY)); } catch { return null; } };
+  function paintStill() {
+    const choice = saved(), still = typeof choice === 'boolean' ? choice : reduced.matches;
+    root.classList.toggle('g-still', still);
+    ripple.move(!still);
+    $('g-still').setAttribute('aria-checked', String(still));
+    $('g-still-state').textContent = still ? ' on' : '';
+  }
+  $('g-still').addEventListener('click', () => {
+    const next = !root.classList.contains('g-still');
+    try { localStorage.setItem(STILL_KEY, JSON.stringify(next)); paintStill(); }
+    catch { root.classList.toggle('g-still', next); ripple.move(!next); $('g-still').setAttribute('aria-checked', String(next)); $('g-still-state').textContent = next ? ' on' : ''; }
+  });
+  reduced.addEventListener?.('change', paintStill);
+
+  /* ---------- Controls ---------- */
+  $('g-sound').addEventListener('click', () => setGardenSound(!gardenSound));
+  $('g-start').addEventListener('click', () => startBreak('free'));
+  $('g-welcome').addEventListener('click', () => startBreak('welcome'));
+  $('g-again').addEventListener('click', () => startBreak(track));
+  $('g-linger').addEventListener('click', () => setState('linger', true));
+  $('g-stay').addEventListener('click', () => setState('linger', true));
+  $('g-controls').addEventListener('click', () => setState('welcome', true));
+  $('g-pause').addEventListener('click', () => wantsVoice ? pauseBreak() : resumeBreak());
+  $('g-end').addEventListener('click', finishBreak);
+  function setVoice(isOn) { voiceOn = isOn; wakeSound(); paintLayers(); }
+  function setWater(isOn) {
+    breakWater = isOn;
+    if (!isOn) water.pause(); else if (wantsVoice) { wakeSound(); playBreakWater(); }
+    paintLayers();
+  }
+  $('g-voice').addEventListener('click', () => setVoice(!voiceOn));
+  $('g-water').addEventListener('click', () => setWater(!breakWater));
+  [['voice', 100], ['water', 50]].forEach(([name, normal]) => {
+    const slider = $('g-' + name + '-level');
+    const move = () => { levels[name] = slider.value / normal; slider.style.setProperty('--level', slider.value + '%'); applyLevels(); };
+    slider.addEventListener('input', move); move();
+    /* Moving a slider always does something: it also switches its sound back on. */
+    slider.addEventListener('input', () => { if (state !== 'playing') return; if (name === 'voice' ? !voiceOn : !breakWater) (name === 'voice' ? setVoice : setWater)(true); });
+    /* iPhone allows sound to start when the finger lifts, not while it drags. */
+    slider.addEventListener('change', () => { if (state === 'playing' && name === 'water' && wantsVoice && water.paused) setWater(true); });
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !view.hidden && state === 'linger') setState('welcome', true); });
+
+  /* ---------- Moving water and leaves ----------
+     Draws only the pond and chosen leaves, over the still picture. motion-map.webp says what may move:
+     red is water, green is how far a leaf can sway: nothing at the stem, most at the tip.
+     Flamingos, lily pads, orchids and stones are outside the map, so they can't move. */
+  const VERTEX = 'attribute vec2 p;varying vec2 uv;void main(){uv=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}';
+  const FRAGMENT = `
+    precision highp float;
+    varying vec2 uv; uniform sampler2D scene, map; uniform float t;
+    const vec2 SIZE = vec2(1585., 992.);
+    float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+    float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
+      return mix(mix(hash(i), hash(i+vec2(1,0)), f.x), mix(hash(i+vec2(0,1)), hash(i+vec2(1,1)), f.x), f.y); }
+    void main(){
+      vec3 m = texture2D(map, uv).rgb; vec2 px = uv * SIZE;
+      float water = m.r, leaf = m.g;
+      if (water + leaf < .012) { gl_FragColor = vec4(0.); return; }
+      vec3 c; float a;
+      if (water >= leaf) {
+        float near = clamp((px.y - 600.) / 392., 0., 1.);          // 0 at the far bank, 1 closest to us
+        float y = pow(near, .72) * 46.;                              // ripples widen as they come nearer
+        float drift = noise(vec2(px.x * .010 + t * .38, y * .30 - t * .8)) * 6.28;
+        float w = sin(y * 1.9 - t * 2.9 + drift) * .60 + sin(y * .85 - t * 1.8 + px.x * .012) * .70 + sin(y * 3.7 - t * 3.9 - px.x * .02) * .22;
+        float reach = mix(5., 21., near) * water;
+        c = texture2D(scene, uv + vec2(w * reach, cos(y * 1.3 - t * 2.2 + drift) * reach * .30) / SIZE).rgb;
+        // broad swells roll toward us, thin crests race across them
+        float swell = sin(y * .62 - t * 1.5 + noise(vec2(px.x * .006, t * .25)) * 5.);
+        vec2 q = vec2((px.x - t * 62.) * mix(.018, .008, near), y * 1.15 - t * 1.35);
+        float crest = smoothstep(.55, .80, noise(q) * .62 + noise(q * vec2(2.3, 2.1) + vec2(t * .35, 7.)) * .38);
+        float light = max(c.r, max(c.g, c.b));
+        // reflections brighten as a crest passes and dim between; dark water gets a moonlit line
+        float bank = smoothstep(0., .06, near), lit = smoothstep(.10, .5, light);
+        c *= 1. + lit * (crest * 1.25 + swell * .30 - .30);
+        c += crest * bank * (1. + .35 * swell) * mix(vec3(.080, .165, .215), vec3(.140, .110, .225), noise(vec2(px.x * .004, 3.)));
+        a = smoothstep(0., .5, water);
+      } else {
+        float ph = px.x * .0052 + px.y * .0034;                         // one breeze, crossing the garden
+        float gust = .72 + .28 * sin(t * .43 + ph) * sin(t * .27 + ph * 1.7);  // the breeze comes and goes
+        float s = sin(t * 1.45 + ph) * .70 + sin(t * 2.35 + ph * 2.6) * .34;
+        float flutter = (noise(px * .013 + vec2(t * 1.25, t * .4)) - .5) * 1.2;      // each leaf slightly its own way
+        vec2 d = vec2(s * gust + flutter * .40, s * .45 * gust + flutter * .45) * 19. * leaf;
+        c = texture2D(scene, uv + d / SIZE).rgb;
+        a = smoothstep(.012, .06, leaf);
+      }
+      gl_FragColor = vec4(min(c, 1.) * a, a);
+    }`;
+  const load = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = 'assets/garden/' + src; });
+
+  function livelyPainter(canvas) {
+    canvas.width = 1585; canvas.height = 992;
+    const gl = canvas.getContext('webgl', { alpha: true, antialias: false, depth: false, powerPreference: 'low-power' });
+    if (!gl) return null;
+    let time = null;
+    const files = ['midnight-garden.webp', 'motion-map.webp'];
+    function ready(images) {
+      const program = gl.createProgram();
+      [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, FRAGMENT]].forEach(([type, src]) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); gl.attachShader(program, s); });
+      gl.linkProgram(program);
+      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error('Garden motion: ' + gl.getProgramInfoLog(program));
+      gl.useProgram(program);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+      const p = gl.getAttribLocation(program, 'p'); gl.enableVertexAttribArray(p); gl.vertexAttribPointer(p, 2, gl.FLOAT, false, 0, 0);
+      images.forEach((image, n) => {
+        gl.activeTexture(gl.TEXTURE0 + n); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+        gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, image);
+        [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]].forEach(([k, v]) => gl.texParameteri(gl.TEXTURE_2D, k, v));
+        gl.uniform1i(gl.getUniformLocation(program, n ? 'map' : 'scene'), n);
+      });
+      time = gl.getUniformLocation(program, 't');
+      gl.enable(gl.SCISSOR_TEST);
+    }
+    function paint(t) {
+      /* Only the part on screen is drawn: a phone shows about a third of the picture. */
+      const box = canvas.getBoundingClientRect(), frame = canvas.parentNode.parentNode.getBoundingClientRect(), k = canvas.width / box.width;
+      const x = Math.max(0, Math.floor((frame.left - box.left) * k)), y = Math.max(0, Math.floor((box.bottom - frame.bottom) * k));
+      gl.scissor(x, y, Math.ceil(frame.width * k) + 1, Math.ceil(frame.height * k) + 1);
+      gl.uniform1f(time, t % 3600); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    }
+    return { files, ready, paint };
+  }
+
+  /* For the rare browser without WebGL: the pond still ripples, the leaves stay still. */
+  function simplePainter(canvas) {
+    const W = canvas.width = 1585, H = canvas.height = 396, TOP = 596, ROW = 2, out = canvas.getContext('2d');
+    canvas.classList.add('g-pond-only');
+    const work = document.createElement('canvas'); work.width = W; work.height = H;
+    const pond = work.getContext('2d', { alpha: false });
+    let scene, mask, glints;
+    return {
+      files: ['midnight-garden.webp', 'water-mask.webp', 'shimmer-1.webp', 'shimmer-2.webp', 'shimmer-3.webp'],
+      ready(images) { [scene, mask, ...glints] = images; },
+      paint(t) {
+        pond.globalAlpha = 1; pond.drawImage(scene, 0, TOP, W, H, 0, 0, W, H);
+        glints.forEach((g, i) => { pond.globalAlpha = Math.max(0, .42 + .48 * Math.sin(t * (1.05 + i * .23) + i * 2.1)); pond.drawImage(g, 0, 0); });
+        out.globalCompositeOperation = 'source-over'; out.clearRect(0, 0, W, H);
+        for (let y = 0; y < H; y += ROW) out.drawImage(work, 0, y, W, ROW, (4 + 12 * y / H) * (Math.sin(y * .17 - t * 2.4) * .65 + Math.sin(y * .061 + t * 1.05) * .55), y, W, ROW);
+        out.globalCompositeOperation = 'destination-in'; out.drawImage(mask, 0, 0);
+      }
+    };
+  }
+
+  const ripple = (() => {
+    const canvas = $('g-ripple');
+    let painter = null, images = null, set = false, frame = 0, last = 0, onScreen = true, wanted = false, broken = false;
+    function draw(now) {
+      frame = requestAnimationFrame(draw);
+      if (now - last < 32) return;   // about 30 pictures a second is plenty for slow water
+      last = now; painter.paint(now / 1000);
+    }
+    function halt() { if (frame) { cancelAnimationFrame(frame); frame = 0; } }
+    function update() {
+      const go = wanted && onScreen && !view.hidden && !broken;
+      if (!go) return halt();
+      if (!painter) {
+        painter = livelyPainter(canvas) || simplePainter(canvas);
+        Promise.all(painter.files.map(load)).then(loaded => { images = loaded; painter.ready(images); set = true; canvas.classList.add('g-moving'); update(); })
+          .catch(err => { broken = true; console.warn(err); });   // the picture simply stays still
+      }
+      if (set && !frame) frame = requestAnimationFrame(draw);
+    }
+    /* Phones can reclaim graphics memory while the page is in the background. */
+    canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); set = false; canvas.classList.remove('g-moving'); halt(); });
+    canvas.addEventListener('webglcontextrestored', () => { if (!images) return; painter.ready(images); set = true; canvas.classList.add('g-moving'); update(); });
+    if ('IntersectionObserver' in window) new IntersectionObserver(e => { onScreen = e[e.length - 1].isIntersecting; update(); }).observe(canvas.parentNode);
+    return { move(on) { wanted = on; update(); }, update, get moving() { return !!frame; } };
+  })();
+
+  paintStill(); paintSound();
+  return { show, leave, audio: { voice, water, gains, levels }, ripple };
+})();

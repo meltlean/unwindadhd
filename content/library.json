@@ -1,7 +1,7 @@
 {
   "narrator": "",
-  "banner": "/images/library/unwind-library.jpg",
-  "banner_alt": "The Unwind Library: 9 guided audio sessions shown as cards around a laptop and phone. Listen anytime, anywhere. Keep forever with a one-time purchase of $29.",
+  "banner": "/assets/brand/library.webp",
+  "banner_alt": "The Unwind Library digital collection: 33 digital resources, illustrated with a plum box, phone and headphones.",
   "sessions": [
     {
       "title": "A Trip Back in Time",
@@ -11,7 +11,9 @@
       "preview": "/audio/library/A Trip Back in Time - preview.mp3",
       "preview_transcript": "Begin in a comfortable seated position. Feel rooted, safe, and comfortable in your present space. This guided meditation will help you feel less anxious, as you will visit a time when things moved at a slower pace. A time before you were even born. Once you're settled, close your eyes. …",
       "art": "a1",
-      "image": "/images/sessions/a-trip-back-in-time.jpg"
+      "image": "/images/sessions/a-trip-back-in-time.jpg",
+      "id": "a-trip-back-in-time",
+      "meta_description": "A guided meditation imagining a slower time while sitting on a porch swing, with breathing and sensory imagery."
     },
     {
       "title": "Farm House Ambience",
@@ -91,7 +93,196 @@
       "preview": "/audio/library/The Meadow - preview.mp3",
       "preview_transcript": "This is a time for relaxation, a time for self-care. You will devote this slice of time to your personal relaxation. My voice will guide you to relax your whole body. Find a comfortable position to sit or lie down. This relaxation session will allow you to relax your body and calm your mind. Take a deep breath in. …",
       "art": "a3",
-      "image": "/images/sessions/the-meadow.jpg"
+      "image": "/images/sessions/the-meadow.jpg",
+      "id": "the-meadow",
+      "meta_description": "A guided relaxation using breathing, body awareness and the image of lying in a warm, sunny meadow."
+    },
+    {
+      "title": "I Can’t Make Myself Start",
+      "length": "1:58",
+      "focus": "start",
+      "description": "Find the first motion instead of facing the whole task.",
+      "preview": "/audio/library/targeted/cant-make-myself-start-preview.m4a",
+      "art": "a2",
+      "preview_seconds": 30
+    },
+    {
+      "title": "Get Me Off the Couch",
+      "length": "2:04",
+      "focus": "start",
+      "description": "Make one gentle transition at a pace that works for your body.",
+      "preview": "/audio/library/targeted/get-me-off-the-couch-preview.m4a",
+      "art": "a2",
+      "preview_seconds": 30
+    },
+    {
+      "title": "I’ve Wasted the Whole Morning",
+      "length": "2:03",
+      "focus": "start",
+      "description": "Let the morning go and choose a manageable next step.",
+      "preview": "/audio/library/targeted/wasted-the-whole-morning-preview.m4a",
+      "art": "a2",
+      "preview_seconds": 30
+    },
+    {
+      "title": "I Can’t Decide What to Do First",
+      "length": "2:21",
+      "focus": "start",
+      "description": "Narrow your options and choose a small, reversible first action.",
+      "preview": "/audio/library/targeted/cant-decide-what-to-do-first-preview.m4a",
+      "art": "a2",
+      "preview_seconds": 30
+    },
+    {
+      "title": "Help Me Put My Phone Down",
+      "length": "2:06",
+      "focus": "start",
+      "description": "Interrupt a scrolling loop without guilt and choose what’s next.",
+      "preview": "/audio/library/targeted/help-me-put-my-phone-down-preview.m4a",
+      "art": "a2",
+      "preview_seconds": 30
+    },
+    {
+      "title": "My Brain Has Too Many Tabs Open",
+      "length": "2:22",
+      "focus": "focus",
+      "description": "Set down competing thoughts and return to one thing.",
+      "preview": "/audio/library/targeted/too-many-tabs-open-preview.m4a",
+      "art": "a2",
+      "preview_seconds": 30
+    },
+    {
+      "title": "Help Me Get Back to Work",
+      "length": "2:03",
+      "focus": "focus",
+      "description": "Find a gentle re-entry point after distraction or interruption.",
+      "preview": "/audio/library/targeted/get-back-to-work-preview.m4a",
+      "art": "a2",
+      "preview_seconds": 30
+    },
+    {
+      "title": "I Have an Appointment Later",
+      "length": "2:12",
+      "focus": "focus",
+      "description": "Make space for the time before an appointment or commitment.",
+      "preview": "/audio/library/targeted/appointment-later-preview.m4a",
+      "art": "a2",
+      "preview_seconds": 30
+    },
+    {
+      "title": "Everything Feels Like Too Much",
+      "length": "2:18",
+      "focus": "overwhelm",
+      "description": "Lower the demand for this moment and notice something steady.",
+      "art": "a1",
+      "id": "everything-feels-like-too-much",
+      "access": "free",
+      "full_audio": "/audio/free/everything-feels-like-too-much-free-full.m4a"
+    },
+    {
+      "title": "I Can’t Stop Replaying That Conversation",
+      "length": "2:07",
+      "focus": "overthinking",
+      "description": "Separate a useful next action from replaying a past conversation.",
+      "preview": "/audio/library/targeted/replaying-that-conversation-preview.m4a",
+      "art": "a1",
+      "preview_seconds": 30
+    },
+    {
+      "title": "I Don’t Have Anything Left Today",
+      "length": "2:20",
+      "focus": "overwhelm",
+      "description": "Let rest count when you have little energy left.",
+      "preview": "/audio/library/targeted/nothing-left-today-preview.m4a",
+      "art": "a1",
+      "preview_seconds": 30
+    },
+    {
+      "title": "My Brain Won’t Let Me Sleep",
+      "length": "2:34",
+      "focus": "sleep",
+      "description": "Set thoughts down and make room for quiet rest.",
+      "preview": "/audio/library/targeted/brain-wont-let-me-sleep-preview.m4a",
+      "art": "a3",
+      "preview_seconds": 30
+    }
+  ],
+  "soundscapes": [
+    {
+      "title": "Deep Brown Noise",
+      "length": "10:00",
+      "area": "Focus",
+      "description": "An even, warm low-frequency noise bed with no voices or melody.",
+      "preview": "/audio/library/soundscapes/deep-brown-noise-preview.m4a"
+    },
+    {
+      "title": "Rain at the Window",
+      "length": "12:00",
+      "area": "Unwind",
+      "description": "A soft, continuous rainfall-like texture, without thunder or sudden changes.",
+      "preview": "/audio/library/soundscapes/rain-at-the-window-preview.m4a"
+    },
+    {
+      "title": "Ocean Drift",
+      "length": "12:00",
+      "area": "Unwind",
+      "description": "Slow, overlapping surf-like swells and a distant wash.",
+      "preview": "/audio/library/soundscapes/ocean-drift-preview.m4a"
+    },
+    {
+      "title": "Quiet Forest",
+      "length": "12:00",
+      "area": "Unwind",
+      "description": "Gentle simulated wind and leaf rustle with very distant, soft birdlike accents.",
+      "preview": "/audio/library/soundscapes/quiet-forest-preview.m4a"
+    },
+    {
+      "title": "Deep Focus Space",
+      "length": "25:00",
+      "area": "Focus",
+      "description": "A stable, unobtrusive warm noise bed with a very soft sustained tonal layer.",
+      "preview": "/audio/library/soundscapes/deep-focus-space-preview.m4a"
+    },
+    {
+      "title": "Evening Exhale",
+      "length": "15:00",
+      "area": "Unwind",
+      "description": "A slow, soft original ambient pad over a delicate noise floor.",
+      "preview": "/audio/library/soundscapes/evening-exhale-preview.m4a"
+    },
+    {
+      "title": "Nighttime Hush",
+      "length": "20:00",
+      "area": "Sleep",
+      "description": "A dark, steady nighttime-like hush with no voices, chimes or abrupt events.",
+      "preview": "/audio/library/soundscapes/nighttime-hush-preview.m4a"
+    }
+  ],
+  "printables": [
+    {
+      "title": "Brain dump & pick one",
+      "area": "Get unstuck",
+      "description": "Empty your brain, choose one thing and name the smallest action."
+    },
+    {
+      "title": "The two-minute start",
+      "area": "Get unstuck",
+      "description": "Shrink an intimidating task and choose what to do after two minutes."
+    },
+    {
+      "title": "Today, not everything",
+      "area": "Focus",
+      "description": "Make a flexible plan around one thing that matters."
+    },
+    {
+      "title": "Task-switch reset",
+      "area": "Focus",
+      "description": "Leave a breadcrumb and move gently to the next task."
+    },
+    {
+      "title": "Close the day",
+      "area": "Sleep",
+      "description": "Park loose ends, acknowledge a small win and choose an optional starting point for tomorrow."
     }
   ]
 }
