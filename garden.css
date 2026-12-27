@@ -64,6 +64,7 @@ body.garden-on .g-title:focus{outline:none}   /* focused for screen readers on a
   font:450 1.45rem/1.2 "Newsreader Garden",Georgia,serif;color:var(--g-ivory);text-decoration:none;background:linear-gradient(#5b3377,#3e2157);border:1.5px solid #d8c595cc;box-shadow:0 6px 26px #03101b99}
 .g-btn:hover{background:linear-gradient(#6a3e89,#4a2966)}
 .g-btn svg{width:26px;height:26px;color:var(--g-champagne);flex:none}
+a.g-btn{text-decoration:none}.g-actions .g-btn[hidden]{display:none}
 .g-quiet{display:inline-flex;align-items:center;min-height:44px;padding:4px;border:0;background:none;cursor:pointer;font:400 1.3rem/1.3 "Newsreader Garden",Georgia,serif;color:var(--g-ivory);text-decoration:underline;text-decoration-color:var(--g-line);text-decoration-thickness:1.5px;text-underline-offset:8px;text-shadow:0 1px 10px var(--g-night)}
 .g-quiet:hover{text-decoration-color:var(--g-champagne)}
 

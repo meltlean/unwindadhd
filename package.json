@@ -1,0 +1,8 @@
+{
+  "name": "unwindadhd",
+  "private": true,
+  "type": "module",
+  "description": "Server-side pieces for Unwind ADHD member access. The website itself has no build step.",
+  "engines": { "node": ">=20" },
+  "dependencies": { "@netlify/blobs": "11.1.15" }
+}

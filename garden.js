@@ -8,8 +8,8 @@ window.UnwindGarden = (function () {
   const TRACKS = {
     free: { title: 'Everything Feels Like Too Much', label: 'Water', voice: 'audio/free/everything-feels-like-too-much-voice-review.m4a', bed: 'audio/free/everything-feels-like-too-much-bamboo-water-fountain-ambience-review.m4a' },
     welcome: { title: 'Take a little break.', label: 'Water', voice: 'assets/garden/garden-welcome-voice-review.m4a', bed: 'assets/garden/garden-water-bed-review.m4a' },
-    'i-cant-make-myself-start': { title: 'I Can’t Make Myself Start', label: 'River', member: true },
-    'i-dont-have-anything-left-today': { title: 'I Don’t Have Anything Left Today', label: 'Rain', member: true }
+    'i-cant-make-myself-start': { title: 'I Can’t Make Myself Start', label: 'River', member: true, line: 'Find the first motion instead of facing the whole task.', length: '1:58' },
+    'i-dont-have-anything-left-today': { title: 'I Don’t Have Anything Left Today', label: 'Rain', member: true, line: 'Let rest count when you have little energy left.', length: '2:20' }
   };
   const GARDEN_WATER = TRACKS.welcome.bed;
   const STILL_KEY = 'unwind-still';
@@ -22,6 +22,7 @@ window.UnwindGarden = (function () {
   voice.src = TRACKS.free.voice; water.src = TRACKS.free.bed;
 
   let place = 'home', state = 'welcome', track = 'free';
+  let pick = 'free';   // what the arrival screen offers
   let gardenSound = false;   // the visitor switched the garden's water on themselves
   let breakWater = true;     // the background layer during a break
   let bedSrc = TRACKS.free.bed, bedFailed = false, run = 0;
@@ -67,7 +68,30 @@ window.UnwindGarden = (function () {
     if (target) target.focus({ preventScroll: true });
   }
 
-  function show(where, moveFocus) {
+  /* The arrival screen offers the free recording, or the member recording someone chose.
+     The server is asked before a member recording is offered, and again for every piece of audio. */
+  const freeTitle = view.querySelector('[data-panel="welcome"] h1').textContent, freeLine = view.querySelector('[data-panel="welcome"] .g-line').textContent;
+  function offer(name) {
+    pick = TRACKS[name] && TRACKS[name].member ? name : 'free';
+    const t = TRACKS[pick], member = pick !== 'free', panel = view.querySelector('[data-panel="welcome"]');
+    panel.querySelector('h1').textContent = member ? t.title : freeTitle;
+    panel.querySelector('.g-line').textContent = member ? t.line : freeLine;
+    $('g-free-line').hidden = member;
+    $('g-member-line').hidden = !member;
+    $('g-start').hidden = member;
+    $('g-signin').hidden = true;
+    if (!member) return;
+    $('g-member-line').textContent = 'Checking your membership…';
+    const asked = pick, still = () => pick === asked && place === 'garden' && !view.hidden;
+    fetch('/api/member/session', { credentials: 'same-origin', cache: 'no-store' }).then(r => r.ok ? r.json() : Promise.reject()).then(me => {
+      if (!still()) return;
+      $('g-member-line').textContent = me.member ? 'Member recording, ' + t.length : 'This is a member recording.';
+      $('g-start').hidden = !me.member; $('g-signin').hidden = !!me.member;
+    }).catch(() => { if (still()) { $('g-member-line').textContent = 'Your membership couldn’t be checked right now. Refresh to try again.'; $('g-signin').hidden = false; } });
+  }
+  const memberAudio = name => ({ voice: '/api/member/audio/' + name + '/voice', bed: '/api/member/audio/' + name + '/background_sound' });
+
+  function show(where, moveFocus, wanted) {
     const arriving = where === 'garden' && place !== 'garden' || view.hidden;
     if (state === 'playing') stopBreak();
     place = where;
@@ -77,8 +101,8 @@ window.UnwindGarden = (function () {
     body.classList.add('garden-on');
     $('g-wander').hidden = where !== 'home';
     document.querySelectorAll('[data-garden-nav]').forEach(n => { n.hidden = n.dataset.gardenNav !== where; });
-    document.title = where === 'home' ? 'Unwind ADHD | Less overwhelm. More momentum.' : 'Everything Feels Like Too Much, free full recording | Unwind ADHD';
-    if (where === 'garden') { chooseTrack('free'); if (!gardenSound) useBed(TRACKS.free.bed); voice.preload = 'metadata'; water.preload = 'metadata'; }
+    document.title = where === 'home' ? 'Unwind ADHD | Less overwhelm. More momentum.' : (wanted && TRACKS[wanted] && TRACKS[wanted].member ? TRACKS[wanted].title + ' | Unwind ADHD' : 'Everything Feels Like Too Much, free full recording | Unwind ADHD');
+    if (where === 'garden') { offer(wanted); chooseTrack('free'); if (!gardenSound) useBed(TRACKS.free.bed); voice.preload = 'metadata'; water.preload = 'metadata'; }
     view.classList.remove('g-arrive');
     if (arriving && moveFocus) { void view.offsetWidth; view.classList.add('g-arrive'); }
     ripple.update();
@@ -149,7 +173,7 @@ window.UnwindGarden = (function () {
     voice.play().catch(err => {
       if (err.name === 'AbortError' || mine !== run) return;
       pauseBreak();
-      say('The recording didn’t load. Check your connection, then choose Resume.');
+      say(TRACKS[track].member ? 'The recording didn’t load. Check your connection, or sign in again.' : 'The recording didn’t load. Check your connection, then choose Resume.');
     });
   }
   /* ---------- Keeping voice and background together ----------
@@ -203,8 +227,7 @@ window.UnwindGarden = (function () {
     paintLayers(); paintTime(); paintTransport(); lockScreen(true);
     setState('playing', true);
   }
-  /* Member recordings have no address in this file. Secure member access (UW-004) must check the membership on the server,
-     then pass short-lived private links here. Without them nothing plays. */
+  /* Member recordings play only from addresses the server protects. Without them nothing plays. */
   function playMember(name, urls) {
     const t = TRACKS[name];
     if (!t || !t.member || !urls || !urls.voice || !urls.bed || view.hidden || place !== 'garden') return false;
@@ -281,9 +304,10 @@ window.UnwindGarden = (function () {
 
   /* ---------- Controls ---------- */
   $('g-sound').addEventListener('click', () => setGardenSound(!gardenSound));
-  $('g-start').addEventListener('click', () => startBreak('free'));
+  const play = name => TRACKS[name].member ? playMember(name, memberAudio(name)) : startBreak(name);
+  $('g-start').addEventListener('click', () => play(pick));
   $('g-welcome').addEventListener('click', () => startBreak('welcome'));
-  $('g-again').addEventListener('click', () => startBreak(track));
+  $('g-again').addEventListener('click', () => play(track));
   $('g-linger').addEventListener('click', () => setState('linger', true));
   $('g-stay').addEventListener('click', () => setState('linger', true));
   $('g-controls').addEventListener('click', () => setState('welcome', true));

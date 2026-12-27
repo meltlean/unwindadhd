@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Member sign in | Unwind ADHD</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#241B37">
+<link rel="icon" type="image/svg+xml" href="assets/brand/favicon.svg">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="pages.css">
+<style>
+main{max-width:560px}
+form{display:grid;gap:6px;margin:22px 0}
+label{color:var(--ink);font-weight:600;margin-top:10px}
+input{font:inherit;color:var(--ink);background:#1a1229;border:1px solid #b9a9d6;border-radius:12px;min-height:48px;padding:10px 14px;width:100%}
+input:focus-visible{outline:3px solid #ffe4a4;outline-offset:2px}
+button{font:inherit;cursor:pointer}
+button.btn{border:0}
+button[disabled]{opacity:.6;cursor:default}
+.plain{background:none;border:0;color:var(--lav);text-decoration:underline;text-underline-offset:4px;min-height:44px;padding:8px 0}
+.note{min-height:1.7em;color:var(--ink)}
+.hint{font-size:.95rem}
+.listen{list-style:none;margin:20px 0;display:grid;gap:14px}
+.listen li{border:1px solid var(--line);border-radius:18px;padding:18px 20px;margin:0}
+.listen strong{display:block;font-size:1.12rem}
+.listen .btn{margin-top:12px}
+.store{border-top:1px solid var(--line);margin-top:34px;padding-top:8px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="index.html"><img src="assets/brand/unwind-adhd_horizontal_reverse.svg" alt="Unwind ADHD home" width="2400" height="653"></a>
+  <a class="back" href="index.html">Back home</a>
+</header>
+<main>
+  <h1 id="title" tabindex="-1">Member sign in</h1>
+  <p id="intro">Sign in to listen to your member recordings.</p>
+
+  <form id="form">
+    <label for="email">Email</label>
+    <input id="email" name="email" type="email" autocomplete="username" required>
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" autocomplete="current-password" required>
+    <p class="hint" id="rule" hidden>Use at least 10 characters.</p>
+    <button class="btn" id="go">Sign in</button>
+  </form>
+  <button type="button" class="plain" id="swap">Create a sign-in</button>
+  <p class="note" id="note" role="status"></p>
+
+  <section id="inside" hidden>
+    <ul class="listen" id="list"></ul>
+    <button type="button" class="plain" id="out">Sign out</button>
+    <section class="store" id="store" hidden>
+      <h2>Private recordings</h2>
+      <p>Choose the approved files from your computer. Each one is checked before it is saved, and nothing here is public.</p>
+      <ul id="have"></ul>
+      <label for="files">Choose recordings</label>
+      <input id="files" type="file" accept=".m4a,audio/mp4,audio/x-m4a" multiple>
+      <p class="note" id="progress" role="status"></p>
+    </section>
+  </section>
+  <noscript><p>Signing in needs JavaScript turned on.</p></noscript>
+</main>
+<footer>For everyday focus and relaxation. Not medical treatment.</footer>
+<script src="members.js" defer></script>
+</body>
+</html>

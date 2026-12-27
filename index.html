@@ -123,6 +123,7 @@ a.quick-card:hover{background:#ffffff15}
 .paid .prev-end{margin:0;font-size:.9rem;font-weight:600;color:#2e1f3e;background:#ffe2cf;border-radius:12px;padding:10px 12px;line-height:1.4}
 .paid .preview-box details{margin-top:-2px}
 .paid .unlock{margin-top:6px;width:100%}
+.member-link{display:flex;align-items:center;justify-content:center;min-height:44px;color:var(--lav,#cdbbe8);font-size:.95rem;text-underline-offset:4px}
 .paid .unlock.nudge{background:#ffd2b9;color:#2e1f3e;border-color:#ffd2b9;box-shadow:0 0 0 4px #ffd2b955;transition:box-shadow .3s,background .3s}
 .s-art .len.full{font-weight:700}
 .nw{white-space:nowrap}
@@ -356,8 +357,8 @@ input::placeholder,textarea::placeholder{color:#c5bbdb}
     <div class="g-panel" data-panel="welcome" hidden>
       <h1 class="g-title g-calm" tabindex="-1">Everything Feels Like Too Much</h1>
       <p class="g-line">A little support when everything feels like too much.</p>
-      <p class="g-free">Free full recording, <span id="g-free-length">2:16</span></p>
-      <div class="g-actions"><button type="button" class="g-btn" id="g-start"><svg id="g-start-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M7 4.500v15l12-7.500z"/></svg> Start listening</button><div class="g-more"><button type="button" class="g-quiet" id="g-welcome">Play the short welcome</button><button type="button" class="g-quiet" id="g-linger">Just enjoy the garden</button></div></div>
+      <p class="g-free" id="g-free-line">Free full recording, <span id="g-free-length">2:16</span></p><p class="g-free" id="g-member-line" role="status" hidden></p>
+      <div class="g-actions"><button type="button" class="g-btn" id="g-start"><svg id="g-start-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M7 4.500v15l12-7.500z"/></svg> Start listening</button><a class="g-btn" id="g-signin" href="members.html" hidden>Member sign in</a><div class="g-more"><button type="button" class="g-quiet" id="g-welcome">Play the short welcome</button><button type="button" class="g-quiet" id="g-linger">Just enjoy the garden</button></div></div>
     </div>
     <div class="g-panel" data-panel="playing" hidden>
       <h1 class="g-title g-calm" id="g-playing-title" tabindex="-1">Everything Feels Like Too Much</h1>
@@ -541,7 +542,7 @@ input::placeholder,textarea::placeholder{color:#c5bbdb}
 </main>
 <footer class="wrap footer">
   <a class="brand" href="#home"><img class="brand-logo" src="assets/brand/unwind-adhd_horizontal_reverse.svg" alt="Unwind ADHD — Less overwhelm. More momentum." width="2400" height="653"></a>
-  <div class="footer-links"><a href="#explore">Explore</a><a href="#get-unstuck">Get unstuck</a><a href="#focus-area">Focus</a><a href="#unwind">Unwind</a><a href="#sleep-area">Sleep</a><a href="#tools">All tools</a><a href="#about-info">About</a><a href="#faq">Questions</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a id="support-link" hidden>Contact</a></div>
+  <div class="footer-links"><a href="#explore">Explore</a><a href="#get-unstuck">Get unstuck</a><a href="#focus-area">Focus</a><a href="#unwind">Unwind</a><a href="#sleep-area">Sleep</a><a href="#tools">All tools</a><a href="#about-info">About</a><a href="#faq">Questions</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="members.html">Member sign in</a><a id="support-link" hidden>Contact</a></div>
   <p>For everyday focus and relaxation. Not medical treatment. © 2026 Unwind ADHD.</p>
 </footer>
 <dialog id="lib-pop" class="lib-pop" aria-labelledby="mp-title">
@@ -581,6 +582,8 @@ const SOUNDS = { brown: 'sounds/brown.mp3', rain: 'sounds/rain.mp3', fan: 'sound
 const ART = { a1: 'lake', a2: 'fern', a3: 'ocean' };
 const EXPLORE_TITLE = 'Explore | Unwind ADHD';
 const metaDescription = document.querySelector('meta[name="description"]'), SITE_DESCRIPTION = metaDescription.content;
+/* Library recordings with separate voice and background, ready for signed-in members in the garden */
+const GARDEN_READY = {'session-i-cant-make-myself-start':'i-cant-make-myself-start','session-i-dont-have-anything-left-today':'i-dont-have-anything-left-today'};
 const CATALOG_ROUTES = {sessions:'sessions',library:'library',playlists:'playlists',kit:'kit',pricing:'library',pack:'library',updates:'kit'};
 const GUIDE_KEYS = new Set(['start','overwhelm','focus','rest','decide','sleep']);
 const catalog = document.querySelector('#catalog-view');
@@ -899,7 +902,7 @@ function buildPaidLibrary() {
       '<audio controls preload="none" aria-label="Play the free ' + previewAdj(r) + ' preview of ' + esc(r.title) + '. This is not the full session." src="' + esc(r.preview) + '"></audio>' +
       '<p class="prev-end" role="status" hidden>That was the free ' + (previewSecs(r) === 60 ? 'minute' : previewSecs(r) + ' seconds') + '. The full <span class="nw">' + esc(wordsLen(r.length)) + '</span> session is in the Unwind Library.</p>' +
       (r.preview_transcript ? '<details><summary>Read the preview (' + previewFirst(r) + ')</summary><p>' + esc(r.preview_transcript) + '</p></details>' : '') + '</div>' : '') +
-    '<a class="btn secondary unlock" aria-disabled="true" data-unlock data-full="' + esc(clockLen(r.length)) + '">Get the Library</a></div></article>').join('');
+    '<a class="btn secondary unlock" aria-disabled="true" data-unlock data-full="' + esc(clockLen(r.length)) + '">Get the Library</a>' + (GARDEN_READY[sessionRoute(r)] ? '<a class="member-link" href="#listen-' + GARDEN_READY[sessionRoute(r)] + '">Members: listen in the garden</a>' : '') + '</div></article>').join('');
   applyUnlock(); filterPaidLibrary();
   /* Artwork waiting for a confirmed recording: shown without playback, length or an offer. Hidden when the list is empty. */
   const drafts = (Array.isArray(paid.artwork_drafts) ? paid.artwork_drafts : []).filter(r => r && r.title && coverSrc(r));
@@ -1090,6 +1093,12 @@ function render(id, move = true) {
     home.hidden = catalog.hidden = experience.hidden = true;
     document.body.classList.remove('app-view');
     UnwindGarden.show(id, move);
+    return;
+  }
+  if (id.startsWith('listen-')) {
+    home.hidden = catalog.hidden = experience.hidden = true;
+    document.body.classList.remove('app-view');
+    UnwindGarden.show('garden', move, id.slice(7));
     return;
   }
   UnwindGarden.leave();
