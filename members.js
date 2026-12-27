@@ -14,7 +14,7 @@
     closed: 'New sign-ins aren’t open yet.',
     'not-created': 'That sign-in couldn’t be created. If you already have one, sign in instead.',
     'bad-link': 'That doesn’t look like the whole confirmation link. Copy the link from the email again and paste it here.',
-    'used-link': 'That link has already been used or has expired. Try signing in with your email and password.',
+    'used-link': 'That link didn’t work. It may be from an older email. Copy the link from the newest confirmation email and paste it here.',
     slow: 'Too many tries. Wait a minute, then try again.'
   };
   const OFFLINE = 'Sign-in isn’t available right now. Nothing was changed. Try again in a few minutes.';
@@ -68,7 +68,12 @@
     $('go').disabled = true; $('note').textContent = creating ? 'Creating your sign-in…' : 'Signing in…';
     try {
       const r = await ask(creating ? 'join' : 'session', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: $('email').value, password: $('password').value }) });
-      if (r.confirm) $('note').textContent = 'Your sign-in was created. Open the confirmation email, copy its link, then choose “I have a confirmation email” here.';
+      if (r.confirm) {
+        /* Asking twice can send a second email and cancel the first link, so move on to the confirmation step. */
+        $('form').hidden = $('swap').hidden = true; $('confirm').open = true; $('password').value = '';
+        $('title').textContent = 'Check your email'; $('intro').textContent = 'Your sign-in isn’t finished yet. Copy the link from the newest confirmation email and paste it below.';
+        $('note').textContent = ''; $('title').focus();
+      }
       else if (r.signedIn) { $('note').textContent = ''; $('password').value = ''; show(r, true); }
       else $('note').textContent = SAY[r.error] || OFFLINE;
     } catch { $('note').textContent = OFFLINE; }
