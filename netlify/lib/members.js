@@ -30,13 +30,15 @@ const setCookie = (name, value, age) => name + '=' + value + '; Path=/; Secure; 
 export const clearCookies = () => [setCookie(ACCESS, '', 0), setCookie(REFRESH, '', 0)];
 const isToken = v => typeof v === 'string' && /^[\w.\-]+$/.test(v);
 
+export function sessionFrom(t) {
+  if (!isToken(t?.access_token) || !isToken(t?.refresh_token)) return null;
+  return { access: t.access_token, cookies: [setCookie(ACCESS, t.access_token, Math.min(Number(t.expires_in) || 3600, 86400)), setCookie(REFRESH, t.refresh_token, 60 * 60 * 24 * 30)] };
+}
 async function requestToken(fields) {
   const res = await fetch(identity('/token'), { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(fields), signal: AbortSignal.timeout(8000) });
   if (res.status >= 500 || res.status === 404) throw new Error('Identity unavailable: ' + res.status);
   if (!res.ok) return null;
-  const t = await res.json();
-  if (!isToken(t.access_token) || !isToken(t.refresh_token)) return null;
-  return { access: t.access_token, cookies: [setCookie(ACCESS, t.access_token, Math.min(Number(t.expires_in) || 3600, 86400)), setCookie(REFRESH, t.refresh_token, 60 * 60 * 24 * 30)] };
+  return sessionFrom(await res.json());
 }
 export const signIn = (email, password) => requestToken({ grant_type: 'password', username: email, password });
 export const refresh = req => { const token = cookie(req, REFRESH); return isToken(token) ? requestToken({ grant_type: 'refresh_token', refresh_token: token }) : null; };

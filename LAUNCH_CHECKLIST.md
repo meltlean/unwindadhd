@@ -49,7 +49,7 @@ The site is not a medical treatment. Prioritize calm, choice and actual function
 - [ ] Member recordings (I Can’t Make Myself Start with Gentle River, I Don’t Have Anything Left Today with Gentle Evening Rain) stay out of this repository. They live in Netlify private storage and play only through `/api/member/audio`, which checks the membership on every request.
 
 ## Member access (UW-003)
-- [ ] Netlify Identity: turn it on (dashboard only). During testing, autoconfirm may be on. Before launch, turn autoconfirm OFF so every member confirms their email, and add pages for the confirmation and password-reset links.
+- [ ] Netlify Identity: turn it on (dashboard only). During testing, autoconfirm may be on. Before launch, keep autoconfirm OFF so every member confirms their email, check that emailed links open the live site and finish there, and add password reset.
 - [ ] Roles: `member` listens, `owner` also stores recordings. A new sign-in has no role and hears nothing. Only the owner, and later a verified Stripe payment (UW-004), may add `member`.
 - [ ] Update the privacy policy for member sign-ins (email, password handled by Netlify Identity, two sign-in cookies) before launch.
 - [x] Plays in full in the garden with no account, email or payment. The short welcome is optional.

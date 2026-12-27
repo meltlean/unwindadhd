@@ -13,6 +13,8 @@
     short: 'Use a password with at least 10 characters.',
     closed: 'New sign-ins aren’t open yet.',
     'not-created': 'That sign-in couldn’t be created. If you already have one, sign in instead.',
+    'bad-link': 'That doesn’t look like the whole confirmation link. Copy the link from the email again and paste it here.',
+    'used-link': 'That link has already been used or has expired. Try signing in with your email and password.',
     slow: 'Too many tries. Wait a minute, then try again.'
   };
   const OFFLINE = 'Sign-in isn’t available right now. Nothing was changed. Try again in a few minutes.';
@@ -38,7 +40,7 @@
   }
   function show(me, focus) {
     const inside = me && me.signedIn;
-    $('form').hidden = $('swap').hidden = !!inside;
+    $('form').hidden = $('swap').hidden = $('confirm').hidden = !!inside;
     $('inside').hidden = !inside;
     if (!inside) { paintForm(); if (focus) $('title').focus(); return; }
     $('title').textContent = me.member ? 'You’re in.' : 'You’re signed in.';
@@ -66,11 +68,27 @@
     $('go').disabled = true; $('note').textContent = creating ? 'Creating your sign-in…' : 'Signing in…';
     try {
       const r = await ask(creating ? 'join' : 'session', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: $('email').value, password: $('password').value }) });
-      if (r.confirm) $('note').textContent = 'Your sign-in was created. Check your email to confirm it, then sign in here.';
+      if (r.confirm) $('note').textContent = 'Your sign-in was created. Open the confirmation email, copy its link, then choose “I have a confirmation email” here.';
       else if (r.signedIn) { $('note').textContent = ''; $('password').value = ''; show(r, true); }
       else $('note').textContent = SAY[r.error] || OFFLINE;
     } catch { $('note').textContent = OFFLINE; }
     $('go').disabled = false;
+  });
+  async function confirmEmail(token) {
+    $('confirm-go').disabled = true; $('note').textContent = 'Confirming your email…';
+    try {
+      const r = await ask('confirm', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ token }) });
+      if (r.signedIn) { $('note').textContent = 'Your email is confirmed.'; show(r, true); }
+      else $('note').textContent = r.confirmed ? 'Your email is confirmed. Sign in now.' : SAY[r.error] || OFFLINE;
+    } catch { $('note').textContent = OFFLINE; }
+    $('confirm-go').disabled = false;
+  }
+  const tokenIn = text => (/confirmation_token=([\w-]+)/.exec(text) || [])[1] || '';
+  $('confirm-form').addEventListener('submit', e => {
+    e.preventDefault();
+    let text = $('link').value.trim(); try { text = decodeURIComponent(text); } catch {}
+    const token = tokenIn(text);
+    if (token) confirmEmail(token); else $('note').textContent = SAY['bad-link'];
   });
   $('out').addEventListener('click', async () => {
     try { await ask('session', { method: 'DELETE' }); creating = false; $('note').textContent = 'You’re signed out.'; show(null, true); }
@@ -92,5 +110,9 @@
   });
 
   paintForm();
+  /* Opened straight from the email: take the code out of the address before using it. */
+  if (location.hash === '#confirm') $('confirm').open = true;
+  const arrived = tokenIn(location.hash);
+  if (arrived) { history.replaceState(null, '', location.pathname); confirmEmail(arrived); return; }
   ask('session').then(me => { if (me.signedIn) show(me); else if (me.error) $('note').textContent = SAY[me.error] || OFFLINE; }).catch(() => { $('note').textContent = OFFLINE; });
 })();

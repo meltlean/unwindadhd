@@ -26,6 +26,7 @@ button[disabled]{opacity:.6;cursor:default}
 .listen strong{display:block;font-size:1.12rem}
 .listen .btn{margin-top:12px}
 .store{border-top:1px solid var(--line);margin-top:34px;padding-top:8px}
+details summary{color:var(--lav);cursor:pointer;min-height:44px;padding:10px 0}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -47,6 +48,15 @@ button[disabled]{opacity:.6;cursor:default}
     <button class="btn" id="go">Sign in</button>
   </form>
   <button type="button" class="plain" id="swap">Create a sign-in</button>
+  <details id="confirm">
+    <summary>I have a confirmation email</summary>
+    <form id="confirm-form">
+      <label for="link">Confirmation link</label>
+      <p class="hint" id="link-help">Don’t open the link. Press and hold it (or right-click it), choose Copy Link, then paste it here.</p>
+      <input id="link" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="link-help" required>
+      <button class="btn" id="confirm-go">Confirm my email</button>
+    </form>
+  </details>
   <p class="note" id="note" role="status"></p>
 
   <section id="inside" hidden>

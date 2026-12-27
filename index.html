@@ -1202,7 +1202,9 @@ document.querySelectorAll('.mobile-nav a').forEach(a=>a.addEventListener('click'
 /* Load content, then draw */
 let userScrolled = false; ['wheel', 'touchmove', 'keydown'].forEach(ev => addEventListener(ev, () => { userScrolled = true; }, { once: true, passive: true }));
 const getJSON = url => fetch(url, { cache: 'no-store' }).then(r => r.ok ? r.json() : {}).catch(() => ({}));
-render(currentRoute(), Boolean(location.hash));
+/* Netlify sends confirmation emails to the home page; the sign-in page finishes them. */
+if (/^#confirmation_token=/.test(location.hash)) location.replace('members.html' + location.hash);
+else render(currentRoute(), Boolean(location.hash));
 Promise.all([getJSON('content/sessions.json'), getJSON('content/focus.json'), getJSON('content/settings.json'), getJSON('content/library.json'), getJSON('content/popup.json')]).then(([s, f, cfg, lib, pop]) => {
   popup = pop || {};
   recordings = Array.isArray(s.sessions) ? s.sessions : [];
