@@ -328,6 +328,7 @@ input::placeholder,textarea::placeholder{color:#c5bbdb}
 <link rel="preload" as="image" href="assets/garden/midnight-garden.webp" type="image/webp">
 <link rel="preload" as="font" href="assets/garden/newsreader-normal.woff2" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="garden.css">
+<link rel="stylesheet" href="night.css">
 </head>
 <body class="garden-on" data-garden="home">
 <a class="skip" href="#main">Skip to content</a>
@@ -336,13 +337,7 @@ input::placeholder,textarea::placeholder{color:#c5bbdb}
   <nav class="g-nav" aria-label="Main navigation" data-garden-nav="home"><a class="g-main" href="#explore"><span>Explore</span></a><a href="#library"><span>The Library</span></a><a href="#saved"><span>My space</span></a></nav>
   <nav class="g-nav" aria-label="Garden navigation" data-garden-nav="garden" hidden><a class="g-main" href="#explore"><span>Explore</span></a><a href="#home"><span>Back home</span></a></nav>
 </header>
-<header class="site-header"><div class="wrap nav final-nav">
-  <a class="brand" href="#home" aria-label="Unwind ADHD home"><img class="brand-logo" src="assets/brand/unwind-adhd_horizontal_reverse.svg" alt="Unwind ADHD — Less overwhelm. More momentum." width="2400" height="653"></a>
-  <nav class="desktop-nav" aria-label="Main navigation">
-    <a href="#explore">Explore</a><a class="area-link accent-unstuck" href="#get-unstuck">Get unstuck</a><a class="area-link accent-focus" href="#focus-area">Focus</a><a class="area-link accent-unwind" href="#unwind">Unwind</a><a class="area-link accent-sleep" href="#sleep-area">Sleep</a><a href="#library">Library</a><a href="#kit">Reset Kit</a><a class="saved-link" href="#saved">My space</a>
-  </nav>
-  <details class="mobile-nav"><summary>Menu</summary><nav aria-label="Mobile navigation"><a href="#explore">Explore</a><a class="area-link accent-unstuck" href="#get-unstuck">Get unstuck</a><a class="area-link accent-focus" href="#focus-area">Focus</a><a class="area-link accent-unwind" href="#unwind">Unwind</a><a class="area-link accent-sleep" href="#sleep-area">Sleep</a><a href="#library">Library</a><a href="#kit">Reset Kit</a><a href="#saved">My space</a></nav></details>
-</div></header><main id="main" tabindex="-1">
+<main id="main" tabindex="-1">
 <div id="garden-view" data-place="home" data-state="welcome">
   <section class="g-stage" aria-label="Midnight garden">
     <div class="g-frame" aria-hidden="true">
@@ -375,7 +370,7 @@ input::placeholder,textarea::placeholder{color:#c5bbdb}
       <div class="g-actions"><button type="button" class="g-btn" id="g-stay">Stay in the garden</button><a class="g-quiet" href="#pricing">Explore membership</a><div class="g-more"><button type="button" class="g-quiet" id="g-again">Listen again</button><a class="g-quiet" href="#explore">Keep exploring free</a></div></div>
     </div>
     <div class="g-panel" data-panel="linger" hidden><button type="button" class="g-pill" id="g-controls">Show break controls</button></div>
-    <div class="g-switches" role="group" aria-label="Garden settings"><button type="button" class="g-pill" id="g-sound" role="switch" aria-checked="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5v5h4l5 4v-13l-5 4z"/><path class="mute" d="m16 9.5 5 5m0-5-5 5"/><path class="wave" d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg><span>Sound<span id="g-sound-state" aria-hidden="true"> off</span></span></button><button type="button" class="g-pill" id="g-still" role="switch" aria-checked="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20C8 14 12 11 16 9M6.5 16.5C3.5 9 9 4 20.5 4c.3 10-5 15.500-12 13.500"/></svg><span>Still mode<span id="g-still-state" aria-hidden="true"></span></span></button></div>
+    <div class="g-switches" role="group" aria-label="Garden settings"><button type="button" class="g-pill" id="g-sound" role="switch" aria-checked="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5v5h4l5 4v-13l-5 4z"/><path class="mute" d="m16 9.5 5 5m0-5-5 5"/><path class="wave" d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg><span>Sound<span id="g-sound-state" aria-hidden="true"> off</span></span></button><button type="button" class="g-pill" id="g-still" data-still role="switch" aria-checked="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20C8 14 12 11 16 9M6.5 16.5C3.5 9 9 4 20.5 4c.3 10-5 15.500-12 13.500"/></svg><span>Still mode<span id="g-still-state" data-still-state aria-hidden="true"></span></span></button></div>
   </section>
   <section class="g-wander" id="g-wander" aria-labelledby="g-wander-title">
     <h2 id="g-wander-title">Where would you like to wander?</h2>
@@ -388,22 +383,34 @@ input::placeholder,textarea::placeholder{color:#c5bbdb}
 </div>
 <!-- Explore: the six starting points, guided help, Reset Kit, Library preview, About and Questions. -->
 <div id="home-view" hidden>
-    <section class="hero final-hero" aria-labelledby="home-title">
-      <div class="wrap moment-layout">
-        <div class="moment-intro"><p class="brand-tagline">Less overwhelm. More momentum.</p>
+    <section class="n-hero" id="explore-scene" aria-labelledby="home-title">
+      <div class="wrap n-hero-in">
+        <div class="n-words">
+          <p class="brand-tagline">Less overwhelm. More momentum.</p>
           <h1 id="home-title" tabindex="-1">What’s happening in your brain <em>right now?</em></h1>
           <p class="hero-description">You don’t have to figure everything out. Let’s take one small step together.</p>
-          <div class="moment-grid" id="moment-choices" role="group" aria-label="Choose what you need"><a class="choice moment-choice accent-unstuck" href="#guide-start" data-guide="start"><span class="moment-icon" aria-hidden="true">↗</span><span><strong>I can’t get started</strong><small>Get unstuck</small></span></a><a class="choice moment-choice accent-unwind" href="#guide-overwhelm" data-guide="overwhelm"><span class="moment-icon" aria-hidden="true">☁</span><span><strong>I’m overwhelmed</strong><small>Unwind</small></span></a><a class="choice moment-choice accent-focus" href="#guide-focus" data-guide="focus"><span class="moment-icon" aria-hidden="true">◷</span><span><strong>I need to focus</strong><small>Focus</small></span></a><a class="choice moment-choice accent-unwind" href="#guide-rest" data-guide="rest"><span class="moment-icon" aria-hidden="true">♡</span><span><strong>I’m emotionally drained</strong><small>Unwind</small></span></a><a class="choice moment-choice accent-unstuck" href="#guide-decide" data-guide="decide"><span class="moment-icon" aria-hidden="true">≡</span><span><strong>I can’t decide</strong><small>Get unstuck</small></span></a><a class="choice moment-choice accent-sleep" href="#guide-sleep" data-guide="sleep"><span class="moment-icon" aria-hidden="true">☾</span><span><strong>I can’t switch off</strong><small>Sleep</small></span></a></div>
-          <p class="hero-note">No sign-up for these tools. What you type into the guide stays in this page. Two minutes counts.</p>
         </div>
+        <div class="moment-grid" id="moment-choices" role="group" aria-label="Choose what you need"><a class="choice moment-choice accent-unstuck" href="#guide-start" data-guide="start"><span class="n-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-9M12 12c0-4-3-6-7-6 0 4 3 6 7 6zM12 14c0-3.500 2.500-5.500 6.500-5.500 0 3.500-2.500 5.500-6.500 5.500z"/></svg></span><span><strong>I can’t get started</strong><small>Get unstuck</small></span></a><a class="choice moment-choice accent-unwind" href="#guide-overwhelm" data-guide="overwhelm"><span class="n-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18.500h10a4 4 0 0 0 .6-7.950A5.800 5.800 0 0 0 6.500 9.900 4.400 4.400 0 0 0 7 18.500z"/></svg></span><span><strong>I’m overwhelmed</strong><small>Unwind</small></span></a><a class="choice moment-choice accent-focus" href="#guide-focus" data-guide="focus"><span class="n-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 8v4.300l2.800 1.700"/></svg></span><span><strong>I need to focus</strong><small>Focus</small></span></a><a class="choice moment-choice accent-unwind" href="#guide-rest" data-guide="rest"><span class="n-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19.500S4.500 15 4.500 9.600A4 4 0 0 1 12 7.700a4 4 0 0 1 7.500 1.900C19.500 15 12 19.500 12 19.500z"/></svg></span><span><strong>I’m emotionally drained</strong><small>Unwind</small></span></a><a class="choice moment-choice accent-unstuck" href="#guide-decide" data-guide="decide"><span class="n-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-6.500M12 14.500C12 10 6 11 6 5M12 14.500c0-4.500 6-3.500 6-9.500M3.500 7.500 6 4.800l2.500 2.700M15.500 7.500 18 4.800l2.500 2.700"/></svg></span><span><strong>I can’t decide</strong><small>Get unstuck</small></span></a><a class="choice moment-choice accent-sleep" href="#guide-sleep" data-guide="sleep"><span class="n-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19.500 14.300A8 8 0 1 1 10 4.500a6.300 6.300 0 0 0 9.500 9.800z"/></svg></span><span><strong>I can’t switch off</strong><small>Sleep</small></span></a></div>
+        <div class="n-under"><p class="hero-note">No sign-up for these tools. What you type into the guide stays in this page. Two minutes counts.</p><button type="button" class="g-pill" data-still role="switch" aria-checked="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20C8 14 12 11 16 9M6.5 16.5C3.5 9 9 4 20.5 4c.3 10-5 15.500-12 13.500"/></svg><span>Still mode<span data-still-state aria-hidden="true"></span></span></button></div>
+      </div>
+    </section>
+    <div class="wrap n-guide">
         <section id="home-guide" class="home-guide accent-unstuck" aria-label="Guided next step">
           <p class="guide-kicker">Start here</p><h2 tabindex="-1">One small thing at a time.</h2><p>Choose how you’re feeling, and we’ll find a tiny next step together.</p><a class="btn guide-primary" href="#guide-start">Help me get started</a><a class="guide-exit" href="#guide-rest">I’d rather rest</a>
         </section>
-      </div>
-    </section>
+    </div>
     <section class="wrap concise-section how-section" aria-labelledby="how-title">
       <h2 id="how-title">One small step, not a whole plan.</h2><p class="sub">A little help in the moment, at your pace.</p>
       <div class="how-grid"><article class="accent-unstuck"><span class="moment-icon" aria-hidden="true">1</span><h3>Name what’s happening</h3><p>Pick the closest match. No diagnosis, quiz or account.</p></article><article class="accent-focus"><span class="moment-icon" aria-hidden="true">2</span><h3>Do one small thing together</h3><p>Try one action with a timer you can pause or stop.</p></article><article class="accent-unwind"><span class="moment-icon" aria-hidden="true">3</span><h3>Choose what’s next</h3><p>Keep going, try again, or rest. Rest counts, too.</p></article></div>
+    </section>
+    <section class="wrap concise-section n-paths" aria-labelledby="paths-title">
+      <h2 id="paths-title">Or follow a path.</h2>
+      <ul class="g-cards">
+        <li><a class="g-card" href="#get-unstuck"><img src="assets/garden/card-garden-steps.webp" alt="" width="960" height="480" loading="lazy" decoding="async"><span>Get unstuck<small>Start with one motion</small></span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18M15 6l6 6-6 6"/></svg></a></li>
+        <li><a class="g-card" href="#focus-area"><img src="assets/garden/card-find-your-flow.webp" alt="" width="960" height="480" loading="lazy" decoding="async"><span>Focus<small>One thing at a time</small></span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18M15 6l6 6-6 6"/></svg></a></li>
+        <li><a class="g-card" href="#unwind"><img src="assets/garden/card-quiet-the-noise.webp" alt="" width="960" height="480" loading="lazy" decoding="async"><span>Unwind<small>Take a soft landing</small></span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18M15 6l6 6-6 6"/></svg></a></li>
+        <li><a class="g-card" href="#sleep-area"><img src="assets/garden/card-drift-off.webp" alt="" width="960" height="480" loading="lazy" decoding="async"><span>Sleep<small>Let the day be done</small></span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18M15 6l6 6-6 6"/></svg></a></li>
+      </ul>
     </section>
     <section class="wrap concise-section" aria-labelledby="featured-title"><div id="home-featured" class="featured-session"><div class="featured-art fern"></div><div><p class="eyebrow">Free guided audio · no sign-up</p><h2 id="featured-title">Just start the tiny thing</h2><p>Make the task you’re avoiding a little smaller.</p><a class="btn secondary" href="#sessions">Explore free sessions</a></div></div></section>
     <section class="wrap concise-section home-kit accent-unstuck" aria-labelledby="home-kit-title">
@@ -436,7 +443,7 @@ input::placeholder,textarea::placeholder{color:#c5bbdb}
         <div class="library-preview" id="home-library-preview"></div>
       </div>
     </section>
-    <section class="wrap about" aria-labelledby="about-title"><h2 id="about-title">Made for real, messy days.</h2><p>I'm Lisa, and I know what it's like to have ten thoughts competing for the same little corner of your brain. Unwind ADHD is a place to take a breath, get one thing started, or just be for a moment.</p><p>Come as you are. You can move, fidget, skip, pause, and begin again whenever you like.</p></section>
+    <section class="about n-about" aria-labelledby="about-title"><div class="wrap"><h2 id="about-title">Made for real, messy days.</h2><p>I'm Lisa, and I know what it's like to have ten thoughts competing for the same little corner of your brain. Unwind ADHD is a place to take a breath, get one thing started, or just be for a moment.</p><p>Come as you are. You can move, fidget, skip, pause, and begin again whenever you like.</p></div></section>
 
 
     <section class="wrap band faq" id="faq" aria-labelledby="faq-title">
@@ -1081,6 +1088,10 @@ function wireUnstuck(){
 }
 
 
+/* Shows which of the three menu choices this page belongs to */
+function markMenu(href) {
+  document.querySelectorAll('[data-garden-nav="home"] a').forEach(a => { if (a.getAttribute('href') === href) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+}
 function render(id, move = true) {
   stopPage();
   metaDescription.content = SITE_DESCRIPTION;
@@ -1092,6 +1103,7 @@ function render(id, move = true) {
   if (id === 'home' || id === 'garden') {
     home.hidden = catalog.hidden = experience.hidden = true;
     document.body.classList.remove('app-view');
+    markMenu('');
     UnwindGarden.show(id, move);
     return;
   }
@@ -1103,6 +1115,8 @@ function render(id, move = true) {
   }
   UnwindGarden.leave();
   const showHome = id === 'explore' || id === 'faq' || !!key;
+  UnwindGarden.visit(showHome ? document.getElementById('explore-scene') : null, !!key);
+  markMenu(showHome ? '#explore' : catalogKey === 'library' ? '#library' : id === 'saved' ? '#saved' : '');
   home.hidden = !showHome; catalog.hidden = !catalogKey; experience.hidden = showHome || !!catalogKey;
   document.body.classList.toggle('app-view', !showHome);
   catalog.querySelectorAll('[data-catalog]').forEach(el => {el.hidden = el.dataset.catalog !== catalogKey;});
@@ -1112,7 +1126,7 @@ function render(id, move = true) {
     const guide = document.getElementById('home-guide');
     addCleanup(window.UnwindHomeGuide.mount(guide, key));
     if (move) requestAnimationFrame(() => {
-      if (key) { guide.querySelector('h2')?.focus({preventScroll:true}); if (matchMedia('(max-width: 860px)').matches || guide.getBoundingClientRect().top < 0) guide.scrollIntoView({block:'start'}); }
+      if (key) { guide.querySelector('h2')?.focus({preventScroll:true}); const box = guide.getBoundingClientRect(); if (box.top < 0 || box.bottom > innerHeight) guide.scrollIntoView({block:'start'}); }
       else if (id === 'faq') document.getElementById('faq').scrollIntoView(); else { window.scrollTo(0,0); document.getElementById('home-title').focus({preventScroll:true}); }
     });
     return;
@@ -1198,7 +1212,6 @@ function buildHomeHighlights() {
   document.getElementById('home-library-preview').innerHTML = chosen.map(r=>'<a class="library-mini" data-preview-area="'+paidArea(r.focus)+'" href="#'+esc(sessionRoute(r))+'"><div class="mini-art '+artCls(r)+'">'+pic(r)+'</div><strong>'+esc(r.title)+'</strong><small>'+(isFree(r)?'Free / Full recording · ':'')+esc(wordsLen(r.length))+'</small></a>').join('');
 }
 document.getElementById('home-library-preview').addEventListener('click', e => { const a=e.target.closest('[data-preview-area]'); if(a){paidFilter=a.dataset.previewArea;filterPaidLibrary();} });
-document.querySelectorAll('.mobile-nav a').forEach(a=>a.addEventListener('click',()=>{document.querySelector('.mobile-nav').open=false;}));
 /* Load content, then draw */
 let userScrolled = false; ['wheel', 'touchmove', 'keydown'].forEach(ev => addEventListener(ev, () => { userScrolled = true; }, { once: true, passive: true }));
 const getJSON = url => fetch(url, { cache: 'no-store' }).then(r => r.ok ? r.json() : {}).catch(() => ({}));

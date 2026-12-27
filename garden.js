@@ -91,7 +91,18 @@ window.UnwindGarden = (function () {
   }
   const memberAudio = name => ({ voice: '/api/member/audio/' + name + '/voice', bed: '/api/member/audio/' + name + '/background_sound' });
 
+  /* The living picture is shared: other pages borrow it, and it always goes back to the garden.
+     calm holds it still while someone is following a guided step. */
+  const frame = view.querySelector('.g-frame'), stage = frame.parentNode;
+  function visit(host, calm) {
+    const home = host || stage;
+    if (frame.parentNode !== home) home.prepend(frame);
+    if (host) host.classList.toggle('n-calm', !!calm);
+    ripple.rest(!!calm);
+  }
+
   function show(where, moveFocus, wanted) {
+    visit(null);
     const arriving = where === 'garden' && place !== 'garden' || view.hidden;
     if (state === 'playing') stopBreak();
     place = where;
@@ -122,6 +133,7 @@ window.UnwindGarden = (function () {
     ripple.update();
     body.classList.remove('garden-on');
     delete body.dataset.garden;
+    document.querySelectorAll('[data-garden-nav]').forEach(n => { n.hidden = n.dataset.gardenNav !== 'home'; });
   }
 
   /* ---------- Garden sound (outside a break) ---------- */
@@ -292,14 +304,15 @@ window.UnwindGarden = (function () {
     const choice = saved(), still = typeof choice === 'boolean' ? choice : reduced.matches;
     root.classList.toggle('g-still', still);
     ripple.move(!still);
-    $('g-still').setAttribute('aria-checked', String(still));
-    $('g-still-state').textContent = still ? ' on' : '';
+    paintSwitches(still);
   }
-  $('g-still').addEventListener('click', () => {
+  const switches = document.querySelectorAll('[data-still]');
+  function paintSwitches(still) { switches.forEach(b => { b.setAttribute('aria-checked', String(still)); b.querySelector('[data-still-state]').textContent = still ? ' on' : ''; }); }
+  switches.forEach(b => b.addEventListener('click', () => {
     const next = !root.classList.contains('g-still');
     try { localStorage.setItem(STILL_KEY, JSON.stringify(next)); paintStill(); }
-    catch { root.classList.toggle('g-still', next); ripple.move(!next); $('g-still').setAttribute('aria-checked', String(next)); $('g-still-state').textContent = next ? ' on' : ''; }
-  });
+    catch { root.classList.toggle('g-still', next); ripple.move(!next); paintSwitches(next); }
+  }));
   reduced.addEventListener?.('change', paintStill);
 
   /* ---------- Controls ---------- */
@@ -436,7 +449,7 @@ window.UnwindGarden = (function () {
 
   const ripple = (() => {
     const canvas = $('g-ripple');
-    let painter = null, images = null, set = false, frame = 0, last = 0, onScreen = true, wanted = false, broken = false;
+    let painter = null, images = null, set = false, frame = 0, last = 0, onScreen = true, wanted = false, calm = false, broken = false;
     function draw(now) {
       frame = requestAnimationFrame(draw);
       if (now - last < 32) return;   // about 30 pictures a second is plenty for slow water
@@ -444,7 +457,7 @@ window.UnwindGarden = (function () {
     }
     function halt() { if (frame) { cancelAnimationFrame(frame); frame = 0; } }
     function update() {
-      const go = wanted && onScreen && !view.hidden && !broken;
+      const go = wanted && !calm && onScreen && !canvas.closest('[hidden]') && !broken;
       if (!go) return halt();
       if (!painter) {
         painter = livelyPainter(canvas) || simplePainter(canvas);
@@ -457,9 +470,9 @@ window.UnwindGarden = (function () {
     canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); set = false; canvas.classList.remove('g-moving'); halt(); });
     canvas.addEventListener('webglcontextrestored', () => { if (!images) return; painter.ready(images); set = true; canvas.classList.add('g-moving'); update(); });
     if ('IntersectionObserver' in window) new IntersectionObserver(e => { onScreen = e[e.length - 1].isIntersecting; update(); }).observe(canvas.parentNode);
-    return { move(on) { wanted = on; update(); }, update, get moving() { return !!frame; } };
+    return { move(on) { wanted = on; update(); }, rest(on) { calm = on; update(); }, update, get moving() { return !!frame; } };
   })();
 
   paintStill(); paintSound();
-  return { show, leave, playMember, audio: { voice, water, gains, levels }, ripple };
+  return { show, leave, visit, playMember, audio: { voice, water, gains, levels }, ripple };
 })();

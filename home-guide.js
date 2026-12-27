@@ -45,17 +45,17 @@
       change(pre(m.area,key==='decide'?'One step':'Your next step',key==='decide'?'Make that choice smaller.':m.title,key==='decide'?'What is the first motion? You can edit this before starting.':m.description)+
         (hasAction?'<label for="guide-action">Your one small step (optional)</label><input id="guide-action" type="text" maxlength="180" value="'+esc(action)+'">':'')+
         '<div class="guide-timer-row"><div class="guide-clock" id="guide-time" aria-label="Time remaining">'+time(left)+'</div><p id="guide-message">Start when you’re ready. Pause or stop anytime.</p></div>'+
-        '<div class="guide-actions">'+button('guide-start', 'Start '+(total===60?'one minute':total===120?'two minutes':'five minutes'))+button('guide-pause-first','Pause first',true)+button('guide-stop','Stop',true)+'</div><p class="guide-status" id="guide-status" role="status"></p>'+exits(),focus);
+        '<div class="guide-actions">'+button('guide-begin', 'Start '+(total===60?'one minute':total===120?'two minutes':'five minutes'))+button('guide-pause-first','Pause first',true)+button('guide-stop','Stop',true)+'</div><p class="guide-status" id="guide-status" role="status"></p>'+exits(),focus);
       const edit=q('#guide-action'); if(edit)edit.addEventListener('input',()=>{action=edit.value;});
-      bind('#guide-start',toggle);bind('#guide-stop',done);bind('#guide-pause-first',pause);
+      bind('#guide-begin',toggle);bind('#guide-stop',done);bind('#guide-pause-first',pause);
     }
     function paint(){q('#guide-time').textContent=time(left);q('#guide-time').style.setProperty('--progress',((total-left)/total*100)+'%');}
     function tick(){left=Math.max(0,Math.ceil((deadline-Date.now())/1000));paint();if(!left){clear();pauseMode?ready(true):done();}}
-    function toggle(){const b=q('#guide-start');if(running){tick();if(!running)return;clear();b.textContent='Resume';q('#guide-status').textContent='Paused. Take your time.';}else{deadline=Date.now()+left*1000;running=true;b.textContent='Pause';q('#guide-status').textContent='Timer started.';interval=setInterval(tick,200);}}
+    function toggle(){const b=q('#guide-begin');if(running){tick();if(!running)return;clear();b.textContent='Resume';q('#guide-status').textContent='Paused. Take your time.';}else{deadline=Date.now()+left*1000;running=true;b.textContent='Pause';q('#guide-status').textContent='Timer started.';interval=setInterval(tick,200);}}
     function pause(){
       clear();pauseMode=true;total=left=30;
-      change(pre(m.area,'Optional pause','Take thirty quiet seconds.','Breathe naturally. No need to sit still.')+'<div class="guide-timer-row"><div id="guide-time" class="guide-clock">'+time(left)+'</div><p>No sound will play.</p></div><div class="guide-actions">'+button('guide-start','Start pause')+button('guide-skip','Continue',true)+'</div><p class="guide-status" id="guide-status" role="status"></p>'+exits());
-      bind('#guide-start',toggle);bind('#guide-skip',()=>ready(true));
+      change(pre(m.area,'Optional pause','Take thirty quiet seconds.','Breathe naturally. No need to sit still.')+'<div class="guide-timer-row"><div id="guide-time" class="guide-clock">'+time(left)+'</div><p>No sound will play.</p></div><div class="guide-actions">'+button('guide-begin','Start pause')+button('guide-skip','Continue',true)+'</div><p class="guide-status" id="guide-status" role="status"></p>'+exits());
+      bind('#guide-begin',toggle);bind('#guide-skip',()=>ready(true));
     }
     function done(){
       clear();
