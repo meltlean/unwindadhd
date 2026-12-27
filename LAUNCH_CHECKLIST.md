@@ -45,7 +45,8 @@ The site is not a medical treatment. Prioritize calm, choice and actual function
 
 ## Free first listening experience (UW-010, review draft)
 
-- [x] `audio/free/everything-feels-like-too-much-free-full.m4a` matches the approved SHA-256 `6e1f5404dca2f69c61a97cf2545b6e3497e7f15d3fad81507c8dc52abefdc225`.
+- [x] Voice and Bamboo Water Fountain files in `audio/free/` match the hashes Lisa approved on 2026-12-26 (135.64 s). They replace the earlier 138.2 s file.
+- [ ] Member recordings (I Can’t Make Myself Start with Gentle River, I Don’t Have Anything Left Today with Gentle Evening Rain) stay out of this repository. They need private links from UW-004.
 - [x] Plays in full in the garden with no account, email or payment. The short welcome is optional.
 - [x] I Can’t Make Myself Start: 30-second preview only.
 - [ ] Lisa reviews the changed flow on her iPhone.

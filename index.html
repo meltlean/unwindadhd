@@ -356,7 +356,7 @@ input::placeholder,textarea::placeholder{color:#c5bbdb}
     <div class="g-panel" data-panel="welcome" hidden>
       <h1 class="g-title g-calm" tabindex="-1">Everything Feels Like Too Much</h1>
       <p class="g-line">A little support when everything feels like too much.</p>
-      <p class="g-free">Free full recording, <span id="g-free-length">2:18</span></p>
+      <p class="g-free">Free full recording, <span id="g-free-length">2:16</span></p>
       <div class="g-actions"><button type="button" class="g-btn" id="g-start"><svg id="g-start-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M7 4.500v15l12-7.500z"/></svg> Start listening</button><div class="g-more"><button type="button" class="g-quiet" id="g-welcome">Play the short welcome</button><button type="button" class="g-quiet" id="g-linger">Just enjoy the garden</button></div></div>
     </div>
     <div class="g-panel" data-panel="playing" hidden>
@@ -365,7 +365,7 @@ input::placeholder,textarea::placeholder{color:#c5bbdb}
         <p class="g-time"><span><span class="sr-only">Time played </span><span id="g-elapsed">0:00</span></span><span><span class="sr-only">Length </span><span id="g-length"></span></span></p>
         <div class="g-bar" aria-hidden="true"><span id="g-progress"></span></div>
         <div class="g-transport"><button type="button" class="g-btn" id="g-pause"><svg id="g-icon-pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M8.500 5v14M15.500 5v14"/></svg><svg id="g-icon-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true" hidden><path d="M7 4.500v15l12-7.500z"/></svg><span id="g-pause-label">Pause</span></button><button type="button" class="g-quiet" id="g-end">End my break</button></div>
-        <div class="g-layers"><div class="g-layer"><button type="button" class="g-pill" id="g-voice" role="switch" aria-checked="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5v5h4l5 4v-13l-5 4z"/><path class="mute" d="m16 9.5 5 5m0-5-5 5"/><path class="wave" d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg><span>Voice<span id="g-voice-state" aria-hidden="true"> on</span></span></button><input type="range" id="g-voice-level" min="0" max="100" step="1" value="100" aria-label="Voice volume"></div><div class="g-layer"><button type="button" class="g-pill" id="g-water" role="switch" aria-checked="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5v5h4l5 4v-13l-5 4z"/><path class="mute" d="m16 9.5 5 5m0-5-5 5"/><path class="wave" d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg><span>Water<span id="g-water-state" aria-hidden="true"> on</span></span></button><input type="range" id="g-water-level" min="0" max="100" step="1" value="50" aria-label="Water volume"></div></div>
+        <div class="g-layers"><div class="g-layer"><button type="button" class="g-pill" id="g-voice" role="switch" aria-checked="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5v5h4l5 4v-13l-5 4z"/><path class="mute" d="m16 9.5 5 5m0-5-5 5"/><path class="wave" d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg><span>Voice<span id="g-voice-state" aria-hidden="true"> on</span></span></button><input type="range" id="g-voice-level" min="0" max="100" step="1" value="100" aria-label="Voice volume"></div><div class="g-layer"><button type="button" class="g-pill" id="g-water" role="switch" aria-checked="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5v5h4l5 4v-13l-5 4z"/><path class="mute" d="m16 9.5 5 5m0-5-5 5"/><path class="wave" d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg><span><span id="g-bed-name">Water</span><span id="g-water-state" aria-hidden="true"> on</span></span></button><input type="range" id="g-water-level" min="0" max="100" step="1" value="50" aria-label="Water volume"></div></div>
         <p class="g-status" id="g-status" role="status"></p>
       </div>
     </div>
@@ -880,13 +880,12 @@ const previewSecs = r => { const n = Math.round(Number(r && r.preview_seconds));
 const previewFirst = r => previewSecs(r) === 60 ? 'first minute' : 'first ' + previewSecs(r) + ' seconds';
 const previewAdj = r => previewSecs(r) === 60 ? 'one-minute' : previewSecs(r) + '-second';
 /* A Library recording that is free in full: no lock, no preview, no upgrade message. */
-const isFree = r => r.access === 'free' && Boolean(r.full_audio);
+const isFree = r => r.access === 'free';
 const freeCard = (r, i, narr) => '<article class="s-card free-full" id="' + esc(sessionRoute(r)) + '" data-area="' + paidArea(r.focus) + '" data-i="' + i + '"><div class="s-art ' + artCls(r) + '">' + pic(r) + '</div><div class="s-body">' +
   '<p class="meta">Guided audio · ' + esc(wordsLen(r.length)) + (FOCUS_LABEL[r.focus] ? '<span class="focus-tag">' + FOCUS_LABEL[r.focus] + '</span>' : '') + '</p><h3 tabindex="-1">' + esc(r.title) + '</h3><p class="desc">' + esc(r.description) + '</p>' +
   (narr ? '<p class="narr">Narrated by ' + esc(narr) + '</p>' : '') +
-  '<div class="preview-box"><p class="prev-head"><span class="free-tag">Free / Full recording</span></p>' +
-  '<audio controls preload="none" aria-label="Play the free full recording of ' + esc(r.title) + '" src="' + esc(r.full_audio) + '"></audio></div>' +
-  '<a class="btn secondary" href="#garden">Listen in the garden</a></div></article>';
+  '<div class="preview-box"><p class="prev-head"><span class="free-tag">Free / Full recording</span></p><p class="desc">A guided voice with a quiet bamboo water fountain. Adjust each one separately.</p>' +
+  '<a class="btn" href="#garden">Listen in the garden</a></div></div></article>';
 function buildPaidLibrary() {
   const grid = document.querySelector('#paid-grid');
   const list = Array.isArray(paid.sessions) ? paid.sessions.filter(r => r && r.title) : [];

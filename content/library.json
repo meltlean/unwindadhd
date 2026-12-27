@@ -171,13 +171,12 @@
     },
     {
       "title": "Everything Feels Like Too Much",
-      "length": "2:18",
+      "length": "2:16",
       "focus": "overwhelm",
       "description": "Lower the demand for this moment and notice something steady.",
       "art": "a1",
       "id": "everything-feels-like-too-much",
-      "access": "free",
-      "full_audio": "/audio/free/everything-feels-like-too-much-free-full.m4a"
+      "access": "free"
     },
     {
       "title": "I Can’t Stop Replaying That Conversation",

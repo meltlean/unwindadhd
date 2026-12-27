@@ -3,12 +3,15 @@
    Voice and water are separate recordings. Nothing plays until the visitor asks for it. */
 window.UnwindGarden = (function () {
   'use strict';
-  /* One player handles both recordings, so they can never overlap. Length and ending always come from the recording itself. */
+  /* One player handles every recording, so they can never overlap. Each voice has its own matching background, at its approved level.
+     Length and ending always come from the recording itself. */
   const TRACKS = {
-    free: { src: 'audio/free/everything-feels-like-too-much-free-full.m4a', title: 'Everything Feels Like Too Much', loopWater: true },
-    welcome: { src: 'assets/garden/garden-welcome-voice-review.m4a', title: 'Take a little break.', loopWater: false }
+    free: { title: 'Everything Feels Like Too Much', label: 'Water', voice: 'audio/free/everything-feels-like-too-much-voice-review.m4a', bed: 'audio/free/everything-feels-like-too-much-bamboo-water-fountain-ambience-review.m4a' },
+    welcome: { title: 'Take a little break.', label: 'Water', voice: 'assets/garden/garden-welcome-voice-review.m4a', bed: 'assets/garden/garden-water-bed-review.m4a' },
+    'i-cant-make-myself-start': { title: 'I Can’t Make Myself Start', label: 'River', member: true },
+    'i-dont-have-anything-left-today': { title: 'I Don’t Have Anything Left Today', label: 'Rain', member: true }
   };
-  const WATER_SRC = 'assets/garden/garden-water-bed-review.m4a';
+  const GARDEN_WATER = TRACKS.welcome.bed;
   const STILL_KEY = 'unwind-still';
   const $ = id => document.getElementById(id);
   const view = $('garden-view'), body = document.body, root = document.documentElement;
@@ -16,16 +19,17 @@ window.UnwindGarden = (function () {
   /* Kept out of the page on purpose, so the site-wide "one player at a time" rule doesn't mute the water. */
   const voice = new Audio(), water = new Audio();
   voice.preload = 'none'; water.preload = 'none';
-  voice.src = TRACKS.free.src; water.src = WATER_SRC;
+  voice.src = TRACKS.free.voice; water.src = TRACKS.free.bed;
 
   let place = 'home', state = 'welcome', track = 'free';
   let gardenSound = false;   // the visitor switched the garden's water on themselves
-  let breakWater = true;     // the water layer during a break
+  let breakWater = true;     // the background layer during a break
+  let bedSrc = TRACKS.free.bed, bedFailed = false, run = 0;
   let wantsVoice = false;    // the break should be playing, not paused
 
   /* ---------- Sound levels ----------
      iPhone and iPad ignore an audio element's own volume, so levels go through Web Audio, which they respect.
-     The water recording is very quiet: the middle of its slider is the supplied level, the top is twice that. */
+     Backgrounds are already mixed quietly: the middle of the slider is the approved level, the top is twice that. */
   const levels = { voice: 1, water: 1 }, gains = {};
   let voiceOn = true, sound = null;
   function applyLevels() {
@@ -74,7 +78,7 @@ window.UnwindGarden = (function () {
     $('g-wander').hidden = where !== 'home';
     document.querySelectorAll('[data-garden-nav]').forEach(n => { n.hidden = n.dataset.gardenNav !== where; });
     document.title = where === 'home' ? 'Unwind ADHD | Less overwhelm. More momentum.' : 'Everything Feels Like Too Much, free full recording | Unwind ADHD';
-    if (where === 'garden') { chooseTrack('free'); voice.preload = 'metadata'; water.preload = 'metadata'; }
+    if (where === 'garden') { chooseTrack('free'); if (!gardenSound) useBed(TRACKS.free.bed); voice.preload = 'metadata'; water.preload = 'metadata'; }
     view.classList.remove('g-arrive');
     if (arriving && moveFocus) { void view.offsetWidth; view.classList.add('g-arrive'); }
     ripple.update();
@@ -101,7 +105,9 @@ window.UnwindGarden = (function () {
     gardenSound = onNow;
     if (onNow) {
       wakeSound();
-      water.loop = true;   // the recording fades in and out, so it repeats gently
+      breakWater = true;
+      useBed(GARDEN_WATER);
+      water.loop = true; water.playbackRate = 1;   // the recording fades in and out, so it repeats gently
       if (water.ended) water.currentTime = 0;
       water.play().catch(err => { if (err.name !== 'AbortError') { gardenSound = false; paintSound(); } });
     } else water.pause();
@@ -116,54 +122,115 @@ window.UnwindGarden = (function () {
   const say = text => { $('g-status').textContent = text; };
   const clock = s => { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 
-  function chooseTrack(name) {
-    if (track === name) return;
-    voice.pause();
-    track = name;
-    voice.src = TRACKS[name].src;
-    paintTime();
+  function chooseTrack(name, urls) {
+    const next = urls || TRACKS[name];
+    if (track !== name || urls) {
+      voice.pause();
+      track = name;
+      voice.crossOrigin = urls ? 'anonymous' : null;
+      voice.src = next.voice;
+      $('g-bed-name').textContent = TRACKS[name].label;
+      $('g-water-level').setAttribute('aria-label', TRACKS[name].label + ' volume');
+      paintTime();
+    }
+    return next;
+  }
+  /* One background element for everything, so two backgrounds can never play together. */
+  function useBed(src, member) {
+    if (bedSrc === src) return;
+    water.pause();
+    bedSrc = src; bedFailed = false;
+    water.crossOrigin = member ? 'anonymous' : null;
+    water.src = src;
   }
   function playVoice() {
     wantsVoice = true;
+    const mine = ++run;
     voice.play().catch(err => {
-      if (err.name === 'AbortError') return;
+      if (err.name === 'AbortError' || mine !== run) return;
       pauseBreak();
       say('The recording didn’t load. Check your connection, then choose Resume.');
     });
   }
+  /* ---------- Keeping voice and background together ----------
+     Each pair was made to the same length on the same timeline. The voice leads; the background follows it and never repeats. */
+  const bedWanted = () => state === 'playing' && wantsVoice && breakWater && !bedFailed;
+  let lastNudge = 0, stalled = false;
+  function alignBed(tolerance) {
+    if (water.readyState < 1 || water.seeking || voice.seeking) return;
+    const t = voice.currentTime;
+    if (Math.abs(water.currentTime - t) <= tolerance || t >= water.duration - .2) return;
+    lastNudge = performance.now();
+    water.currentTime = t;
+  }
   function playBreakWater() {
     if (!breakWater) return;
-    if (!gardenSound && TRACKS[track].loopWater) water.loop = true;   // longer than the water recording, so the water repeats gently
-    else if (!gardenSound) { water.loop = false; if (Math.abs(water.currentTime - voice.currentTime) > .5) water.currentTime = voice.currentTime; }
-    water.play().catch(err => { if (err.name !== 'AbortError') { breakWater = false; paintLayers(); } });
+    water.loop = false;
+    bedFailed = false;
+    if (water.error) water.load();
+    alignBed(.08);
+    const src = bedSrc;
+    water.play().catch(err => { if (err.name !== 'AbortError' && src === bedSrc && state === 'playing') { bedFailed = true; paintLayers(); if (err.name !== 'NotAllowedError') say('The background sound didn’t load. The recording will keep playing.'); } });
   }
-  function startBreak(name) {
-    chooseTrack(name);
+  water.addEventListener('playing', () => { if (bedWanted() && performance.now() - lastNudge > 1000) alignBed(.08); });
+  voice.addEventListener('seeked', () => { if (state === 'playing') alignBed(.08); });
+  voice.addEventListener('timeupdate', () => {
+    if (!bedWanted() || voice.paused || voice.ended || water.ended) return;
+    const settled = performance.now() - lastNudge > 2000;
+    if (water.paused) { if (settled && voice.duration - voice.currentTime > 1) { lastNudge = performance.now(); playBreakWater(); } return; }   // a call or another app stopped it
+    if (water.readyState < 3 || water.seeking) return;
+    /* Small gaps close by easing the background's speed a little, which can't be heard; only a big gap needs a jump. */
+    const gap = voice.currentTime - water.currentTime;
+    if (Math.abs(gap) > 1) { water.playbackRate = 1; if (settled) alignBed(1); }
+    else if (Math.abs(gap) > .1) water.playbackRate = gap > 0 ? 1.04 : .96;
+    else if (water.playbackRate !== 1 && Math.abs(gap) < .04) water.playbackRate = 1;
+  });
+
+  function startBreak(name, urls) {
+    const pair = chooseTrack(name, urls);
+    useBed(pair.bed, !!urls);
     $('g-playing-title').textContent = TRACKS[name].title;
-    breakWater = true;
-    voiceOn = true;
+    /* Voice and background keep whatever on/off and volume the visitor chose last. */
     wakeSound();
     if (voice.error) voice.load();
     if (water.error) water.load();
     if (voice.currentTime) voice.currentTime = 0;
-    if (!gardenSound && water.currentTime) water.currentTime = 0;
+    water.loop = false; water.playbackRate = 1;
+    if (water.currentTime) water.currentTime = 0;
     say('');
+    state = 'playing';
     playVoice(); playBreakWater();   // both inside the visitor's tap, which phones require
-    paintLayers(); paintTime(); paintTransport();
+    paintLayers(); paintTime(); paintTransport(); lockScreen(true);
     setState('playing', true);
   }
+  /* Member recordings have no address in this file. Secure member access (UW-004) must check the membership on the server,
+     then pass short-lived private links here. Without them nothing plays. */
+  function playMember(name, urls) {
+    const t = TRACKS[name];
+    if (!t || !t.member || !urls || !urls.voice || !urls.bed || view.hidden || place !== 'garden') return false;
+    if (state === 'playing') stopBreak();
+    startBreak(name, { voice: urls.voice, bed: urls.bed });
+    return true;
+  }
   function pauseBreak() { wantsVoice = false; voice.pause(); water.pause(); paintTransport(); }
-  function resumeBreak() { wakeSound(); say(''); if (voice.error) voice.load(); playVoice(); playBreakWater(); paintTransport(); }
-  /* Stops the voice. The water carries on only if the visitor had the garden sound on beforehand. */
+  function resumeBreak() { wakeSound(); say(''); if (voice.error) voice.load(); playVoice(); playBreakWater(); paintLayers(); paintTransport(); }
+  /* Stops both layers. The garden's own water returns only if the visitor had it on beforehand. */
   function stopBreak() {
-    wantsVoice = false;
-    voice.pause();
+    wantsVoice = false; run++;
+    voice.pause(); water.pause();
     state = 'ending';
-    if (gardenSound && breakWater) { water.loop = true; if (water.paused) water.play().catch(() => {}); }
-    else { water.pause(); gardenSound = false; }
-    paintSound();
+    lockScreen(false);
+    if (gardenSound && breakWater) setGardenSound(true); else { gardenSound = false; paintSound(); }
   }
   function finishBreak() { stopBreak(); setState('done', true); }
+  /* Lock screen and headphone buttons control the pair, not one layer. */
+  function lockScreen(on) {
+    const m = navigator.mediaSession; if (!m) return;
+    try { m.metadata = on && window.MediaMetadata ? new MediaMetadata({ title: TRACKS[track].title, artist: 'Unwind ADHD' }) : null; } catch {}
+    const acts = { play: () => { if (state === 'playing' && !wantsVoice) resumeBreak(); }, pause: () => { if (state === 'playing') pauseBreak(); }, seekto: e => { if (state === 'playing') voice.currentTime = e.seekTime; } };
+    Object.keys(acts).forEach(k => { try { m.setActionHandler(k, on ? acts[k] : null); } catch {} });
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && sound && sound.state !== 'running' && (wantsVoice || gardenSound)) sound.resume().catch(() => {}); });
 
   function paintTransport() {
     $('g-pause-label').textContent = wantsVoice ? 'Pause' : 'Resume';
@@ -178,7 +245,7 @@ window.UnwindGarden = (function () {
     if (known && track === 'free') $('g-free-length').textContent = clock(d);
   }
   function paintLayers() {
-    [['voice', voiceOn], ['water', breakWater]].forEach(([name, isOn]) => {
+    [['voice', voiceOn], ['water', breakWater && !bedFailed]].forEach(([name, isOn]) => {
       $('g-' + name).setAttribute('aria-checked', String(isOn));
       $('g-' + name + '-state').textContent = isOn ? ' on' : ' off';
       $('g-' + name + '-level').classList.toggle('g-off', !isOn);
@@ -188,8 +255,9 @@ window.UnwindGarden = (function () {
   voice.addEventListener('timeupdate', paintTime);
   voice.addEventListener('loadedmetadata', paintTime);
   voice.addEventListener('ended', () => { if (state === 'playing') finishBreak(); });
-  voice.addEventListener('waiting', () => { if (state === 'playing' && wantsVoice) say('Loading…'); });
-  voice.addEventListener('playing', () => { say(''); });
+  /* If the voice has to wait for the connection, the background waits with it. */
+  voice.addEventListener('waiting', () => { if (state === 'playing' && wantsVoice) { say('Loading…'); if (voice.currentTime > .3) { stalled = true; water.pause(); } } });
+  voice.addEventListener('playing', () => { if ($('g-status').textContent === 'Loading…') say(''); if (stalled) { stalled = false; if (bedWanted()) playBreakWater(); } });
   /* Headphone buttons, calls and lock screens can pause or resume the voice without our button. */
   voice.addEventListener('pause', () => { if (state === 'playing' && wantsVoice && !voice.ended) pauseBreak(); });
   voice.addEventListener('play', () => { if (state !== 'playing') return; if (!wantsVoice) { wantsVoice = true; playBreakWater(); } paintTransport(); });
@@ -228,13 +296,13 @@ window.UnwindGarden = (function () {
     paintLayers();
   }
   $('g-voice').addEventListener('click', () => setVoice(!voiceOn));
-  $('g-water').addEventListener('click', () => setWater(!breakWater));
+  $('g-water').addEventListener('click', () => setWater(!breakWater || bedFailed));
   [['voice', 100], ['water', 50]].forEach(([name, normal]) => {
     const slider = $('g-' + name + '-level');
     const move = () => { levels[name] = slider.value / normal; slider.style.setProperty('--level', slider.value + '%'); applyLevels(); };
     slider.addEventListener('input', move); move();
     /* Moving a slider always does something: it also switches its sound back on. */
-    slider.addEventListener('input', () => { if (state !== 'playing') return; if (name === 'voice' ? !voiceOn : !breakWater) (name === 'voice' ? setVoice : setWater)(true); });
+    slider.addEventListener('input', () => { if (state !== 'playing') return; if (name === 'voice' ? !voiceOn : !breakWater || bedFailed) (name === 'voice' ? setVoice : setWater)(true); });
     /* iPhone allows sound to start when the finger lifts, not while it drags. */
     slider.addEventListener('change', () => { if (state === 'playing' && name === 'water' && wantsVoice && water.paused) setWater(true); });
   });
@@ -369,5 +437,5 @@ window.UnwindGarden = (function () {
   })();
 
   paintStill(); paintSound();
-  return { show, leave, audio: { voice, water, gains, levels }, ripple };
+  return { show, leave, playMember, audio: { voice, water, gains, levels }, ripple };
 })();
