@@ -33,7 +33,7 @@ body:not(.garden-on) .btn:is(.secondary,.guide-secondary){color:var(--text);back
 body:not(.garden-on) .btn:is(.secondary,.guide-secondary):hover{border-color:var(--g-champagne);background:#0f2635}
 
 /* Panels */
-body:not(.garden-on) :is(.panel:not(.visual-panel),.step-card,.media-panel,.s-card,.playlists,.pack-card,.kit-card,.plan,.lib-banner,.library-teaser,.featured-session,.kit-list-panel),body:not(.garden-on) .plan.feat,body:not(.garden-on) .faq details{background:#0b1d2acc;border:1px solid var(--border);box-shadow:none}
+body:not(.garden-on) :is(.panel:not(.visual-panel),.step-card,.media-panel,.s-card,.playlists,.kit-card,.plan,.collection),body:not(.garden-on) .faq details{background:#0b1d2acc;border:1px solid var(--border);box-shadow:none}
 body:not(.garden-on) :is(input:not([type=range],[type=checkbox],[type=radio]),textarea,select){background:#03101b;color:var(--text);border:1px solid #d8c59580}
 body:not(.garden-on) :is(.quick-card,.blocker,.choice:not(.moment-choice)){background:#0b1d2acc;color:var(--text);border-color:var(--border)}
 body:not(.garden-on) :is(.quick-card,.blocker):hover{background:#0f2635;border-color:var(--g-champagne)}
@@ -92,6 +92,110 @@ body:not(.garden-on) .home-guide h2{font-size:clamp(1.75rem,2.5vw,2.35rem);lette
 #home-view .faq details{border-radius:16px}
 #home-view .faq summary{font:450 1.25rem/1.35 var(--n-serif)}
 
+/* Every other page: the garden across the top, then a calm night page */
+.n-banner{position:relative;isolation:isolate;overflow:hidden;display:flex;min-height:clamp(430px,56vh,540px)}
+.n-banner[hidden]{display:none}
+.n-banner .g-scene{--fx:.5;--fy:.5}
+.n-banner[data-view="library"] .g-scene,.n-banner[data-view="get-unstuck"] .g-scene{--fy:.42}
+.n-banner[data-view="pricing"] .g-scene,.n-banner[data-view="unwind"] .g-scene{--zoom:1.12;--fx:.9;--fy:.52}
+.n-banner[data-view="sleep-area"] .g-scene,.n-banner[data-view="sleep"] .g-scene{--fy:.62}
+.n-banner .g-veil{background:radial-gradient(ellipse 48% 70% at 22% 52%,#03101be6 0,#03101ba6 58%,transparent 100%),linear-gradient(180deg,#03101bb3 0,transparent 26%),linear-gradient(0deg,#03101b 0,#03101b99 9%,transparent 28%)}
+.n-calm .g-light::before,.n-calm .g-light::after{animation-play-state:paused}
+.n-banner-in{position:relative;display:flex;flex-direction:column;justify-content:center;padding:112px 0 44px}
+.n-banner .n-back{margin:0 0 6px;font-weight:400}
+.n-banner h1{margin:0;max-width:13em;text-shadow:0 2px 22px #03101b}
+.n-banner .hero-description{font:italic 400 clamp(1.15rem,1.45vw,1.4rem)/1.42 var(--n-serif);margin:14px 0 0;max-width:27em;text-wrap:balance;text-shadow:0 1px 14px #03101b;color:var(--text)}
+.n-banner .hero-description:empty{display:none}
+.n-banner .n-act{align-items:center;gap:12px 22px}.n-banner .n-act:empty{display:none}
+.n-banner .n-other{margin:0}
+.n-banner .n-under{position:absolute;right:0;bottom:26px;margin:0}
+.n-banner .n-under[hidden]{display:none}
+.n-banner .save-button{font-size:1.05rem;min-height:46px;padding:8px 18px;border-radius:99px;color:var(--text);background:#03101b99;border:1.25px solid #f7f2ec99}
+.n-banner .save-button[aria-pressed="true"]{border-color:var(--g-champagne);color:var(--g-champagne)}
+#catalog-view .band{margin:0 auto;padding:34px 0 70px}
+#experience.experience{max-width:1180px;padding-top:30px;padding-bottom:60px}
+
+/* Picture-led step and quiet rows */
+.n-step{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:flex-end;min-height:380px;border-radius:22px;border:1px solid #f7f2ec80}
+.n-step img{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover}
+.n-step::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#03101bf2 0,#03101bd9 42%,#03101b40 74%,transparent)}
+.n-step>div{padding:28px 32px}
+.n-step p{margin:8px 0 18px;font-size:1.08rem;color:var(--text)}
+body:not(.garden-on) .n-more{font-size:1.45rem;margin:34px 0 4px}
+.n-row{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:20px 4px;color:var(--text);text-decoration:none;border-bottom:1px solid var(--border)}
+.n-row strong{display:block;font:430 1.3rem/1.25 var(--n-serif)}
+.n-row small{display:block;margin-top:4px;font-size:1rem;line-height:1.45;color:var(--muted)}
+.n-row-go{flex:none;display:inline-flex;align-items:center;gap:10px;font:430 1.1rem/1.2 var(--n-serif);color:var(--g-champagne);text-align:right}
+.n-row-go::after{content:"";width:20px;height:12px;background:currentColor;clip-path:polygon(0 44%,82% 44%,62% 8%,72% 0,100% 50%,72% 100%,62% 92%,82% 56%,0 56%)}
+.n-row:hover strong{text-decoration:underline;text-decoration-color:var(--g-line);text-underline-offset:6px}
+#experience>.n-row:first-of-type{margin-top:16px}
+#experience .panel,#experience .media-panel{border-radius:22px}
+#experience .n-row+.panel{margin-top:26px}
+#experience .panel:not(.visual-panel){padding:clamp(22px,3vw,34px)}
+body:not(.garden-on) .visual-panel{background:linear-gradient(0deg,#03101bf2 0,#03101ba6 40%,transparent 72%),url("assets/garden/midnight-garden.webp") 62% 70%/cover;border:1px solid var(--border);min-height:470px;border-radius:22px}
+body:not(.garden-on) .visual-panel.full{border-radius:0;border:0}
+
+/* Library, sessions */
+body:not(.garden-on) .library-kind-title{font-size:clamp(1.6rem,2.3vw,2.1rem);margin:0 0 16px}
+body:not(.garden-on) .chip{font:430 1.08rem/1.2 var(--n-serif);min-height:46px;padding:9px 20px;background:#0b1d2acc;color:var(--text);border:1px solid var(--border)}
+body:not(.garden-on) .chip:hover{border-color:var(--g-champagne)}
+body:not(.garden-on) .chip.on{background:var(--n-purple);color:var(--text);border-color:#d8c595cc}
+#catalog-view .lib-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:24px;margin-top:20px}
+#catalog-view .s-card{border-radius:20px;border-color:#f7f2ec4d;scroll-margin-top:24px}
+#catalog-view .s-art:not(.named-cover){height:auto;aspect-ratio:2/1;display:flex;align-items:flex-end;background-color:#0f2635}
+#catalog-view .s-art:not(.named-cover)::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#03101bf5 0,#03101bcc 34%,#03101b4d 60%,transparent 82%)}
+#catalog-view .s-art .s-img{filter:brightness(.8) saturate(.88)}
+#catalog-view .s-art h3{position:relative;z-index:1;margin:0;padding:16px 22px 14px;font:430 1.5rem/1.15 var(--n-serif);text-wrap:balance}
+#catalog-view .s-body{padding:14px 22px 20px;gap:12px}
+#catalog-view .s-body .desc{margin:0;font-size:1rem;color:var(--text)}
+#catalog-view .s-body .meta{margin:0;font-size:.95rem;font-weight:500;color:var(--g-champagne)}
+#catalog-view .preview-box{margin-top:auto;padding:12px 0 0;border:0;border-radius:0;background:none;gap:8px}
+#catalog-view .prev-what{margin:0;font-size:.95rem;font-weight:500;color:var(--text)}
+#catalog-view .prev-end{margin:0;color:var(--g-champagne)}
+#catalog-view .member-link{justify-content:flex-start;color:var(--text);font-size:1rem;text-decoration:underline;text-decoration-color:var(--g-line);margin-top:0}
+#catalog-view .free-full .btn{margin-top:auto;align-self:flex-start}
+#catalog-view .library-results{margin:16px 0 0;font-size:.98rem}
+#catalog-view .collection{border-radius:20px}
+#catalog-view .collection summary strong{font:430 1.35rem/1.25 var(--n-serif)}#catalog-view .collection summary small{font-size:.98rem;margin-top:3px}
+#catalog-view .collection-item h4{font:430 1.25rem/1.25 var(--n-serif)}
+#catalog-view .lib-cta{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-top:40px;padding:clamp(28px,4vw,48px);border-radius:22px;border:1px solid #d8c59580;background:linear-gradient(90deg,#03101bf2 0,#03101bcc 55%,#03101b66 100%),url("assets/garden/card-drift-off.webp") 50% 60%/cover}
+#catalog-view .lib-cta p{margin:8px 0 0;font-size:1.08rem;color:var(--text)}
+
+#catalog-view #lib-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,255px),1fr))}
+/* Membership */
+body:not(.garden-on) .n-plan.plan{background:#0b1d2a;display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1fr);padding:0;overflow:hidden;border-radius:24px;border-color:#d8c59580;margin-bottom:18px}
+.n-plan-art{background:linear-gradient(270deg,#0b1d2a 0,transparent 30%),url("assets/garden/midnight-garden.webp") 6% 100%/auto 165%}
+.n-plan-body{padding:clamp(24px,3.6vw,46px)}
+body:not(.garden-on) .n-plan ul{list-style:none;margin:20px 0 26px;padding:0;display:grid;gap:10px}
+.n-plan li{position:relative;padding-left:28px;font-size:1.05rem;line-height:1.5;color:var(--text)}
+.n-plan li::before{content:"";position:absolute;left:2px;top:.62em;width:9px;height:9px;border-radius:50%;background:var(--g-champagne);box-shadow:0 0 10px #e6cd97aa}
+.n-plan .price{font:430 2.7rem/1 var(--n-serif);margin:20px 0 0;color:var(--text)}
+.n-plan .price small{font:500 1.05rem/1.3 "DM Sans",system-ui,sans-serif;color:var(--muted)}
+.n-plan .btn{width:100%}
+.n-plan .note,.n-plan .small-note{font-size:.95rem;margin:10px 0 0}
+.n-period{border:0;margin:18px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.n-period legend{padding:0 0 8px;font-weight:500}
+.n-period label{position:relative;display:block;cursor:pointer}
+.n-period input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
+.n-period span{display:block;min-height:70px;padding:12px 16px;border-radius:16px;border:1px solid #f7f2ec66;background:#03101b99}
+.n-period strong{display:block;font:430 1.25rem/1.25 var(--n-serif)}.n-period small{font-size:.95rem;color:var(--text)}
+.n-period input:checked+span{background:var(--n-purple);border-color:var(--g-champagne);box-shadow:inset 0 0 0 1px var(--g-champagne)}
+.n-period input:focus-visible+span{outline:3px solid var(--g-champagne);outline-offset:4px}
+
+/* Reset Kit, tools, My space */
+body:not(.garden-on) .kit-card{border-radius:24px;align-items:start}
+.kit-visual img{filter:brightness(.88)}
+body:not(.garden-on) .kit-sessions li{background:none;border:0;border-bottom:1px solid #d8c59529;border-radius:0;padding:12px 2px}
+body:not(.garden-on) :is(.k-ico,.tool-icon){background:none;color:var(--g-champagne);border:1px solid var(--border);border-radius:50%}
+body:not(.garden-on) .k-len{background:none;color:var(--g-champagne);font-weight:500}
+body:not(.garden-on) .kit-form{background:#03101b80;border-color:var(--border)}
+#experience .tool-grid{gap:14px}
+#experience .quick-card{border-radius:18px;padding:18px 20px}
+#experience .quick-card h3{font-size:1.28rem}#experience .quick-card p{font-size:1rem}
+#experience .empty{border-color:var(--border);background:none}
+body:not(.garden-on) .duration button[aria-pressed="true"],body:not(.garden-on) .duration .on{background:var(--n-purple);color:var(--text);border-color:#d8c595cc}
+body:not(.garden-on) #faq{padding-top:34px;max-width:1180px}
+
 @media(max-width:860px){
   body{--n-edge:22px}
   .n-words{max-width:460px}
@@ -120,4 +224,19 @@ body:not(.garden-on) .home-guide h2{font-size:clamp(1.75rem,2.5vw,2.35rem);lette
   .n-other{margin-top:8px}
   .n-rec .n-under{padding-top:64px}
   .n-act .btn{flex:1 1 auto}
+  .n-banner{min-height:0}
+  .n-banner .g-frame{background:#03101b}
+  .n-banner .g-scene,.n-banner[data-view] .g-scene{--zoom:1;--fx:.882;--fy:0;--w:calc(100cqw*2.2);margin-top:calc(100cqh - 346px)}
+  .n-banner .g-scene::after{content:"";position:absolute;inset:auto 0 0;height:45%;background:linear-gradient(0deg,#03101b 55%,transparent)}
+  .n-banner .g-veil{background:linear-gradient(0deg,#03101b 0,transparent 26px,transparent 92px,#03101b80 126px,#03101b 172px)}
+  .n-banner-in{padding:116px 0 150px}
+  .n-banner h1{font-size:2.3rem}
+  .n-banner .n-act{margin-top:18px}.n-banner .n-act .btn{flex:0 1 auto}
+  .n-banner .n-under{right:auto;left:0;bottom:14px}
+  .n-step{min-height:360px}.n-step>div{padding:22px}
+  .n-row{flex-wrap:wrap;gap:10px 16px;padding:18px 2px}.n-row>span:first-child{flex:1 1 100%}
+  #catalog-view .lib-grid,#catalog-view #lib-grid{grid-template-columns:1fr}
+  body:not(.garden-on) .n-plan.plan{grid-template-columns:1fr}.n-plan-art{min-height:190px;background:linear-gradient(0deg,#0b1d2a 0,transparent 45%),url("assets/garden/midnight-garden.webp") 4% 100%/900px auto}
+  #catalog-view .lib-cta .btn{width:100%}
 }
+@media(max-width:360px){.n-period{grid-template-columns:1fr}}
