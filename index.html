@@ -384,14 +384,30 @@ input::placeholder,textarea::placeholder{color:#c5bbdb}
 <!-- Explore: the six starting points, guided help, Reset Kit, Library preview, About and Questions. -->
 <div id="home-view" hidden>
     <section class="n-hero" id="explore-scene" aria-labelledby="home-title">
-      <div class="wrap n-hero-in">
+      <div class="wrap n-hero-in" id="explore-choose">
         <div class="n-words">
-          <p class="brand-tagline">Less overwhelm. More momentum.</p>
-          <h1 id="home-title" tabindex="-1">What’s happening in your brain <em>right now?</em></h1>
+          <h1 id="home-title" tabindex="-1">What would help <em>right now?</em></h1>
           <p class="hero-description">You don’t have to figure everything out. Let’s take one small step together.</p>
         </div>
-        <div class="moment-grid" id="moment-choices" role="group" aria-label="Choose what you need"><a class="choice moment-choice accent-unstuck" href="#guide-start" data-guide="start"><span class="n-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-9M12 12c0-4-3-6-7-6 0 4 3 6 7 6zM12 14c0-3.500 2.500-5.500 6.500-5.500 0 3.500-2.500 5.500-6.500 5.500z"/></svg></span><span><strong>I can’t get started</strong><small>Get unstuck</small></span></a><a class="choice moment-choice accent-unwind" href="#guide-overwhelm" data-guide="overwhelm"><span class="n-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18.500h10a4 4 0 0 0 .6-7.950A5.800 5.800 0 0 0 6.500 9.900 4.400 4.400 0 0 0 7 18.500z"/></svg></span><span><strong>I’m overwhelmed</strong><small>Unwind</small></span></a><a class="choice moment-choice accent-focus" href="#guide-focus" data-guide="focus"><span class="n-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 8v4.300l2.800 1.700"/></svg></span><span><strong>I need to focus</strong><small>Focus</small></span></a><a class="choice moment-choice accent-unwind" href="#guide-rest" data-guide="rest"><span class="n-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19.500S4.500 15 4.500 9.600A4 4 0 0 1 12 7.700a4 4 0 0 1 7.500 1.900C19.500 15 12 19.500 12 19.500z"/></svg></span><span><strong>I’m emotionally drained</strong><small>Unwind</small></span></a><a class="choice moment-choice accent-unstuck" href="#guide-decide" data-guide="decide"><span class="n-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-6.500M12 14.500C12 10 6 11 6 5M12 14.500c0-4.500 6-3.500 6-9.500M3.500 7.500 6 4.800l2.500 2.700M15.500 7.500 18 4.800l2.500 2.700"/></svg></span><span><strong>I can’t decide</strong><small>Get unstuck</small></span></a><a class="choice moment-choice accent-sleep" href="#guide-sleep" data-guide="sleep"><span class="n-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19.500 14.300A8 8 0 1 1 10 4.500a6.300 6.300 0 0 0 9.500 9.800z"/></svg></span><span><strong>I can’t switch off</strong><small>Sleep</small></span></a></div>
-        <div class="n-under"><p class="hero-note">No sign-up for these tools. What you type into the guide stays in this page. Two minutes counts.</p><button type="button" class="g-pill" data-still role="switch" aria-checked="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20C8 14 12 11 16 9M6.5 16.5C3.5 9 9 4 20.5 4c.3 10-5 15.500-12 13.500"/></svg><span>Still mode<span data-still-state aria-hidden="true"></span></span></button></div>
+        <ul class="n-choices">
+          <li><a class="n-choice accent-unstuck" href="#explore-start"><span class="n-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-9M12 12c0-4-3-6-7-6 0 4 3 6 7 6zM12 14c0-3.5 2.500-5.500 6.500-5.500 0 3.500-2.500 5.500-6.500 5.500z"/></svg></span><span>Help me get started</span><svg class="n-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18M15 6l6 6-6 6"/></svg></a></li>
+          <li><a class="n-choice accent-focus" href="#explore-quiet"><span class="n-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8c2.300 0 2.300 1.600 4.500 1.600S9.800 8 12 8s2.300 1.600 4.500 1.600S18.700 8 21 8M3 13c2.300 0 2.300 1.600 4.500 1.600S9.800 13 12 13s2.300 1.600 4.500 1.600S18.700 13 21 13M7.500 18c2.200 0 2.200 1.600 4.500 1.600s2.300-1.600 4.500-1.600"/></svg></span><span>Quiet my busy mind</span><svg class="n-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18M15 6l6 6-6 6"/></svg></a></li>
+          <li><a class="n-choice accent-unwind" href="#explore-unwind"><span class="n-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19.500c-2.600-1.900-3.800-4.300-3.800-6.900 0-2.900 1.500-5.500 3.800-7.600 2.300 2.100 3.800 4.700 3.800 7.600 0 2.600-1.200 5-3.800 6.900zM8.500 9.800C6.900 9.300 5.300 9.200 3.500 9.600c.3 5 3.300 9 8.500 9.900 5.200-.9 8.200-4.900 8.500-9.900-1.800-.4-3.400-.3-5 .2"/></svg></span><span>Help me unwind</span><svg class="n-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18M15 6l6 6-6 6"/></svg></a></li>
+        </ul>
+        <div class="n-under"><button type="button" class="g-pill" data-still role="switch" aria-checked="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20C8 14 12 11 16 9M6.5 16.5C3.5 9 9 4 20.5 4c.3 10-5 15.500-12 13.500"/></svg><span>Still mode<span data-still-state aria-hidden="true"></span></span></button></div>
+      </div>
+      <div class="wrap n-hero-in n-rec" id="explore-rec" hidden>
+        <a class="n-back" href="#explore">← Choose something else</a>
+        <div class="n-words">
+          <p class="n-path" id="rec-path"></p>
+          <h1 id="rec-title" tabindex="-1"></h1>
+          <p class="hero-description" id="rec-line"></p>
+          <p class="n-access" id="rec-access"></p>
+          <div class="n-act"><a class="btn guide-primary" id="rec-listen" hidden>Listen in the garden</a><button type="button" class="btn guide-primary" id="rec-preview" hidden></button><a class="btn guide-secondary" id="rec-signin" href="members.html" hidden>Member sign in</a></div>
+          <p class="n-status" id="rec-status" role="status"></p>
+          <a class="n-other" id="rec-other" href="#library">Show me other options</a>
+        </div>
+        <div class="n-under"><button type="button" class="g-pill" data-still role="switch" aria-checked="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20C8 14 12 11 16 9M6.5 16.5C3.5 9 9 4 20.5 4c.3 10-5 15.500-12 13.500"/></svg><span>Still mode<span data-still-state aria-hidden="true"></span></span></button></div>
       </div>
     </section>
     <div class="wrap n-guide">
@@ -399,53 +415,10 @@ input::placeholder,textarea::placeholder{color:#c5bbdb}
           <p class="guide-kicker">Start here</p><h2 tabindex="-1">One small thing at a time.</h2><p>Choose how you’re feeling, and we’ll find a tiny next step together.</p><a class="btn guide-primary" href="#guide-start">Help me get started</a><a class="guide-exit" href="#guide-rest">I’d rather rest</a>
         </section>
     </div>
-    <section class="wrap concise-section how-section" aria-labelledby="how-title">
+    <section class="wrap concise-section how-section" id="how-section" aria-labelledby="how-title">
       <h2 id="how-title">One small step, not a whole plan.</h2><p class="sub">A little help in the moment, at your pace.</p>
       <div class="how-grid"><article class="accent-unstuck"><span class="moment-icon" aria-hidden="true">1</span><h3>Name what’s happening</h3><p>Pick the closest match. No diagnosis, quiz or account.</p></article><article class="accent-focus"><span class="moment-icon" aria-hidden="true">2</span><h3>Do one small thing together</h3><p>Try one action with a timer you can pause or stop.</p></article><article class="accent-unwind"><span class="moment-icon" aria-hidden="true">3</span><h3>Choose what’s next</h3><p>Keep going, try again, or rest. Rest counts, too.</p></article></div>
     </section>
-    <section class="wrap concise-section n-paths" aria-labelledby="paths-title">
-      <h2 id="paths-title">Or follow a path.</h2>
-      <ul class="g-cards">
-        <li><a class="g-card" href="#get-unstuck"><img src="assets/garden/card-garden-steps.webp" alt="" width="960" height="480" loading="lazy" decoding="async"><span>Get unstuck<small>Start with one motion</small></span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18M15 6l6 6-6 6"/></svg></a></li>
-        <li><a class="g-card" href="#focus-area"><img src="assets/garden/card-find-your-flow.webp" alt="" width="960" height="480" loading="lazy" decoding="async"><span>Focus<small>One thing at a time</small></span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18M15 6l6 6-6 6"/></svg></a></li>
-        <li><a class="g-card" href="#unwind"><img src="assets/garden/card-quiet-the-noise.webp" alt="" width="960" height="480" loading="lazy" decoding="async"><span>Unwind<small>Take a soft landing</small></span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18M15 6l6 6-6 6"/></svg></a></li>
-        <li><a class="g-card" href="#sleep-area"><img src="assets/garden/card-drift-off.webp" alt="" width="960" height="480" loading="lazy" decoding="async"><span>Sleep<small>Let the day be done</small></span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18M15 6l6 6-6 6"/></svg></a></li>
-      </ul>
-    </section>
-    <section class="wrap concise-section" aria-labelledby="featured-title"><div id="home-featured" class="featured-session"><div class="featured-art fern"></div><div><p class="eyebrow">Free guided audio · no sign-up</p><h2 id="featured-title">Just start the tiny thing</h2><p>Make the task you’re avoiding a little smaller.</p><a class="btn secondary" href="#sessions">Explore free sessions</a></div></div></section>
-    <section class="wrap concise-section home-kit accent-unstuck" aria-labelledby="home-kit-title">
-      <div class="home-kit-intro">
-        <p class="eyebrow">Free digital audio kit</p>
-        <h2 id="home-kit-title">The Reset Kit</h2>
-        <p>Five short resets for the moments that knock you off track, about ten minutes in all.</p>
-        <a class="btn guide-primary" href="#kit">Explore the free Reset Kit</a>
-      </div>
-      <figure class="home-package home-kit-package">
-        <a href="#kit" aria-label="Explore the free Reset Kit"><img src="assets/brand/reset-kit.webp" srcset="assets/brand/reset-kit-720.webp 720w, assets/brand/reset-kit.webp 1200w" sizes="(max-width:760px) 90vw, (max-width:1180px) 45vw, 540px" width="1200" height="900" loading="lazy" decoding="async" alt="The ADHD Reset Kit — branded cream and peach audio collection, with five short resets."></a>
-        <figcaption>Digital audio only. Packaging and accessories are illustrative.</figcaption>
-      </figure>
-      <div class="kit-list-panel"><h3>What’s inside</h3><ul><li class="accent-unstuck"><span class="area-dot" aria-hidden="true"></span><div><strong>Morning launch</strong><small>Start the day with one small win.</small></div><span>2:11</span></li><li class="accent-focus"><span class="area-dot" aria-hidden="true"></span><div><strong>Task-switch reset</strong><small>Clear your head between things.</small></div><span>1:03</span></li><li class="accent-unwind"><span class="area-dot" aria-hidden="true"></span><div><strong>Doom-scroll escape</strong><small>Step out of the scroll, kindly.</small></div><span>1:32</span></li><li class="accent-unwind"><span class="area-dot" aria-hidden="true"></span><div><strong>Before a hard conversation</strong><small>Get steady before you talk.</small></div><span>2:02</span></li><li class="accent-sleep"><span class="area-dot" aria-hidden="true"></span><div><strong>Wind-down for bed</strong><small>Help a busy brain clock out.</small></div><span>2:44</span></li></ul></div>
-    </section>
-    <section class="wrap concise-section" aria-labelledby="home-library-title">
-      <div class="library-teaser accent-unwind">
-        <div class="teaser-head home-library-head">
-          <div class="home-library-intro">
-            <p class="eyebrow">The Unwind Library</p>
-            <h2 id="home-library-title">Find support for the moment you’re in.</h2>
-            <p>33 digital resources: 21 guided audios, 7 voice-free soundscapes and 5 printable tools. Find what fits your moment.</p>
-            <a class="btn guide-primary" href="#library">Explore the Library</a> <a class="btn secondary offer-compare" href="#pricing">Compare access options</a>
-          </div>
-          <figure class="home-package home-library-package">
-            <a href="#library" aria-label="Explore the Unwind Library"><img src="assets/brand/library.webp" width="1200" height="900" loading="lazy" decoding="async" alt="The Unwind Library: 33 digital resources, illustrated with a box, phone and headphones."></a>
-            <figcaption>Digital audio and printable PDFs only. Packaging and accessories are illustrative.</figcaption>
-          </figure>
-        </div>
-        <div class="library-preview" id="home-library-preview"></div>
-      </div>
-    </section>
-    <section class="about n-about" aria-labelledby="about-title"><div class="wrap"><h2 id="about-title">Made for real, messy days.</h2><p>I'm Lisa, and I know what it's like to have ten thoughts competing for the same little corner of your brain. Unwind ADHD is a place to take a breath, get one thing started, or just be for a moment.</p><p>Come as you are. You can move, fidget, skip, pause, and begin again whenever you like.</p></div></section>
-
-
     <section class="wrap band faq" id="faq" aria-labelledby="faq-title">
       <h2 id="faq-title">Questions</h2>
       <details><summary>Do I have to sit still?</summary><p>No. Fidget, rock, pace or tap. Everything here is built around movement.</p></details>
@@ -549,7 +522,7 @@ input::placeholder,textarea::placeholder{color:#c5bbdb}
 </main>
 <footer class="wrap footer">
   <a class="brand" href="#home"><img class="brand-logo" src="assets/brand/unwind-adhd_horizontal_reverse.svg" alt="Unwind ADHD — Less overwhelm. More momentum." width="2400" height="653"></a>
-  <div class="footer-links"><a href="#explore">Explore</a><a href="#get-unstuck">Get unstuck</a><a href="#focus-area">Focus</a><a href="#unwind">Unwind</a><a href="#sleep-area">Sleep</a><a href="#tools">All tools</a><a href="#about-info">About</a><a href="#faq">Questions</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="members.html">Member sign in</a><a id="support-link" hidden>Contact</a></div>
+  <div class="footer-links"><a href="#explore">Explore</a><a href="#get-unstuck">Get unstuck</a><a href="#focus-area">Focus</a><a href="#unwind">Unwind</a><a href="#sleep-area">Sleep</a><a href="#tools">All tools</a><a href="#kit">Reset Kit</a><a href="#about-info">About</a><a href="#faq">Questions</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="members.html">Member sign in</a><a id="support-link" hidden>Contact</a></div>
   <p>For everyday focus and relaxation. Not medical treatment. © 2026 Unwind ADHD.</p>
 </footer>
 <dialog id="lib-pop" class="lib-pop" aria-labelledby="mp-title">
@@ -1088,6 +1061,49 @@ function wireUnstuck(){
 }
 
 
+/* Lisa's approved three paths. Each choice leads to one recording; its access label and preview come from the Library. */
+const EXPLORE_RECS = {
+  'explore-start': {path:'Help me get started', session:'session-i-cant-make-myself-start', listen:'#listen-i-cant-make-myself-start', background:'Gentle River', accent:'accent-unstuck'},
+  'explore-quiet': {path:'Quiet my busy mind', session:'session-everything-feels-like-too-much', listen:'#garden', background:'Bamboo Water Fountain', accent:'accent-focus'},
+  'explore-unwind': {path:'Help me unwind', session:'session-i-dont-have-anything-left-today', listen:'#listen-i-dont-have-anything-left-today', background:'Gentle Evening Rain', accent:'accent-unwind'}
+};
+function showRecommendation(rec, loaded = paidList.length > 0) {
+  const at = n => document.getElementById('rec-' + n), r = paidList.find(x => sessionRoute(x) === rec.session);
+  at('path').textContent = rec.path;
+  if (!r) {   // drawn again once the Library list has loaded
+    ['title', 'line', 'access'].forEach(n => { at(n).textContent = ''; });
+    ['listen', 'preview', 'signin'].forEach(n => { at(n).hidden = true; });
+    at('status').textContent = loaded ? 'This recording didn’t load. Check your connection, then refresh the page.' : '';
+    return;
+  }
+  const free = isFree(r), box = document.getElementById('explore-rec');
+  box.className = 'wrap n-hero-in n-rec ' + rec.accent;
+  at('title').textContent = r.title;
+  at('line').textContent = r.description;
+  const access = (free ? 'Free full recording, ' : 'Member recording, ') + r.length + ', with ' + rec.background;
+  at('access').textContent = access;
+  at('status').textContent = '';
+  at('listen').href = rec.listen;
+  at('listen').hidden = !free;
+  at('preview').hidden = at('signin').hidden = free;
+  at('other').onclick = () => { paidFilter = paidArea(r.focus); filterPaidLibrary(); };
+  if (free) return;
+  let here = true;
+  const name = (r.preview_seconds || 30) + '-second preview', preview = new Audio();
+  preview.preload = 'none'; preview.src = r.preview.replace(/^\//, '');
+  const paint = () => { at('preview').textContent = (preview.paused ? 'Play the free ' : 'Pause the ') + name; };
+  paint();
+  ['play', 'pause', 'ended'].forEach(e => preview.addEventListener(e, paint));
+  const failed = () => { if (here) at('status').textContent = 'The preview didn’t load. Check your connection and try again.'; };
+  preview.addEventListener('error', failed);
+  at('preview').onclick = () => { at('status').textContent = ''; if (preview.paused) { document.querySelectorAll('audio').forEach(a => a.pause()); preview.play().catch(failed); } else preview.pause(); };
+  addCleanup(() => { here = false; preview.pause(); });
+  /* The server decides who is a member, and checks again before it sends any audio. */
+  fetch('/api/member/session', {credentials: 'same-origin', cache: 'no-store'}).then(x => x.ok ? x.json() : null).then(me => {
+    if (!here || !me || !me.member) return;
+    preview.pause(); at('listen').hidden = false; at('preview').hidden = at('signin').hidden = true;
+  }).catch(() => {});
+}
 /* Shows which of the three menu choices this page belongs to */
 function markMenu(href) {
   document.querySelectorAll('[data-garden-nav="home"] a').forEach(a => { if (a.getAttribute('href') === href) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
@@ -1114,20 +1130,28 @@ function render(id, move = true) {
     return;
   }
   UnwindGarden.leave();
-  const showHome = id === 'explore' || id === 'faq' || !!key;
-  UnwindGarden.visit(showHome ? document.getElementById('explore-scene') : null, !!key);
+  const rec = EXPLORE_RECS[id], scene = id === 'explore' || !!rec;   // Explore: one question, then one recommendation
+  const showHome = scene || id === 'faq' || !!key;
+  UnwindGarden.visit(scene ? document.getElementById('explore-scene') : null);
   markMenu(showHome ? '#explore' : catalogKey === 'library' ? '#library' : id === 'saved' ? '#saved' : '');
   home.hidden = !showHome; catalog.hidden = !catalogKey; experience.hidden = showHome || !!catalogKey;
-  document.body.classList.toggle('app-view', !showHome);
+  document.body.classList.toggle('app-view', !scene);
   catalog.querySelectorAll('[data-catalog]').forEach(el => {el.hidden = el.dataset.catalog !== catalogKey;});
   document.querySelectorAll('[data-guide]').forEach(el => {if (el.dataset.guide === key) el.setAttribute('aria-current','true'); else el.removeAttribute('aria-current');});
   if (showHome) {
-    document.title = EXPLORE_TITLE;
+    document.getElementById('explore-scene').hidden = !scene;
+    document.getElementById('explore-choose').hidden = !!rec;
+    document.getElementById('explore-rec').hidden = !rec;
+    document.getElementById('how-section').hidden = document.querySelector('.n-guide').hidden = !key;
+    document.getElementById('faq').hidden = id !== 'faq';
+    document.title = rec ? rec.path + ' | Unwind ADHD' : id === 'faq' ? 'Questions | Unwind ADHD' : key ? 'One small step | Unwind ADHD' : EXPLORE_TITLE;
+    if (rec) showRecommendation(rec);
     const guide = document.getElementById('home-guide');
     addCleanup(window.UnwindHomeGuide.mount(guide, key));
     if (move) requestAnimationFrame(() => {
-      if (key) { guide.querySelector('h2')?.focus({preventScroll:true}); const box = guide.getBoundingClientRect(); if (box.top < 0 || box.bottom > innerHeight) guide.scrollIntoView({block:'start'}); }
-      else if (id === 'faq') document.getElementById('faq').scrollIntoView(); else { window.scrollTo(0,0); document.getElementById('home-title').focus({preventScroll:true}); }
+window.scrollTo(0, 0);
+      const heading = document.querySelector(key ? '#home-guide h2' : id === 'faq' ? '#faq-title' : rec ? '#rec-title' : '#home-title');
+      if (heading) { heading.tabIndex = -1; heading.focus({preventScroll: true}); }
     });
     return;
   }
@@ -1163,7 +1187,7 @@ function render(id, move = true) {
     case 'visual': html = head(id, 'A little visual break.', 'Stay for a minute or as long as you like.') + visualHTML(); wire = wireVisual; break;
     case 'tools': html = head(id, 'Little helpers for busy brains.', 'Pick one whenever you need it. Everything stays on your device.') + toolsHTML(); break;
     case 'saved': html = head(id, 'My space', 'Find your favorite moments, whenever you need them.') + savedHTML(); wire = setupSaved; break;
-    case 'about-info': html = head(id, 'Hi, I’m Lisa.', 'Unwind ADHD is a little space for busy brains.') + '<section class="panel"><p>Some days, just starting feels like a mountain. Other days, the hard part is letting the day go. I made this space for both: little resets, quiet focus sessions, and simple tools you can reach for when you need a moment. You can come as you are and take everything at your own pace.</p></section>'; break;
+    case 'about-info': html = head(id, 'Hi, I’m Lisa.', 'Unwind ADHD is a little space for busy brains.') + '<section class="panel"><p>Some days, just starting feels like a mountain. Other days, the hard part is letting the day go. I made this space for both: little resets, quiet focus sessions, and simple tools you can reach for when you need a moment. You can come as you are and take everything at your own pace.</p></section><section class="panel"><h2>Made for real, messy days.</h2><p>I’m Lisa, and I know what it’s like to have ten thoughts competing for the same little corner of your brain. Unwind ADHD is a place to take a breath, get one thing started, or just be for a moment.</p><p>Come as you are. You can move, fidget, skip, pause, and begin again whenever you like.</p></section>'; break;
     case 'privacy': location.href = 'privacy.html'; return;
     default: location.hash = 'home'; return;
   }
@@ -1201,17 +1225,6 @@ document.addEventListener('click',e => {
   const a = e.target.closest && e.target.closest('[data-unlock][aria-disabled="true"], [data-offer][aria-disabled="true"]');
   if (a) e.preventDefault();
 });
-function buildHomeHighlights() {
-  const feature = findSession(SPACE_SESSIONS.start);
-  const el = document.getElementById('home-featured');
-  if (feature) el.innerHTML = '<div class="featured-art '+artCls(feature)+'">'+pic(feature)+'</div><div><p class="eyebrow">Free guided audio · no sign-up</p><h2 id="featured-title">'+esc(feature.title)+'</h2><p>'+esc(feature.description)+'</p>'+(feature.audio?'<audio controls preload="none" aria-label="Play '+esc(feature.title)+'" src="'+esc(feature.audio)+'"></audio>':'')+'<div class="feature-links"><details><summary>Read the transcript</summary><p>'+esc(feature.transcript)+'</p></details><a href="#sessions">All free sessions</a></div></div>';
-  const titles = ['I Can’t Make Myself Start','The Meadow','My Brain Won’t Let Me Sleep'];
-  const ordered = titles.map(title=>paid.sessions.find(r=>r.title.toLowerCase()===title.toLowerCase())).filter(Boolean);
-  const covered = paid.sessions.filter(coverSrc).slice(0,2);
-  const chosen = [...covered,...ordered.filter(r=>!covered.includes(r)),...paid.sessions.filter(r=>!ordered.includes(r)&&!covered.includes(r))].slice(0,3);
-  document.getElementById('home-library-preview').innerHTML = chosen.map(r=>'<a class="library-mini" data-preview-area="'+paidArea(r.focus)+'" href="#'+esc(sessionRoute(r))+'"><div class="mini-art '+artCls(r)+'">'+pic(r)+'</div><strong>'+esc(r.title)+'</strong><small>'+(isFree(r)?'Free / Full recording · ':'')+esc(wordsLen(r.length))+'</small></a>').join('');
-}
-document.getElementById('home-library-preview').addEventListener('click', e => { const a=e.target.closest('[data-preview-area]'); if(a){paidFilter=a.dataset.previewArea;filterPaidLibrary();} });
 /* Load content, then draw */
 let userScrolled = false; ['wheel', 'touchmove', 'keydown'].forEach(ev => addEventListener(ev, () => { userScrolled = true; }, { once: true, passive: true }));
 const getJSON = url => fetch(url, { cache: 'no-store' }).then(r => r.ok ? r.json() : {}).catch(() => ({}));
@@ -1225,7 +1238,7 @@ Promise.all([getJSON('content/sessions.json'), getJSON('content/focus.json'), ge
   settings = cfg || {};
   paid = lib && Array.isArray(lib.sessions) ? lib : paid;
   buildLibrary(); buildPaidLibrary(); buildExtraCollections(); applyLibBanner(); buildTracks(); applySettings(); applyUnlock(); applyMembershipOffers();
-  buildHomeHighlights();
+  if (EXPLORE_RECS[route]) showRecommendation(EXPLORE_RECS[route], true);
   if ((route === 'pack' || route === 'pricing') && !userScrolled) document.getElementById('pricing')?.scrollIntoView();
   if (route === 'start') { const holder = $('#unstuck-audio'); if (holder) holder.innerHTML = audioCard('start'); }
   else if (['overwhelm', 'thoughts', 'sleep', 'email'].includes(route)) render(route);
