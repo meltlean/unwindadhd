@@ -49,13 +49,11 @@ body:not(.garden-on) .footer{border-color:var(--border)}
 .n-words{max-width:600px}
 body:not(.garden-on) .n-hero h1{margin:0;text-shadow:0 2px 22px #03101b}
 .n-hero .hero-description{font:italic 400 clamp(1.2rem,1.6vw,1.5rem)/1.4 var(--n-serif);margin:16px 0 0;max-width:23em;text-wrap:balance;text-shadow:0 1px 14px #03101b}
-.n-choices{list-style:none;margin:auto 0 0;padding:120px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
-.n-choice{display:flex;align-items:center;gap:16px;min-height:104px;padding:16px 24px;border-radius:20px;color:var(--text);text-decoration:none;font:430 clamp(1.25rem,1.75vw,1.6rem)/1.2 var(--n-serif);background:#041522d9;border:1px solid #d8c59580;backdrop-filter:blur(6px)}
-.n-choice:hover{background:#0c2536e6;border-color:var(--accent)}
-.n-choice span:nth-child(2){flex:1}
-.n-go{flex:none;width:26px;height:26px;color:var(--g-champagne)}
-.n-icon{flex:none;color:var(--accent);line-height:0;filter:drop-shadow(0 0 9px color-mix(in srgb,var(--accent) 55%,transparent))}
-.n-icon svg{width:38px;height:38px}
+/* The homepage's own picture cards */
+.n-choices{margin:auto 0 0;padding:90px 0 0;max-width:none;gap:22px}
+.n-choices .g-card{font-family:var(--n-serif);line-height:1.15;border-color:#f7f2ec99}
+.n-choices .g-card:hover{border-color:var(--g-champagne)}
+.n-choices .g-card::after{background:linear-gradient(0deg,#03101bf5 0,#03101bd0 30%,#03101b59 50%,transparent 70%)}
 .n-under{display:flex;justify-content:flex-end;margin-top:18px}
 .n-back,.n-other{display:inline-flex;align-items:center;min-height:44px;color:var(--text);font-size:1rem;text-decoration:underline;text-underline-offset:6px;text-decoration-color:var(--g-line);text-shadow:0 1px 12px #03101b}
 .n-back{align-self:flex-start;margin-bottom:clamp(12px,3.5vh,40px);text-decoration:none}.n-back:hover{text-decoration:underline}
@@ -97,8 +95,6 @@ body:not(.garden-on) .home-guide h2{font-size:clamp(1.75rem,2.5vw,2.35rem);lette
 @media(max-width:860px){
   body{--n-edge:22px}
   .n-words{max-width:460px}
-  .n-choices{grid-template-columns:1fr;gap:12px;max-width:520px;width:100%}
-  .n-choice{min-height:76px;padding:12px 20px}
   body:not(.garden-on) .home-guide{padding:186px 24px 26px;background:linear-gradient(180deg,transparent 50px,#061622 182px),url("assets/garden/midnight-garden.webp") -190px -390px/900px auto no-repeat,#061622}
   #home-view .how-grid{grid-template-columns:1fr;gap:34px}
 }
@@ -107,14 +103,14 @@ body:not(.garden-on) .home-guide h2{font-size:clamp(1.75rem,2.5vw,2.35rem);lette
   body.app-view:not(.garden-on) .g-header{padding-bottom:8px}
   .n-hero{min-height:max(600px,100svh)}
   .n-hero .g-frame{background:#03101b}
-  .n-hero .g-scene{--zoom:1;--fx:.882;--fy:0;--w:calc(100cqw*2.75);margin-top:clamp(0px,calc(100svh - 700px),70px)}
+  .n-hero .g-scene{--zoom:1;--fx:.882;--fy:0;--w:calc(100cqw*2.3);margin-top:clamp(48px,calc(100svh - 664px),110px)}
   .n-hero .g-scene::after{content:"";position:absolute;inset:auto 0 0;height:22%;background:linear-gradient(0deg,#03101b,transparent)}
   .n-hero .g-veil{background:linear-gradient(180deg,#03101beb 0,#03101bd1 210px,#03101b66 262px,transparent 310px)}
   .n-hero-in{padding:124px 0 16px}
   .n-hero .hero-description{font-size:1.15rem;margin-top:10px}
-  .n-choices{padding-top:130px;gap:10px;max-width:none}
-  .n-choice{min-height:66px;border-radius:16px;padding:10px 16px;font-size:1.3rem}
-  .n-icon svg{width:30px;height:30px}
+  .n-choices{padding-top:120px;gap:10px;margin-bottom:0}
+  .n-choices .g-card{min-height:100px;padding:9px 18px;font-size:1.45rem}
+  .n-choices li:last-child img{object-position:50% 88%}
   .n-under{margin-top:12px;justify-content:flex-start}
   .n-hero:has(.n-rec:not([hidden])) .g-scene{--w:calc(100cqw*2.2);margin-top:calc(100cqh - 350px)}
   .n-hero:has(.n-rec:not([hidden])) .g-veil{background:linear-gradient(0deg,transparent 96px,#03101b80 128px,#03101b 176px)}
