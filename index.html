@@ -160,10 +160,6 @@ html.pop-open{overflow:hidden}
 .lib-intro{margin-bottom:28px}
 .lib-intro .sub{color:var(--muted);margin-top:8px;max-width:560px}
 .lib-intro-cta{margin-top:20px}
-.lib-intro.has-banner{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:44px;align-items:center}
-.lib-banner{margin:0;border-radius:22px;overflow:hidden;border:1px solid #ffffff2a;box-shadow:0 22px 60px #0000004d;background:#2a2650}
-.lib-banner img{display:block;width:100%;height:auto}
-@media (max-width:860px){.lib-intro.has-banner{grid-template-columns:1fr;gap:24px}.lib-banner{border-radius:18px}}
 .lib-cta{margin-top:22px;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;border:1px solid #ffd2b955;border-radius:20px;padding:18px 22px;background:linear-gradient(120deg,#3a2c5c,#4a3058)}
 .lib-cta p{margin:0;color:#f3ecff}
 .lib-cta p strong{color:var(--peach)}
@@ -479,6 +475,7 @@ input::placeholder,textarea::placeholder{color:#c5bbdb}
       <div class="lib-cta"><div><h2>Hear every recording in full.</h2><p>One membership opens the whole Library. $9 a month or $79 a year.</p></div><a class="btn primary" href="#pricing">See membership</a></div>
     </section></div>
   <div data-catalog="pricing" hidden>    <section class="wrap band" id="pricing" aria-labelledby="banner-title">
+      <p class="old-offer" id="old-offer" hidden>The one-time Library isn’t sold anymore. Membership now opens the recordings. Nothing changes for anything you’ve already bought.</p>
       <article class="plan n-plan" aria-labelledby="plan-title">
         <div class="n-plan-art" aria-hidden="true"></div>
         <div class="n-plan-body">
@@ -524,7 +521,7 @@ input::placeholder,textarea::placeholder{color:#c5bbdb}
     <button type="button" class="mp-x" id="mp-x" aria-label="Close">×</button>
     <div class="mp-art" id="mp-art"><img id="mp-img" alt=""></div>
     <div class="mp-body">
-      <p class="mp-eyebrow">✦ The Unwind Library</p>
+      <p class="mp-eyebrow">The Unwind Membership</p>
       <h2 id="mp-title" tabindex="-1" autofocus>Want to hear the rest?</h2>
       <p class="mp-heard" id="mp-heard"></p>
       <p class="mp-msg" id="mp-msg"></p>
@@ -956,7 +953,7 @@ document.addEventListener('ended', e => {
 }, true);
 
 /* Library popup: shows once per visit, when someone listens to a whole preview.
-   Wording comes from the editor (Preview popup). The button uses the Library checkout link from Site settings. */
+   Wording comes from the editor (Preview popup). The button leads to the membership page, and only once membership checkout is open. */
 const sendEvent = (name, params) => document.dispatchEvent(new CustomEvent('unwind:event', { detail: { name, params: params || {} } }));
 const popupCfg = () => {
   const c = Object.assign({}, POPUP_DEFAULTS);
@@ -1137,6 +1134,7 @@ function render(id, move = true) {
   /* The water and lights rest on the tools, where someone is timing, breathing or writing. */
   const calm = editable.has(id);
   banner.querySelector('.n-under').hidden = calm;
+  document.getElementById('old-offer').hidden = id !== 'pack';   // the address of the retired one-time Library
   markMenu(id === 'faq' ? '' : showHome ? '#explore' : ['library', 'pricing'].includes(catalogKey) ? '#library' : id === 'saved' ? '#saved' : '');
   home.hidden = !showHome; catalog.hidden = !catalogKey; experience.hidden = showHome || !!catalogKey;
   document.body.classList.toggle('app-view', !!key);

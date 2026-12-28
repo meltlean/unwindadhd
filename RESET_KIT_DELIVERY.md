@@ -33,6 +33,6 @@ Unwind ADHD
 1. Set up a verified sender and an email automation that triggers on the Netlify reset-kit form submission. This one-time transactional email is for kit delivery; do not add recipients to marketing unless they explicitly opt in.
 2. Confirm the deployed access page opens and each file plays/downloads on desktop and phone.
 3. Test a form submission to a real inbox: verify sender, access link, actual receipt and separate marketing consent. Confirm the thank-you page provides access.
-4. Set kit_delivery_ready to true only after those checks pass; keep library_fulfillment_ready independent.
+4. Set kit_delivery_ready to true only after those checks pass; keep the membership checkout settings independent.
 
 No actual email automation or live form has been activated by this change.
