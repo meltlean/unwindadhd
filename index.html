@@ -328,6 +328,8 @@ input::placeholder,textarea::placeholder{color:#c5bbdb}
 </head>
 <body class="garden-on" data-garden="home">
 <a class="skip" href="#main">Skip to content</a>
+<!-- Find your flow: the whole page sits inside the mountain stream (Focus and its five-minute sprint) -->
+<div class="f-world" id="focus-world" aria-hidden="true" hidden><span class="p-scene" data-scene="find-your-flow"><img src="assets/garden/find-your-flow.jpg" alt="" width="1536" height="1024" loading="lazy" decoding="async"></span></div>
 <header class="g-header">
   <a class="g-logo" href="#home"><img src="assets/brand/unwind-adhd_horizontal_garden.svg" alt="Unwind ADHD home. Less overwhelm. More momentum." width="1047" height="285"></a>
   <nav class="g-nav" aria-label="Main navigation" data-garden-nav="home"><a class="g-main" href="#explore"><span>Explore</span></a><a href="#library"><span>The Library</span></a><a href="#saved"><span>My space</span></a></nav>
@@ -416,6 +418,7 @@ input::placeholder,textarea::placeholder{color:#c5bbdb}
       </div>
     </section>
     <div class="wrap n-guide">
+        <div class="n-under f-still"><button type="button" class="g-pill" data-still role="switch" aria-checked="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20C8 14 12 11 16 9M6.5 16.5C3.5 9 9 4 20.5 4c.3 10-5 15.500-12 13.500"/></svg><span>Still mode<span data-still-state aria-hidden="true"></span></span></button></div>
         <section id="home-guide" class="home-guide accent-unstuck" aria-label="Guided next step">
           <p class="guide-kicker">Start here</p><h2 tabindex="-1">One small thing at a time.</h2><p>Choose how you’re feeling, and we’ll find a tiny next step together.</p><a class="btn guide-primary" href="#guide-start">Help me get started</a><a class="guide-exit" href="#guide-rest">I’d rather rest</a>
         </section>
@@ -1137,6 +1140,10 @@ function render(id, move = true) {
   route = id;
   const key = id === 'decide' ? 'decide' : id.startsWith('guide-') && GUIDE_KEYS.has(id.slice(6)) ? id.slice(6) : '';
   const isSession = id.startsWith('session-');
+  /* Focus and the sprint it leads to share their own world in place of the garden */
+  const focusWorld = id === 'focus-area' || key === 'focus';
+  document.body.classList.toggle('focus-world', focusWorld);
+  document.getElementById('focus-world').hidden = !focusWorld;
   const catalogKey = isSession ? 'library' : CATALOG_ROUTES[id];
   if (id === 'home' || id === 'garden') {
     banner.hidden = true;
@@ -1170,7 +1177,7 @@ function render(id, move = true) {
   catalog.querySelectorAll('[data-catalog]').forEach(el => {el.hidden = el.dataset.catalog !== catalogKey;});
   document.getElementById('explore-scene').hidden = !scene;
   /* Only once its new place is showing, or the water would think it is still hidden and stay still. */
-  UnwindGarden.visit(scene ? document.getElementById('explore-scene') : banner.hidden ? null : banner, !scene && calm);
+  UnwindGarden.visit(scene ? document.getElementById('explore-scene') : banner.hidden || focusWorld ? null : banner, !scene && calm);
   document.querySelectorAll('[data-guide]').forEach(el => {if (el.dataset.guide === key) el.setAttribute('aria-current','true'); else el.removeAttribute('aria-current');});
   if (showHome) {
     document.getElementById('explore-scene').hidden = !scene;
@@ -1198,7 +1205,7 @@ window.scrollTo(0, 0);
   let html = '', wire = () => {}, focusCard = false;
   switch (id) {
     case 'get-unstuck': html = head(id,'Get unstuck','Start with one motion, not the whole plan.') + areaStep('find-your-flow', 'Can’t get started?', 'Find one action small enough to try for two minutes.', 'guide-start', 'Take one small step') + nextPanel('Too many choices?', 'Narrow the options and choose one next move.', 'guide-decide', 'Help me decide') + nextPanel('Want more guidance?', 'Work through the full guided starting sequence.', 'start', 'Try the full guide'); break;
-    case 'focus-area': html = head(id,'Focus','One thing at a time. Take breaks whenever you need.') + areaStep('find-your-flow', 'Try five quiet minutes', 'Pick one task and start a gentle sprint.', 'guide-focus', 'Start a focus sprint') + nextPanel('More time or background sound?', 'Choose a longer timer and optional sounds.', 'playlists', 'Explore focus tools') + nextPanel('Work with quiet company', 'A solo timer with gentle written check-ins.', 'company', 'Start together'); break;
+    case 'focus-area': html = head(id,'Focus','One thing at a time. Take breaks whenever you need.') + '<section class="f-step"><h2>Try five quiet minutes</h2><p>Pick one task and start a gentle sprint.</p><a class="btn primary" href="#guide-focus">Start a focus sprint</a></section><section class="f-more" aria-labelledby="f-more-title"><h2 class="n-more" id="f-more-title">Or try one of these</h2>' + nextPanel('More time or background sound?', 'Choose a longer timer and optional sounds.', 'playlists', 'Explore focus tools') + nextPanel('Work with quiet company', 'A solo timer with gentle written check-ins.', 'company', 'Start together') + '</section>'; break;
     case 'unwind': html = head(id,'Unwind','Take a soft landing when everything feels like too much.') + areaStep('quiet-the-noise', 'Feeling overwhelmed?', 'Give yourself one quiet minute.', 'guide-overwhelm', 'Take a reset') + nextPanel('Emotionally drained?', 'You have permission to pause.', 'guide-rest', 'Take a gentle pause') + nextPanel('Thoughts looping?', 'Set them down for a moment.', 'thoughts', 'Untangle the loop'); break;
     case 'sleep-area': html = head(id,'Sleep','Let the day be done, at your own pace.') + areaStep('drift-off', 'Can’t switch off?', 'Try two quiet minutes to set the day down.', 'guide-sleep', 'Wind down') + nextPanel('Want a guided audio or sleep timer?', 'Choose a session or an optional timed sound.', 'sleep', 'Explore wind-down tools'); break;
     case 'overwhelm': html = head(id, 'It feels like too much.', 'You can slow down for one minute. You don’t have to solve the whole day right now.') + audioCard('overwhelm') + nextPanel('A quiet visual break', 'A moment of peaceful scenery, with no talking.', 'visual', 'Take a visual break') + nextPanel('Still buzzing?', 'Follow a simple breathing rhythm for a minute.', 'breathing', 'A minute to breathe') + kitNudge(); focusCard = true; break;

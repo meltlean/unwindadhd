@@ -261,3 +261,51 @@ body:not(.garden-on) #faq{padding-top:34px;max-width:1180px}
   #catalog-view .lib-cta .btn{width:100%}
 }
 @media(max-width:360px){.n-period{grid-template-columns:1fr}}
+
+/* Find your flow: Focus and its sprint happen inside the mountain stream. The scene stays put behind the page; the words move over it. */
+.f-world{position:fixed;inset:0 0 auto;height:100vh;height:100lvh;z-index:-1;background:#0b3540}
+.f-world[hidden],.f-still{display:none}
+.f-world .p-scene{position:absolute;inset:0;--at:50% 60%}
+.f-world::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 56% 62% at 14% 46%,#021a22d9 0,#021a22a6 52%,transparent 100%),linear-gradient(180deg,#021a22b3 0,#021a2259 100px,transparent 200px),linear-gradient(0deg,#021a2299 0,transparent 36%)}
+body.focus-world:not(.garden-on){background:#0b3540;overflow-x:clip}
+body.focus-world .g-header{border-bottom:0!important}
+body.focus-world .n-banner{min-height:0;overflow:visible}
+body.focus-world .n-banner-in{position:static;padding:clamp(120px,19vh,190px) 0 0}
+body.focus-world .n-banner .n-under{right:var(--n-edge);top:clamp(96px,12vh,120px);bottom:auto}
+body.focus-world :is(.n-back,.n-banner h1,.hero-description,.f-step,.how-section,.footer){text-shadow:0 1px 14px #021a22}
+body.focus-world #experience.experience{padding-top:clamp(26px,5vh,48px)}
+.f-step{position:relative;max-width:560px}
+.f-step::before{content:"";position:absolute;z-index:-1;inset:-40px -70px;background:radial-gradient(ellipse 50% 50%,#021a22b3 40%,transparent)}   /* travels with the words, over mist or water */
+.f-step h2{margin:0}.f-step p{margin:8px 0 20px;font-size:1.12rem;color:var(--text)}
+.f-more{margin-top:clamp(44px,11vh,120px);padding:6px 26px 10px;border-radius:22px;background:#021a22b8;border:1px solid #f7f2ec2e}
+body:not(.garden-on) .f-more .n-more{font-size:1.3rem;margin:16px 0 0}.f-more .n-row{padding:14px 0}.f-more .n-row:last-child{border:0}.f-more .n-row small{color:var(--text)}
+body.focus-world .f-still{display:flex;margin:0 0 14px}
+body.focus-world:not(.garden-on) .home-guide{max-width:640px;padding:clamp(22px,2.6vw,36px);background:#021a22c7;border-color:#f7f2ec40;box-shadow:none}
+body.focus-world #home-view .how-section{padding:30px 26px;border-radius:22px;background:#021a22b8}
+body.focus-world .footer{position:relative;border-color:transparent}
+body.focus-world .footer::before{content:"";position:absolute;z-index:-1;inset:0 auto 0 50%;width:100vw;translate:-50%;background:linear-gradient(0deg,#021a22f2 40%,transparent)}
+@media(min-width:861px){.f-more{display:grid;grid-template-columns:1fr 1fr;column-gap:44px}.f-more .n-more{grid-column:1/-1}.f-more .n-row{border:0}}
+@media(max-width:760px){
+  /* The river bend and the far peaks, with willow at the top; words above and below them */
+  .f-world .p-scene{--at:60% 50%}
+  .f-world::after{background:linear-gradient(180deg,#021a22d9 0,#021a22b3 210px,#021a2233 320px,transparent 380px),linear-gradient(0deg,#021a22d9 0,#021a228c 34%,transparent 52%)}
+  body.focus-world .n-banner-in{justify-content:flex-start;padding:112px 0 0}
+  body.focus-world .n-banner{position:relative;min-height:calc(100svh - 236px)}
+  body.focus-world .n-banner .n-under{left:auto;right:22px;top:auto;bottom:0}
+  body.focus-world #experience.experience{padding-top:14px}
+  .f-step::before{inset:-34px auto -30px 50%;width:100vw;translate:-50%;background:linear-gradient(transparent,#021a22b3 24%,#021a22b3 76%,transparent)}
+  .f-more{padding:4px 18px 8px}
+  .f-still{justify-content:flex-end}
+}
+/* A phone held sideways: peaks, river and the main button all on the first screen */
+@media(max-height:520px) and (min-width:560px){
+  .f-world .p-scene{--at:50% 34%}
+  body.focus-world .n-banner{min-height:0}
+  body.focus-world .n-banner-in{padding-top:72px}
+  body.focus-world .n-banner .n-under{left:auto;right:var(--n-edge);top:76px;bottom:auto}
+  body.focus-world .n-banner .n-back{margin:0}
+  body.focus-world .n-banner h1{font-size:2.1rem}
+  body.focus-world .n-banner .hero-description{margin-top:4px}
+  body.focus-world #experience.experience{padding-top:14px}
+  body:not(.garden-on) .f-step h2{font-size:1.6rem}.f-step p{margin:2px 0 12px}
+}
