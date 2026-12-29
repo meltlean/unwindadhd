@@ -2,10 +2,7 @@
 (function () {
   'use strict';
   const $ = id => document.getElementById(id);
-  const RECORDINGS = [
-    ['i-cant-make-myself-start', 'I Can’t Make Myself Start', 'With Gentle River, 1:58'],
-    ['i-dont-have-anything-left-today', 'I Don’t Have Anything Left Today', 'With Gentle Evening Rain, 2:20']
-  ];
+  const PATHS = { start: 'Help me get started', quiet: 'Quiet my busy mind', unwind: 'Help me unwind' };
   const SAY = {
     'no-match': 'That email and password don’t match. Check both and try again.',
     missing: 'Enter your email and password.',
@@ -46,20 +43,39 @@
     $('title').textContent = me.member ? 'You’re in.' : 'You’re signed in.';
     $('intro').textContent = me.member ? 'Signed in as ' + me.email + '. Choose a recording to open it in the garden.' : 'Signed in as ' + me.email + '. This sign-in doesn’t have a membership yet, so the member recordings stay locked.';
     $('list').hidden = !me.member;
-    $('list').replaceChildren(...RECORDINGS.map(([id, title, detail]) => {
-      const li = document.createElement('li'), b = document.createElement('strong'), s = document.createElement('span'), br = document.createElement('br'), a = document.createElement('a');
-      b.textContent = title; s.textContent = detail; a.className = 'btn'; a.href = 'index.html#listen-' + id; a.textContent = 'Listen in the garden'; a.setAttribute('aria-label', 'Listen to ' + title + ' in the garden');
-      li.append(b, s, br, a); return li;
-    }));
+    if (me.member) showList();
     $('store').hidden = !me.owner;
     if (me.owner) showStore();
     if (focus) $('title').focus();
   }
+  /* Every member recording that plays in the garden, grouped by path. The list comes from the Library. */
+  async function showList() {
+    let all = [];
+    try { all = (await (await fetch('content/library.json', { cache: 'no-cache' })).json()).sessions.filter(r => r.background && r.access !== 'free'); } catch {}
+    if (!all.length) { $('list').textContent = 'The list of recordings didn’t load. Refresh to try again.'; return; }
+    const nameOf = r => r.id || r.title.toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    $('list').replaceChildren(...Object.entries(PATHS).map(([path, label], n) => {
+      const mine = all.filter(r => r.path === path), box = document.createElement('details'), top = document.createElement('summary'), ul = document.createElement('ul');
+      box.open = n === 0; top.textContent = label + ', ' + mine.length + ' recordings';
+      ul.append(...mine.map(r => {
+        const li = document.createElement('li'), a = document.createElement('a'), s = document.createElement('span');
+        a.href = 'index.html#listen-' + nameOf(r); a.textContent = r.title; s.textContent = r.background + ', ' + r.length; li.append(a, s); return li;
+      }));
+      box.append(top, ul); return box;
+    }));
+  }
+  const wanted = new Map();   // approved files that aren't in private storage yet, by fingerprint
   async function showStore() {
     try {
-      const r = await ask('upload');
-      $('have').replaceChildren(...(r.recordings || []).flatMap(x => [[x.title + ', voice', x.voice], [x.title + ', ' + x.background, x.background_sound]]).map(([name, ok]) => { const li = document.createElement('li'); li.textContent = name + ': ' + (ok ? 'saved' : 'not added yet'); return li; }));
-    } catch { $('progress').textContent = 'The list of saved recordings didn’t load. Refresh to try again.'; }
+      const all = (await ask('upload')).recordings || [], missing = [];
+      wanted.clear();
+      all.forEach(x => x.files.forEach(f => { if (!x[f.layer]) { wanted.set(f.hash, f.bytes); missing.push(x.title + (f.layer === 'voice' ? ', voice' : ', ' + x.background)); } }));
+      const total = all.length * 2;
+      $('saved').textContent = !total ? 'The list of saved recordings didn’t load. Refresh to try again.' : missing.length ? total - missing.length + ' of ' + total + ' files saved.' : 'All ' + total + ' files are saved.';
+      $('missing').hidden = !missing.length;
+      $('have').replaceChildren(...missing.map(name => { const li = document.createElement('li'); li.textContent = name; return li; }));
+      return total > 0;
+    } catch { $('saved').textContent = 'The list of saved recordings didn’t load. Refresh to try again.'; return false; }
   }
 
   $('swap').addEventListener('click', () => { creating = !creating; $('note').textContent = ''; paintForm(); $('email').focus(); });
@@ -99,20 +115,40 @@
     try { await ask('session', { method: 'DELETE' }); creating = false; $('note').textContent = 'You’re signed out.'; show(null, true); }
     catch { $('note').textContent = 'Signing out didn’t work. Check your connection and try again.'; }
   });
-  $('files').addEventListener('change', async () => {
-    const files = [...$('files').files], results = [];
-    $('files').disabled = true;
-    for (const [i, f] of files.entries()) {
-      $('progress').textContent = 'Saving ' + (i + 1) + ' of ' + files.length + '…';
-      try {
-        const r = await ask('upload', { method: 'POST', headers: { 'content-type': 'application/octet-stream' }, body: f });
-        results.push(r.title ? f.name + ': saved.' : f.name + (r.error === 'not-approved' ? ': not saved. It isn’t one of the approved files.' : r.error === 'too-big' ? ': not saved. It’s too large.' : ': not saved. Sign in again, then retry.'));
-      } catch { results.push(f.name + ': not saved. Check your connection and retry.'); }
+  const PART = 3 * 1024 * 1024;
+  async function send(hash, file) {
+    const parts = Math.ceil(file.size / PART);
+    for (let n = 0; n < parts; n++) {
+      const r = await ask('upload' + (parts > 1 ? '?hash=' + hash + '&part=' + n + '&parts=' + parts : ''), { method: 'POST', headers: { 'content-type': 'application/octet-stream' }, body: parts > 1 ? file.slice(n * PART, (n + 1) * PART) : file });
+      if (r.error) throw new Error(r.error);
     }
-    $('progress').textContent = results.join(' ');
-    $('files').value = ''; $('files').disabled = false;
-    showStore();
-  });
+  }
+  const hex = buffer => [...new Uint8Array(buffer)].map(b => b.toString(16).padStart(2, '0')).join('');
+  /* Looks through whatever was chosen, and sends only approved files that aren't saved yet. Everything else stays on the computer. */
+  async function add(input) {
+    const chosen = [...input.files];
+    if (!chosen.length) return;
+    $('files').disabled = $('folder').disabled = true;
+    $('progress').textContent = 'Looking for approved recordings…';
+    const ready = await showStore(), sizes = new Set(wanted.values()), start = wanted.size; let saved = 0, failed = '';
+    for (const f of chosen) {
+      if (!wanted.size) break;
+      if (!sizes.has(f.size) || !/\.m4a$/i.test(f.name)) continue;
+      try {
+        const hash = hex(await crypto.subtle.digest('SHA-256', await f.arrayBuffer()));
+        if (!wanted.has(hash)) continue;
+        $('progress').textContent = 'Saving ' + (saved + 1) + ' of ' + start + '. Keep this page open.';
+        await send(hash, f); wanted.delete(hash); saved++;
+      } catch (err) { failed = err.message; if (['sign-in', 'owner-only'].includes(failed)) break; }
+    }
+    if (ready) await showStore();
+    $('progress').textContent = !ready ? 'Nothing was saved. Refresh the page, sign in, and try again.' :
+      (!start ? 'Everything was already saved.' : saved ? saved + (saved === 1 ? ' file saved.' : ' files saved.') : 'No new approved recordings were found there.') +
+      (failed ? ['sign-in', 'owner-only'].includes(failed) ? ' Your sign-in ended. Sign in again, then choose the same folder.' : ' Some files didn’t save. Choose the same folder again to finish; saved files are skipped.' : '');
+    input.value = ''; $('files').disabled = $('folder').disabled = false;
+  }
+  $('files').addEventListener('change', () => add($('files')));
+  $('folder').addEventListener('change', () => add($('folder')));
 
   paintForm();
   /* Opened straight from the email: take the code out of the address before using it. */

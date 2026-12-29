@@ -71,6 +71,16 @@ collections:
                   - {label: "Sleep", value: sleep}
                   - {label: "Getting started", value: start}
                   - {label: "Focus", value: focus}
+              - name: path
+                label: Path
+                widget: select
+                required: false
+                options:
+                  - {label: "Help me get started", value: start}
+                  - {label: "Quiet my busy mind", value: quiet}
+                  - {label: "Help me unwind", value: unwind}
+              - {name: topic, label: "Topic group (leave empty for More from the Library)", widget: string, required: false}
+              - {name: background, label: "Background sound (only for recordings set up to play in the garden)", widget: string, required: false}
               - {name: description, label: Short description, widget: text}
               - {name: id, label: "Link name (like the-meadow; leave empty to use the title)", widget: string, required: false}
               - {name: meta_description, label: "Search description (one factual sentence)", widget: text, required: false}

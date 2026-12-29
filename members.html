@@ -21,10 +21,14 @@ button[disabled]{opacity:.6;cursor:default}
 .plain{background:none;border:0;color:var(--lav);text-decoration:underline;text-underline-offset:4px;min-height:44px;padding:8px 0}
 .note{min-height:1.7em;color:var(--ink)}
 .hint{font-size:.95rem}
-.listen{list-style:none;margin:20px 0;display:grid;gap:14px}
-.listen li{background:#0b1d2ae6;border:1px solid var(--line);border-radius:18px;padding:18px 20px;margin:0}
-.listen strong{display:block;font:430 1.4rem/1.25 var(--serif)}
-.listen .btn{margin-top:12px}
+.listen{margin:20px 0;display:grid;gap:12px}
+.listen[hidden]{display:none}
+.listen details{background:#0b1d2ae6;border:1px solid var(--line);border-radius:18px;padding:0 20px}
+.listen summary{min-height:56px;display:flex;align-items:center;cursor:pointer;font:430 1.25rem/1.3 var(--serif)}
+.listen ul{list-style:none;margin:0;padding:0 0 10px}
+.listen li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 16px;margin:0;padding:10px 0;border-top:1px solid var(--line)}
+.listen a{display:inline-flex;align-items:center;min-height:32px;color:var(--ink)}
+.listen span{color:var(--soft)}
 .store{border-top:1px solid var(--line);margin-top:34px;padding-top:8px}
 details summary{color:var(--lav);cursor:pointer;min-height:44px;padding:10px 0}
 [hidden]{display:none!important}
@@ -60,15 +64,18 @@ details summary{color:var(--lav);cursor:pointer;min-height:44px;padding:10px 0}
   <p class="note" id="note" role="status"></p>
 
   <section id="inside" hidden>
-    <ul class="listen" id="list"></ul>
+    <div class="listen" id="list"></div>
     <button type="button" class="plain" id="out">Sign out</button>
     <section class="store" id="store" hidden>
       <h2>Private recordings</h2>
-      <p>Choose the approved files from your computer. Each one is checked before it is saved, and nothing here is public.</p>
-      <ul id="have"></ul>
-      <label for="files">Choose recordings</label>
+      <p>Choose the folder that holds the recordings. Only approved files are saved, and they stay private. Your browser may say it will upload every file in the folder; this page only sends the approved ones.</p>
+      <p id="saved" role="status"></p>
+      <label for="folder">Choose a folder</label>
+      <input id="folder" type="file" webkitdirectory multiple>
+      <label for="files">Or choose single files</label>
       <input id="files" type="file" accept=".m4a,audio/mp4,audio/x-m4a" multiple>
       <p class="note" id="progress" role="status"></p>
+      <details id="missing" hidden><summary>Files not saved yet</summary><ul id="have"></ul></details>
     </section>
   </section>
   <noscript><p>Signing in needs JavaScript turned on.</p></noscript>

@@ -162,6 +162,25 @@ body:not(.garden-on) .chip.on{background:var(--n-purple);color:var(--text);borde
 #catalog-view .lib-cta p{margin:8px 0 0;font-size:1.08rem;color:var(--text)}
 
 #catalog-view #lib-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,255px),1fr))}
+/* Library paths, topics and the fifty newer recordings */
+.lib-tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 24px}
+.lib-tools .chips{margin:0}
+.lib-length{display:flex;align-items:center;gap:10px;font-weight:500;color:var(--text)}
+.lib-length select{min-height:46px;padding:8px 14px;border-radius:99px;border:1px solid var(--border);background:#0b1d2a;color:var(--text);font:inherit}
+#paid-grid{margin-top:14px}
+.topic{border-top:1px solid var(--border)}.topic:last-child{border-bottom:1px solid var(--border)}.topic[hidden]{display:none}
+.topic summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:76px;padding:14px 4px;cursor:pointer}
+.topic summary::-webkit-details-marker{display:none}
+.topic summary strong{display:block;font:430 1.4rem/1.25 var(--n-serif);color:var(--text)}
+.topic summary small{display:block;margin-top:3px;font-size:1rem;color:var(--muted)}
+.topic summary:hover strong{text-decoration:underline;text-decoration-color:var(--g-line);text-underline-offset:6px}
+.topic .collection-arrow{color:var(--g-champagne)}.topic[open] .collection-arrow{transform:rotate(45deg)}
+.topic>div{padding:4px 0 30px}
+#catalog-view .topic .lib-grid{margin-top:0}
+.topic-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:18px}
+#catalog-view .slim .s-body{height:100%;padding:20px 22px;gap:8px}
+#catalog-view .slim h3{margin:0;font:430 1.35rem/1.22 var(--n-serif);text-wrap:balance}
+
 /* Membership */
 .old-offer{max-width:46em;margin:0 0 22px;padding:16px 20px;border:1px solid var(--border);border-radius:16px;background:#0b1d2ae6;color:var(--text)}
 .old-offer[hidden]{display:none}

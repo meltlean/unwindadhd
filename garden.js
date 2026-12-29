@@ -7,10 +7,17 @@ window.UnwindGarden = (function () {
      Length and ending always come from the recording itself. */
   const TRACKS = {
     free: { title: 'Everything Feels Like Too Much', label: 'Water', voice: 'audio/free/everything-feels-like-too-much-voice-review.m4a', bed: 'audio/free/everything-feels-like-too-much-bamboo-water-fountain-ambience-review.m4a' },
-    welcome: { title: 'Take a little break.', label: 'Water', voice: 'assets/garden/garden-welcome-voice-review.m4a', bed: 'assets/garden/garden-water-bed-review.m4a' },
-    'i-cant-make-myself-start': { title: 'I Can’t Make Myself Start', label: 'River', member: true, line: 'Find the first motion instead of facing the whole task.', length: '1:58' },
-    'i-dont-have-anything-left-today': { title: 'I Don’t Have Anything Left Today', label: 'Rain', member: true, line: 'Let rest count when you have little energy left.', length: '2:20' }
+    welcome: { title: 'Take a little break.', label: 'Water', voice: 'assets/garden/garden-welcome-voice-review.m4a', bed: 'assets/garden/garden-water-bed-review.m4a' }
   };
+  /* Member recordings come from the Library list (content/library.json): any member recording with a background can play here. */
+  const SHORT = { 'Bamboo Water Fountain': 'Water', 'Gentle River': 'River', 'River Rocks': 'River', 'Gentle Evening Rain': 'Rain', 'Distant Gentle Ocean': 'Ocean', 'Quiet Birds': 'Birds', 'Quiet Woodland': 'Woodland', 'Soft Brown Noise': 'Brown noise' };
+  let listed = false, waitingFor = '';
+  function addSessions(list) {
+    list.forEach(r => { if (r.name && r.background) TRACKS[r.name] = { title: r.title, label: SHORT[r.background] || 'Background', background: r.background, member: true, line: r.description || '', length: r.length }; });
+    listed = true;
+    if (waitingFor && place === 'garden' && !view.hidden && state === 'welcome') { nameTab(waitingFor); offer(waitingFor); }
+    waitingFor = '';
+  }
   const GARDEN_WATER = TRACKS.welcome.bed;
   const STILL_KEY = 'unwind-still';
   const $ = id => document.getElementById(id);
@@ -71,7 +78,16 @@ window.UnwindGarden = (function () {
   /* The arrival screen offers the free recording, or the member recording someone chose.
      The server is asked before a member recording is offered, and again for every piece of audio. */
   const freeTitle = view.querySelector('[data-panel="welcome"] h1').textContent, freeLine = view.querySelector('[data-panel="welcome"] .g-line').textContent;
+  function nameTab(name) { document.title = name && TRACKS[name] && TRACKS[name].member ? TRACKS[name].title + ' | Unwind ADHD' : 'Everything Feels Like Too Much, free full recording | Unwind ADHD'; }
   function offer(name) {
+    if (name && !TRACKS[name] && !listed) {   // opened from a link before the Library list arrived
+      waitingFor = name; pick = 'free';
+      const panel = view.querySelector('[data-panel="welcome"]');
+      panel.querySelector('h1').textContent = 'Opening your recording…'; panel.querySelector('.g-line').textContent = '';
+      $('g-free-line').hidden = $('g-start').hidden = $('g-signin').hidden = $('g-member-line').hidden = true;
+      return;
+    }
+    waitingFor = '';
     pick = TRACKS[name] && TRACKS[name].member ? name : 'free';
     const t = TRACKS[pick], member = pick !== 'free', panel = view.querySelector('[data-panel="welcome"]');
     panel.querySelector('h1').textContent = member ? t.title : freeTitle;
@@ -85,8 +101,16 @@ window.UnwindGarden = (function () {
     const asked = pick, still = () => pick === asked && place === 'garden' && !view.hidden;
     fetch('/api/member/session', { credentials: 'same-origin', cache: 'no-store' }).then(r => r.ok ? r.json() : Promise.reject()).then(me => {
       if (!still()) return;
-      $('g-member-line').textContent = me.member ? 'Member recording, ' + t.length : 'This is a member recording.';
-      $('g-start').hidden = !me.member; $('g-signin').hidden = !!me.member;
+      if (!me.member) { $('g-member-line').textContent = 'This is a member recording.'; $('g-signin').hidden = false; return; }
+      /* Both layers must be in private storage before the button appears. */
+      const urls = memberAudio(asked);
+      return Promise.all([urls.voice, urls.bed].map(u => fetch(u, { method: 'HEAD', credentials: 'same-origin', cache: 'no-store' }))).then(all => {
+        if (!still()) return;
+        const here = all.every(r => r.ok), adding = !here && all.every(r => r.ok || r.status === 404);
+        if (!here && !adding) throw new Error('Not checked');
+        $('g-member-line').textContent = here ? 'Member recording, ' + t.length + ', with ' + t.background : 'This recording is still being added. Please try again later.';
+        $('g-start').hidden = !here;
+      });
     }).catch(() => { if (still()) { $('g-member-line').textContent = 'Your membership couldn’t be checked right now. Refresh to try again.'; $('g-signin').hidden = false; } });
   }
   const memberAudio = name => ({ voice: '/api/member/audio/' + name + '/voice', bed: '/api/member/audio/' + name + '/background_sound' });
@@ -112,8 +136,8 @@ window.UnwindGarden = (function () {
     body.classList.add('garden-on');
     $('g-wander').hidden = where !== 'home';
     document.querySelectorAll('[data-garden-nav]').forEach(n => { n.hidden = n.dataset.gardenNav !== where; });
-    document.title = where === 'home' ? 'Unwind ADHD | Less overwhelm. More momentum.' : (wanted && TRACKS[wanted] && TRACKS[wanted].member ? TRACKS[wanted].title + ' | Unwind ADHD' : 'Everything Feels Like Too Much, free full recording | Unwind ADHD');
-    if (where === 'garden') { offer(wanted); chooseTrack('free'); if (!gardenSound) useBed(TRACKS.free.bed); voice.preload = 'metadata'; water.preload = 'metadata'; }
+    document.title = where === 'home' ? 'Unwind ADHD | Less overwhelm. More momentum.' : document.title;
+    if (where === 'garden') { nameTab(wanted); offer(wanted); chooseTrack('free'); if (!gardenSound) useBed(TRACKS.free.bed); voice.preload = 'metadata'; water.preload = 'metadata'; }
     view.classList.remove('g-arrive');
     if (arriving && moveFocus) { void view.offsetWidth; view.classList.add('g-arrive'); }
     ripple.update();
@@ -272,11 +296,18 @@ window.UnwindGarden = (function () {
     $('g-icon-pause').toggleAttribute('hidden', !wantsVoice);
     $('g-icon-play').toggleAttribute('hidden', wantsVoice);
   }
+  let seeking = false;   // a finger or key is choosing a new place
   function paintTime() {
     const d = voice.duration, t = voice.currentTime, known = Number.isFinite(d) && d > 0;
     $('g-elapsed').textContent = clock(t);
     $('g-length').textContent = known ? clock(d) : '';
-    $('g-progress').style.transform = 'scaleX(' + (known ? Math.min(1, t / d) : 0) + ')';
+    const seek = $('g-seek');
+    seek.disabled = !known;
+    if (!seeking) {
+      seek.max = known ? Math.floor(d) : 1; seek.value = known ? Math.min(t, d) : 0;
+      seek.style.setProperty('--level', (known ? Math.min(100, t / d * 100) : 0) + '%');
+      seek.setAttribute('aria-valuetext', known ? clock(t) + ' of ' + clock(d) : 'Loading');
+    }
     if (known && track === 'free') $('g-free-length').textContent = clock(d);
   }
   function paintLayers() {
@@ -342,6 +373,16 @@ window.UnwindGarden = (function () {
     slider.addEventListener('input', () => { if (state !== 'playing') return; if (name === 'voice' ? !voiceOn : !breakWater || bedFailed) (name === 'voice' ? setVoice : setWater)(true); });
     /* iPhone allows sound to start when the finger lifts, not while it drags. */
     slider.addEventListener('change', () => { if (state === 'playing' && name === 'water' && wantsVoice && water.paused) setWater(true); });
+  });
+  /* Moving the bar moves the voice; the background follows to the same place. */
+  const seekBar = $('g-seek');
+  seekBar.addEventListener('input', () => { seeking = true; $('g-elapsed').textContent = clock(seekBar.value); seekBar.style.setProperty('--level', seekBar.value / seekBar.max * 100 + '%'); seekBar.setAttribute('aria-valuetext', clock(seekBar.value) + ' of ' + clock(seekBar.max)); });
+  seekBar.addEventListener('change', () => {
+    seeking = false;
+    if (state !== 'playing' || !Number.isFinite(voice.duration)) return paintTime();
+    voice.currentTime = Math.min(Number(seekBar.value), Math.max(0, voice.duration - .5));
+    if (bedWanted()) playBreakWater();
+    paintTime();
   });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !view.hidden && state === 'linger') setState('welcome', true); });
 
@@ -474,5 +515,5 @@ window.UnwindGarden = (function () {
   })();
 
   paintStill(); paintSound();
-  return { show, leave, visit, playMember, audio: { voice, water, gains, levels }, ripple };
+  return { show, leave, visit, addSessions, playMember, audio: { voice, water, gains, levels }, ripple };
 })();

@@ -364,7 +364,7 @@ input::placeholder,textarea::placeholder{color:#c5bbdb}
       <h1 class="g-title g-calm" id="g-playing-title" tabindex="-1">Everything Feels Like Too Much</h1>
       <div class="g-player" role="group" aria-labelledby="g-playing-title">
         <p class="g-time"><span><span class="sr-only">Time played </span><span id="g-elapsed">0:00</span></span><span><span class="sr-only">Length </span><span id="g-length"></span></span></p>
-        <div class="g-bar" aria-hidden="true"><span id="g-progress"></span></div>
+        <input class="g-seek" id="g-seek" type="range" min="0" max="1" step="1" value="0" aria-label="Place in the recording" disabled>
         <div class="g-transport"><button type="button" class="g-btn" id="g-pause"><svg id="g-icon-pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M8.500 5v14M15.500 5v14"/></svg><svg id="g-icon-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true" hidden><path d="M7 4.500v15l12-7.500z"/></svg><span id="g-pause-label">Pause</span></button><button type="button" class="g-quiet" id="g-end">End my break</button></div>
         <div class="g-layers"><div class="g-layer"><button type="button" class="g-pill" id="g-voice" role="switch" aria-checked="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5v5h4l5 4v-13l-5 4z"/><path class="mute" d="m16 9.5 5 5m0-5-5 5"/><path class="wave" d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg><span>Voice<span id="g-voice-state" aria-hidden="true"> on</span></span></button><input type="range" id="g-voice-level" min="0" max="100" step="1" value="100" aria-label="Voice volume"></div><div class="g-layer"><button type="button" class="g-pill" id="g-water" role="switch" aria-checked="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5v5h4l5 4v-13l-5 4z"/><path class="mute" d="m16 9.5 5 5m0-5-5 5"/><path class="wave" d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg><span><span id="g-bed-name">Water</span><span id="g-water-state" aria-hidden="true"> on</span></span></button><input type="range" id="g-water-level" min="0" max="100" step="1" value="50" aria-label="Water volume"></div></div>
         <p class="g-status" id="g-status" role="status"></p>
@@ -458,15 +458,15 @@ input::placeholder,textarea::placeholder{color:#c5bbdb}
       </div>
     </section></div>
   <div data-catalog="library" hidden>    <section class="wrap band" id="library" aria-labelledby="banner-title">
-      <h2 class="library-kind-title">21 guided audio sessions</h2>
-      <div class="chips library-filters" role="group" aria-label="Browse Library sessions by category">
-        <button class="chip on accent-unstuck" type="button" data-paid-filter="start" aria-pressed="true">Get unstuck</button>
-        <button class="chip accent-focus" type="button" data-paid-filter="focus" aria-pressed="false">Focus</button>
-        <button class="chip accent-unwind" type="button" data-paid-filter="unwind" aria-pressed="false">Unwind</button>
-        <button class="chip accent-sleep" type="button" data-paid-filter="sleep" aria-pressed="false">Sleep</button>
-        <button class="chip" type="button" data-paid-filter="all" aria-pressed="false">All 21 sessions</button>
-      </div><p class="small-note library-results"><span id="paid-results" role="status"></span> <span id="paid-narrator"></span></p>
-      <div class="lib-grid" id="paid-grid"><p class="small-note">Loading the library…</p></div>
+      <h2 class="library-kind-title" id="paid-title">Guided audio sessions</h2>
+      <div class="lib-tools"><div class="chips library-filters" role="group" aria-label="What would help right now?">
+        <button class="chip on" type="button" data-paid-filter="start" aria-pressed="true">Help me get started</button>
+        <button class="chip" type="button" data-paid-filter="quiet" aria-pressed="false">Quiet my busy mind</button>
+        <button class="chip" type="button" data-paid-filter="unwind" aria-pressed="false">Help me unwind</button>
+        <button class="chip" type="button" data-paid-filter="all" aria-pressed="false">Everything</button>
+      </div><label class="lib-length">Length <select id="paid-length"><option value="">Any</option><option value="short">Under 2 minutes</option><option value="mid">2 to 5 minutes</option><option value="long">5 minutes or more</option></select></label></div>
+      <p class="small-note library-results"><span id="paid-results" role="status"></span> <span id="paid-narrator"></span></p>
+      <div id="paid-grid"><p class="small-note">Loading the library…</p></div>
       <div id="artwork-drafts" hidden><h3 class="library-kind-title">Artwork in review</h3><p class="small-note">These covers are waiting for a confirmed recording, so there’s nothing to play yet.</p><div class="lib-grid" id="artwork-draft-grid"></div></div>
       <div class="more-collections">
         <details class="collection" id="soundscape-collection"><summary><span><strong>7 voice-free soundscapes</strong><small>106 minutes of original synthesized ambience · 30-second samples</small></span><span class="collection-arrow" aria-hidden="true">+</span></summary><div id="soundscape-grid" class="collection-grid"></div></details>
@@ -554,7 +554,6 @@ const ART = { a1: 'lake', a2: 'fern', a3: 'ocean' };
 const EXPLORE_TITLE = 'Explore | Unwind ADHD';
 const metaDescription = document.querySelector('meta[name="description"]'), SITE_DESCRIPTION = metaDescription.content;
 /* Library recordings with separate voice and background, ready for signed-in members in the garden */
-const GARDEN_READY = {'session-i-cant-make-myself-start':'i-cant-make-myself-start','session-i-dont-have-anything-left-today':'i-dont-have-anything-left-today'};
 const CATALOG_ROUTES = {sessions:'sessions',library:'library',playlists:'playlists',kit:'kit',pricing:'pricing',pack:'pricing',updates:'kit'};
 const GUIDE_KEYS = new Set(['start','overwhelm','focus','rest','decide','sleep']);
 const catalog = document.querySelector('#catalog-view');
@@ -564,7 +563,7 @@ const POPUP_DEFAULTS = {
   show_popup: true,
   heading: 'Want to hear the rest?',
   message: 'One membership opens every guided recording in full.',
-  points: ['21 guided audio sessions', '7 voice-free soundscapes', '5 one-page printable tools'],
+  points: ['Every guided audio session in full', '7 voice-free soundscapes', '5 one-page printable tools'],
   price: '$9 a month or $79 a year',
   button: 'See membership',
   membership_line: ''
@@ -865,9 +864,14 @@ document.querySelectorAll('#sessions .chip').forEach(c => c.addEventListener('cl
   document.querySelectorAll('#sessions .chip').forEach(x => { x.classList.toggle('on', x === c); x.setAttribute('aria-pressed', String(x === c)); });
   document.querySelectorAll('#lib-grid .s-card').forEach(card => { card.hidden = !(f === 'all' || card.dataset.cat === f); });
 }));
-const FOCUS_LABEL = { overwhelm: 'Unwind', overthinking: 'Unwind', sleep: 'Sleep', start: 'Get unstuck', focus: 'Focus' };
-const paidArea = focus => (focus === 'overwhelm' || focus === 'overthinking') ? 'unwind' : ['start','focus','sleep'].includes(focus) ? focus : 'unwind';
-let paidFilter = 'start';
+/* Lisa's three paths. A recording without one is placed by what it helps with. */
+const paidPath = r => ['start','quiet','unwind'].includes(r.path) ? r.path : r.focus === 'sleep' ? 'unwind' : ['start','focus'].includes(r.focus) ? 'start' : 'quiet';
+const PATH_NAMES = {start:'Help me get started', quiet:'Quiet my busy mind', unwind:'Help me unwind'};
+const MORE_TOPIC = 'More from the Library';
+const lengthGroup = r => { const [m, sec] = String(r.length).split(':').map(Number), t = m * 60 + (sec || 0); return t < 120 ? 'short' : t < 300 ? 'mid' : 'long'; };
+/* Member recordings with a background play in the garden, with separate voice and background controls. */
+const gardenName = r => !isFree(r) && r.background ? sessionRoute(r).slice(8) : '';
+let paidFilter = 'start', paidLength = '';
 let paidList = [];
 const previewSecs = r => { const n = Math.round(Number(r && r.preview_seconds)); return n > 0 && n < 60 ? n : 60; };
 const previewFirst = r => previewSecs(r) === 60 ? 'first minute' : 'first ' + previewSecs(r) + ' seconds';
@@ -886,10 +890,10 @@ function withGardenArt(list) {
   });
 }
 const cardTop = r => '<div class="s-art ' + artCls(r) + '">' + pic(r) + (coverSrc(r) ? '' : '<h3 tabindex="-1">' + esc(r.title) + '</h3>') + '</div><div class="s-body">' + (coverSrc(r) ? '<h3 tabindex="-1">' + esc(r.title) + '</h3>' : '');
-const cardOpen = (r, i, kind) => '<article class="s-card ' + kind + '" id="' + esc(sessionRoute(r)) + '" data-area="' + paidArea(r.focus) + '" data-i="' + i + '">' + cardTop(r) + '<p class="desc">' + esc(r.description) + '</p>';
+const cardOpen = (r, i, kind) => '<article class="s-card ' + kind + '" id="' + esc(sessionRoute(r)) + '" data-path="' + paidPath(r) + '" data-length="' + lengthGroup(r) + '" data-i="' + i + '">' + (kind.includes('slim') ? '<div class="s-body"><h3 tabindex="-1">' + esc(r.title) + '</h3>' : cardTop(r)) + '<p class="desc">' + esc(r.description) + '</p>';
 const freeCard = (r, i) => cardOpen(r, i, 'free-full') + '<p class="meta"><strong>Free, in full</strong> · ' + esc(wordsLen(r.length)) + '</p><p class="desc">A guided voice with a quiet bamboo water fountain. Adjust each one separately.</p><a class="btn primary" href="#garden">Listen in the garden</a></div></article>';
-const memberCard = (r, i) => { const ready = GARDEN_READY[sessionRoute(r)]; return cardOpen(r, i, 'paid') +
-  '<p class="meta">Member recording · ' + esc(wordsLen(r.length)) + '</p>' +
+const memberCard = (r, i) => { const ready = gardenName(r); return cardOpen(r, i, r.topic ? 'paid slim' : 'paid') +
+  '<p class="meta">Member recording · ' + esc(wordsLen(r.length)) + (r.background ? ' · ' + esc(r.background) : '') + '</p>' +
   (r.preview ? '<div class="preview-box"><p class="prev-what">Free preview, ' + previewFirst(r) + '</p><audio controls preload="none" aria-label="Play the free ' + previewAdj(r) + ' preview of ' + esc(r.title) + '. This is not the full session." src="' + esc(r.preview) + '"></audio>' +
     '<p class="prev-end" role="status" hidden>That was the free preview. Members hear all <span class="nw">' + esc(wordsLen(r.length)) + '</span>.</p>' +
     (r.preview_transcript ? '<details><summary>Read the preview</summary><p>' + esc(r.preview_transcript) + '</p></details>' : '') + '</div>' : '') +
@@ -899,10 +903,17 @@ function buildPaidLibrary() {
   const list = withGardenArt(Array.isArray(paid.sessions) ? paid.sessions.filter(r => r && r.title) : []);
   if (!list.length) { grid.innerHTML = '<p class="small-note">The Library previews could not load. Please try again or explore the <a href="#sessions">free sessions</a>.</p>'; return; }
   paidList = list;
-  grid.innerHTML = list.map((r, i) => isFree(r) ? freeCard(r, i) : memberCard(r, i)).join('');
+  /* Each path opens into small topic groups. Older recordings keep their picture cards in one group at the end of their path. */
+  const groups = new Map();
+  list.forEach((r, i) => { const topic = r.topic || MORE_TOPIC, id = paidPath(r) + '|' + topic; if (!groups.has(id)) groups.set(id, {path: paidPath(r), topic, cards: []}); groups.get(id).cards.push(isFree(r) ? freeCard(r, i) : memberCard(r, i)); });
+  const order = Object.keys(PATH_NAMES), last = g => g.topic === MORE_TOPIC ? 1 : 0;
+  grid.innerHTML = [...groups.values()].sort((a, b) => order.indexOf(a.path) - order.indexOf(b.path) || last(a) - last(b)).map(g =>
+    '<details class="topic" data-path="' + g.path + '"><summary><span><strong>' + esc(g.topic) + '</strong><small><span class="topic-path">' + PATH_NAMES[g.path] + ' · </span><span class="topic-count"></span></small></span><span class="collection-arrow" aria-hidden="true">+</span></summary><div class="' + (last(g) ? 'lib-grid' : 'topic-list') + '">' + g.cards.join('') + '</div></details>').join('');
+  grid.querySelectorAll('.topic').forEach(d => d.addEventListener('toggle', () => { if (!d.open) d.querySelectorAll('audio').forEach(a => a.pause()); }));
+  document.getElementById('paid-title').textContent = list.length + ' guided audio sessions';
   const narr = String(paid.narrator || '').trim();
   document.getElementById('paid-narrator').textContent = narr ? 'Narrated by ' + narr + '.' : '';
-  filterPaidLibrary();
+  filterPaidLibrary(true);
   /* Artwork waiting for a confirmed recording: shown without playback, length or an offer. Hidden when the list is empty. */
   const drafts = (Array.isArray(paid.artwork_drafts) ? paid.artwork_drafts : []).filter(r => r && r.title && coverSrc(r));
   document.getElementById('artwork-drafts').hidden = !drafts.length;
@@ -913,7 +924,8 @@ function openSession(move) {
   const r = paidList.find(x => sessionRoute(x) === route); if (!r) return;
   document.title = r.title + ' | Unwind ADHD';
   metaDescription.content = r.meta_description || r.description || SITE_DESCRIPTION;
-  paidFilter = paidArea(r.focus); filterPaidLibrary();
+  paidFilter = paidPath(r); paidLength = ''; filterPaidLibrary(true);
+  document.getElementById(route)?.closest('.topic')?.setAttribute('open', '');
   if (move) requestAnimationFrame(() => { const card = document.getElementById(route); if (!card) return; card.scrollIntoView({ block: 'start' }); card.querySelector('h3')?.focus({ preventScroll: true }); });
 }
 function buildExtraCollections() {
@@ -927,22 +939,33 @@ function buildExtraCollections() {
   document.getElementById('printable-collection').hidden=!tools.length;
 }
 document.getElementById('soundscape-collection').addEventListener('toggle',e=>{if(!e.target.open)e.target.querySelectorAll('audio').forEach(a=>a.pause());});
-function filterPaidLibrary() {
-  let count = 0;
-  document.querySelectorAll('#paid-grid .s-card').forEach(card => {
-    const show = paidFilter === 'all' || card.dataset.area === paidFilter;
-    card.hidden = !show;
-    if (show) count++; else card.querySelector('audio')?.pause();
+/* fresh: a new choice opens its first topic and closes the rest. */
+function filterPaidLibrary(fresh) {
+  let count = 0, first = true;
+  document.querySelectorAll('#paid-grid .topic').forEach(topic => {
+    let here = 0;
+    topic.querySelectorAll('.s-card').forEach(card => {
+      const show = (paidFilter === 'all' || card.dataset.path === paidFilter) && (!paidLength || card.dataset.length === paidLength);
+      card.hidden = !show;
+      if (show) here++; else card.querySelector('audio')?.pause();
+    });
+    count += here;
+    topic.hidden = !here;
+    topic.querySelector('.topic-count').textContent = here + (here === 1 ? ' session' : ' sessions');
+    topic.querySelector('.topic-path').hidden = paidFilter !== 'all';
+    if (fresh) { topic.open = !!here && first && paidFilter !== 'all'; if (here) first = false; }
   });
   document.querySelectorAll('[data-paid-filter]').forEach(button => {
     const pressed = button.dataset.paidFilter === paidFilter;
     button.classList.toggle('on',pressed); button.setAttribute('aria-pressed',String(pressed));
   });
-  document.getElementById('paid-results').textContent = count + (count === 1 ? ' session' : ' sessions');
+  document.getElementById('paid-length').value = paidLength;
+  document.getElementById('paid-results').textContent = count ? count + (count === 1 ? ' session' : ' sessions') + '. Choose a topic to open it.' : 'Nothing that length here. Try another length.';
 }
 document.querySelectorAll('[data-paid-filter]').forEach(button => button.addEventListener('click',() => {
-  paidFilter = button.dataset.paidFilter; filterPaidLibrary();
+  paidFilter = button.dataset.paidFilter; filterPaidLibrary(true);
 }));
+document.getElementById('paid-length').addEventListener('change', e => { paidLength = e.target.value; filterPaidLibrary(true); });
 document.addEventListener('ended', e => {
   const box = e.target && e.target.closest && e.target.closest('.paid .preview-box');
   if (!box) return;
@@ -1058,9 +1081,9 @@ function wireUnstuck(){
 
 /* Lisa's approved three paths. Each choice leads to one recording; its access label and preview come from the Library. */
 const EXPLORE_RECS = {
-  'explore-start': {path:'Help me get started', session:'session-i-cant-make-myself-start', listen:'#listen-i-cant-make-myself-start', background:'Gentle River', accent:'accent-unstuck'},
-  'explore-quiet': {path:'Quiet my busy mind', session:'session-everything-feels-like-too-much', listen:'#garden', background:'Bamboo Water Fountain', accent:'accent-focus'},
-  'explore-unwind': {path:'Help me unwind', session:'session-i-dont-have-anything-left-today', listen:'#listen-i-dont-have-anything-left-today', background:'Gentle Evening Rain', accent:'accent-unwind'}
+  'explore-start': {filter:'start', path:'Help me get started', session:'session-i-cant-make-myself-start', listen:'#listen-i-cant-make-myself-start', background:'Gentle River', accent:'accent-unstuck'},
+  'explore-quiet': {filter:'quiet', path:'Quiet my busy mind', session:'session-everything-feels-like-too-much', listen:'#garden', background:'Bamboo Water Fountain', accent:'accent-focus'},
+  'explore-unwind': {filter:'unwind', path:'Help me unwind', session:'session-i-dont-have-anything-left-today', listen:'#listen-i-dont-have-anything-left-today', background:'Gentle Evening Rain', accent:'accent-unwind'}
 };
 function showRecommendation(rec, loaded = paidList.length > 0) {
   const at = n => document.getElementById('rec-' + n), r = paidList.find(x => sessionRoute(x) === rec.session);
@@ -1081,7 +1104,7 @@ function showRecommendation(rec, loaded = paidList.length > 0) {
   at('listen').href = rec.listen;
   at('listen').hidden = !free;
   at('preview').hidden = at('signin').hidden = free;
-  at('other').onclick = () => { paidFilter = paidArea(r.focus); filterPaidLibrary(); };
+  at('other').onclick = () => { paidFilter = rec.filter; paidLength = ''; filterPaidLibrary(true); };
   if (free) return;
   let here = true;
   const name = (r.preview_seconds || 30) + '-second preview', preview = new Audio();
@@ -1238,6 +1261,7 @@ Promise.all([getJSON('content/sessions.json'), getJSON('content/focus.json'), ge
   tracks = Array.isArray(f.tracks) ? f.tracks : [];
   settings = cfg || {};
   paid = lib && Array.isArray(lib.sessions) ? lib : paid;
+  UnwindGarden.addSessions(paid.sessions.filter(x => x && x.title && gardenName(x)).map(x => ({name: gardenName(x), title: x.title, description: x.description, length: x.length, background: x.background})));
   buildLibrary(); buildPaidLibrary(); buildExtraCollections(); buildTracks(); applySettings(); applyMembershipOffers();
   if (EXPLORE_RECS[route]) showRecommendation(EXPLORE_RECS[route], true);
   if ((route === 'pack' || route === 'pricing') && !userScrolled) document.getElementById('pricing')?.scrollIntoView();
