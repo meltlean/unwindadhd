@@ -1,6 +1,6 @@
 /* Creates a sign-in. It gives no access by itself: listening needs the member role, which only the site owner
    (and later a verified Stripe payment) can add. */
-import { reply, sameSite, signIn, whoIs, readJson, guarded, identity } from '../lib/members.js';
+import { publicly, reply, sameSite, signIn, whoIs, readJson, guarded, identity } from '../lib/members.js';
 
 export default guarded(async req => {
   if (req.method !== 'POST') return reply(405, { error: 'method' });
@@ -15,7 +15,7 @@ export default guarded(async req => {
   if (!res.ok) return reply(400, { error: 'not-created' });
   const session = await signIn(email, b.password);
   if (!session) return reply(202, { signedIn: false, confirm: true });
-  return reply(201, { signedIn: true, ...(await whoIs(req, session.access)) }, session.cookies);
+  return reply(201, publicly(await whoIs(req, session.access)), session.cookies);
 });
 
 export const config = { path: '/api/member/join', rateLimit: { windowLimit: 5, windowSize: 60, aggregateBy: ['ip', 'domain'] } };

@@ -1,6 +1,7 @@
 /* Who is signed in, and may they listen? Netlify Identity is asked every time, and any doubt means no.
    Session cookies are HttpOnly, so scripts on the page can't read them. Passwords are passed to Identity and never stored or logged. */
 import { getStore } from '@netlify/blobs';
+import { practiceMembership } from './practice.js';
 
 const ACCESS = '__Host-unwind_access', REFRESH = '__Host-unwind_refresh';
 /* Netlify sets URL to this site's own main address. It is never taken from the visitor's request. */
@@ -53,7 +54,10 @@ export async function whoIs(req, access = cookie(req, ACCESS)) {
   if (!u || !u.id || !u.email) return null;
   /* Only app_metadata counts: members can edit their own user_metadata. */
   const roles = Array.isArray(u.app_metadata?.roles) ? u.app_metadata.roles.filter(r => typeof r === 'string') : [];
-  return { email: u.email, owner: roles.includes('owner'), member: roles.includes('member') || roles.includes('owner') };
+  const byHand = roles.includes('member') || roles.includes('owner');
+  /* Without a role from Lisa, a paid practice membership can open the recordings. That exists only on review previews. */
+  const bought = byHand ? null : await practiceMembership(u.id);
+  return { id: u.id, email: u.email, owner: roles.includes('owner'), byHand, member: byHand || Boolean(bought?.allowed), membership: bought?.about || null };
 }
 export function expiresSoon(req) {
   try { return JSON.parse(Buffer.from(cookie(req, ACCESS).split('.')[1], 'base64url')).exp * 1000 - Date.now() < 15 * 60 * 1000; } catch { return true; }
@@ -71,3 +75,5 @@ export const guarded = handler => async (req, context) => {
   try { return await handler(req, context); }
   catch (err) { console.error('Member access:', err.name, err.message); return reply(503, { error: 'unavailable' }); }
 };
+/* What the page may know about the person signed in. */
+export const publicly = u => ({ signedIn: !!u, ...(u && { email: u.email, owner: u.owner, member: u.member, membership: u.membership }) });

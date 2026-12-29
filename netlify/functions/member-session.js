@@ -1,7 +1,5 @@
 /* GET: am I signed in?  POST: sign in.  DELETE: sign out. */
-import { reply, sameSite, signIn, refresh, whoIs, expiresSoon, signOut, clearCookies, readJson, guarded } from '../lib/members.js';
-
-const status = u => ({ signedIn: !!u, ...(u || {}) });
+import { publicly as status, reply, sameSite, signIn, refresh, whoIs, expiresSoon, signOut, clearCookies, readJson, guarded } from '../lib/members.js';
 
 export default guarded(async req => {
   if (req.method === 'GET') {

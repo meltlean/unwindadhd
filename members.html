@@ -30,6 +30,16 @@ button[disabled]{opacity:.6;cursor:default}
 .listen a{display:inline-flex;align-items:center;min-height:32px;color:var(--ink)}
 .listen span{color:var(--soft)}
 .store{border-top:1px solid var(--line);margin-top:34px;padding-top:8px}
+.plan{border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:12px}
+.practice{border:1px solid #d8c59580;border-radius:14px;padding:12px 16px;color:var(--ink)}
+.plan .btn{margin-bottom:14px}
+#join fieldset{border:0;margin:8px 0;display:grid;gap:10px}
+#join legend{color:var(--ink);font-weight:600;margin-bottom:8px}
+#join label{display:flex;align-items:center;gap:14px;margin:0;padding:12px 16px;border:1px solid var(--line);border-radius:14px;cursor:pointer}
+#join label:has(:checked){border-color:#d8c595}
+#join input{width:22px;height:22px;min-height:0;flex:none;accent-color:#d8c595}
+#join small{display:block;font-weight:400;font-size:.95rem;color:var(--soft)}
+.checks{list-style:none;margin:0 0 16px!important}
 details summary{color:var(--lav);cursor:pointer;min-height:44px;padding:10px 0}
 [hidden]{display:none!important}
 </style>
@@ -64,6 +74,23 @@ details summary{color:var(--lav);cursor:pointer;min-height:44px;padding:10px 0}
   <p class="note" id="note" role="status"></p>
 
   <section id="inside" hidden>
+    <section id="plan" class="plan" aria-labelledby="plan-title" hidden>
+      <h2 id="plan-title">Your membership</h2>
+      <p id="plan-now"></p>
+      <button type="button" class="btn" id="manage">Manage membership</button>
+      <p class="hint">Need help or a refund? Write to <a href="mailto:support@unwindadhd.com">support@unwindadhd.com</a>.</p>
+    </section>
+    <form id="join" hidden>
+      <h2>Become a member</h2>
+      <p class="practice"><strong>This is a practice checkout.</strong> No real money moves. Use a Stripe test card, never your own card.</p>
+      <fieldset><legend>Choose how to pay</legend>
+        <label><input type="radio" name="plan" value="annual" checked><span>Yearly<small>$79 charged once a year</small></span></label>
+        <label><input type="radio" name="plan" value="monthly"><span>Monthly<small>$9 charged every month</small></span></label>
+      </fieldset>
+      <p class="hint">Both open the whole Library. Your membership renews until you cancel. If you cancel, you keep listening until the end of the time you paid for. You can ask for a full refund within 14 days of your first payment, or 7 days of a renewal.</p>
+      <button class="btn" id="join-go">Go to practice checkout</button>
+    </form>
+    <p class="note" id="plan-note" role="status"></p>
     <div class="listen" id="list"></div>
     <button type="button" class="plain" id="out">Sign out</button>
     <section class="store" id="store" hidden>
@@ -75,6 +102,7 @@ details summary{color:var(--lav);cursor:pointer;min-height:44px;padding:10px 0}
       <label for="files">Or choose single files</label>
       <input id="files" type="file" accept=".m4a,audio/mp4,audio/x-m4a" multiple>
       <p class="note" id="progress" role="status"></p>
+      <details id="practice" hidden><summary>Practice checkout setup</summary><ul class="checks" id="checks"></ul></details>
       <details id="missing" hidden><summary>Files not saved yet</summary><ul id="have"></ul></details>
     </section>
   </section>

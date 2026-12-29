@@ -64,3 +64,4 @@ The site is not a medical treatment. Prioritize calm, choice and actual function
 - [ ] Test links are for reviewers only. Never send customers to a `netlify.app` address.
 - [ ] Before going live, decide with Lisa whether search engines should list the site. unwindadhd.com currently allows it (`robots.txt` and `sitemap.xml`).
 - [ ] If a temporary block is ever added to unwindadhd.com, remove it at launch and confirm the live page has no `noindex`.
+- [ ] Practice checkout (UW-004, 2026-12-29): built for review previews only. It needs two Netlify settings for Deploy Previews, `STRIPE_SANDBOX_KEY` and `STRIPE_SANDBOX_WEBHOOK_SECRET`. Live keys are refused and the live site can't use it. Real sandbox purchase, cancellation, renewal and refund tests are still to do.

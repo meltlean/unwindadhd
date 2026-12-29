@@ -491,6 +491,7 @@ input::placeholder,textarea::placeholder{color:#c5bbdb}
           <p class="small-note">Renews until you cancel. Applicable tax may be added at checkout.</p>
         </div>
       </article>
+      <a class="n-row" id="practice-row" href="members.html#join" hidden><span><strong>Reviewing the site?</strong><small>Try the practice checkout. No real money moves.</small></span><span class="n-row-go">Practice checkout</span></a>
       <a class="n-row" href="#garden"><span><strong>Start free</strong><small>Hear Everything Feels Like Too Much in full, with no sign-up.</small></span><span class="n-row-go">Listen free</span></a>
       <a class="n-row" href="members.html"><span><strong>Already a member?</strong><small>Sign in to hear your recordings.</small></span><span class="n-row-go">Member sign in</span></a>
     </section></div>
@@ -1007,6 +1008,8 @@ function applyMembershipOffers() {
   document.getElementById('offer-note').hidden = Boolean(url);
 }
 document.querySelectorAll('input[name="period"]').forEach(x => x.addEventListener('change', applyMembershipOffers));
+/* Review previews only: a link to the practice checkout, once it's set up. The live site never asks. */
+if (/^(deploy-preview-\d+|[\w-]+)--unwindadhd\.netlify\.app$/.test(location.hostname)) fetch('/api/member/billing/status').then(r => r.json()).then(p => { document.getElementById('practice-row').hidden = p.available !== true; }).catch(() => {});
 const kitReady = () => settings.kit_delivery_ready === true;
 let popReturn = null, popTitle = '';
 function openLibraryPop(r, audio) {

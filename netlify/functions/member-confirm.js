@@ -1,5 +1,5 @@
 /* Finishes a new sign-in with the one-time code from the confirmation email. It gives no membership. */
-import { reply, sameSite, sessionFrom, whoIs, readJson, guarded, identity } from '../lib/members.js';
+import { publicly, reply, sameSite, sessionFrom, whoIs, readJson, guarded, identity } from '../lib/members.js';
 
 export default guarded(async req => {
   if (req.method !== 'POST') return reply(405, { error: 'method' });
@@ -11,7 +11,7 @@ export default guarded(async req => {
   if (!res.ok) return reply(400, { error: 'used-link' });
   const session = sessionFrom(await res.json());
   if (!session) return reply(200, { signedIn: false, confirmed: true });
-  return reply(200, { signedIn: true, ...(await whoIs(req, session.access)) }, session.cookies);
+  return reply(200, publicly(await whoIs(req, session.access)), session.cookies);
 });
 
 export const config = { path: '/api/member/confirm', rateLimit: { windowLimit: 10, windowSize: 60, aggregateBy: ['ip', 'domain'] } };

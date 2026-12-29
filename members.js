@@ -12,6 +12,11 @@
     'not-created': 'That sign-in couldn’t be created. If you already have one, sign in instead.',
     'bad-link': 'That doesn’t look like the whole confirmation link. Copy the link from the email again and paste it here.',
     'used-link': 'That link didn’t work. It may be from an older email. Copy the link from the newest confirmation email and paste it here.',
+    'already-member': 'You already have a membership, so nothing new was started.',
+    'fix-payment': 'Your membership needs a working payment first. Choose Manage membership to fix it.',
+    'has-access': 'This sign-in already hears everything. To try the practice checkout, use a different sign-in.',
+    'try-again': 'That didn’t start. Nothing was charged. Try again.',
+    'sign-in': 'Your sign-in ended. Refresh the page and sign in again.',
     slow: 'Too many tries. Wait a minute, then try again.'
   };
   const OFFLINE = 'Sign-in isn’t available right now. Nothing was changed. Try again in a few minutes.';
@@ -35,6 +40,64 @@
     $('password').autocomplete = creating ? 'new-password' : 'current-password';
     creating ? $('password').minLength = 10 : $('password').removeAttribute('minlength');
   }
+  /* Practice checkout. The server decides what someone has bought; this page never does. */
+  const PLAN = { annual: 'Yearly membership, $79 a year', monthly: 'Monthly membership, $9 a month' };
+  let practice = null;
+  const day = t => new Date(t * 1000).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+  function planWords(m, member) {
+    const until = m.until ? day(m.until) : '';
+    if (m.hold) return PLAN[m.plan] + '. The last payment was refunded or is being disputed, so the member recordings are locked.';
+    if (m.status === 'past_due' || m.status === 'unpaid') return PLAN[m.plan] + '. The last payment didn’t go through. ' + (member ? 'You can listen until ' + until + '.' : 'Update your card to listen again.');
+    if (m.status === 'canceled') return PLAN[m.plan] + (member ? '. It’s canceled. You can listen until ' + until + '.' : '. It has ended.');
+    if (m.paused) return PLAN[m.plan] + '. It’s paused.' + (member ? ' You can listen until ' + until + '.' : '');
+    if (m.status !== 'active') return PLAN[m.plan] + '. The payment isn’t finished yet.';
+    return PLAN[m.plan] + (m.ending ? '. It’s set to end, and won’t renew. You can listen until ' + until + '.' : '. It renews on ' + until + ' unless you cancel.');
+  }
+  function showPlan(me) {
+    const m = me.membership, on = Boolean(practice && practice.available);
+    $('plan').hidden = !(on && m);
+    if (on && m) $('plan-now').textContent = planWords(m, me.member);
+    $('join').hidden = !(on && !me.member && (!m || m.status === 'canceled' || m.status === 'incomplete_expired'));
+  }
+  const CHECKS = { key: 'Practice key', signing: 'Message signing secret', catalog: 'Practice account and both prices', messages: 'Messages from Stripe', portal: 'Manage membership page', tax: 'Tax settings' };
+  function showSetup() {
+    $('practice').hidden = !(practice && practice.setup);
+    if (!$('practice').hidden) $('checks').replaceChildren(...Object.entries(CHECKS).filter(([k]) => k in practice.setup).map(([k, label]) => {
+      const li = document.createElement('li'), v = practice.setup[k];
+      li.textContent = label + ': ' + (v === 'ok' || (v && v.active) ? 'ready' : v === 'refused' ? 'not a practice value, so it was refused' : typeof v === 'string' ? v : 'needs a look'); return li;
+    }));
+  }
+  async function askPractice() {
+    if (!practice) try { practice = await ask('billing/status'); } catch { practice = { available: false }; }
+    return practice;
+  }
+  async function go(button, action, body) {
+    button.disabled = true; $('plan-note').textContent = 'Opening Stripe…';
+    try {
+      const r = await ask('billing/' + action, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body || {}) });
+      if (/^https:\/\/(checkout|billing)\.stripe\.com\//.test(r.url || '')) { location.href = r.url; return; }
+      $('plan-note').textContent = SAY[r.error] || 'Stripe didn’t open. Nothing was charged. Try again in a few minutes.';
+    } catch { $('plan-note').textContent = 'Stripe didn’t open. Nothing was charged. Try again in a few minutes.'; }
+    button.disabled = false;
+  }
+  $('join').addEventListener('submit', e => { e.preventDefault(); go($('join-go'), 'checkout', { plan: new FormData($('join')).get('plan') }); });
+  $('manage').addEventListener('click', () => go($('manage'), 'portal'));
+  addEventListener('pageshow', e => { if (e.persisted) { $('join-go').disabled = $('manage').disabled = false; $('plan-note').textContent = ''; } });
+  /* Back from Stripe. Being sent here proves nothing, so wait for the server to say the payment is confirmed. */
+  async function afterCheckout() {
+    $('join').hidden = true;
+    $('plan-note').textContent = 'Checking your payment with Stripe…';
+    for (let n = 0; n < 30; n++) {
+      try {
+        const me = await ask('session');
+        if (!me.signedIn && !me.error) { $('plan-note').textContent = ''; show(me, true); return; }
+        if (me.member) { show(me, true); $('plan-note').textContent = 'Your practice membership is open.'; return; }
+      } catch {}
+      await new Promise(done => setTimeout(done, 3000));
+    }
+    $('plan-note').textContent = 'Your payment isn’t confirmed yet. Don’t pay again. Refresh this page in a few minutes, or write to support@unwindadhd.com.';
+  }
+
   function show(me, focus) {
     const inside = me && me.signedIn;
     $('form').hidden = $('swap').hidden = $('confirm').hidden = !!inside;
@@ -44,6 +107,8 @@
     $('intro').textContent = me.member ? 'Signed in as ' + me.email + '. Choose a recording to open it in the garden.' : 'Signed in as ' + me.email + '. This sign-in doesn’t have a membership yet, so the member recordings stay locked.';
     $('list').hidden = !me.member;
     if (me.member) showList();
+    $('plan-note').textContent = '';
+    askPractice().then(() => { showPlan(me); if (me.owner) showSetup(); });
     $('store').hidden = !me.owner;
     if (me.owner) showStore();
     if (focus) $('title').focus();
@@ -155,5 +220,11 @@
   if (location.hash === '#confirm') $('confirm').open = true;
   const arrived = tokenIn(location.hash);
   if (arrived) { history.replaceState(null, '', location.pathname); confirmEmail(arrived); return; }
-  ask('session').then(me => { if (me.signedIn) show(me); else if (me.error) $('note').textContent = SAY[me.error] || OFFLINE; }).catch(() => { $('note').textContent = OFFLINE; });
+  const back = new URLSearchParams(location.search).get('practice');
+  if (back) history.replaceState(null, '', location.pathname);
+  if (location.hash === '#join') $('intro').textContent = 'Sign in first, or create a sign-in, to try the practice checkout.';
+  ask('session').then(async me => {
+    if (me.signedIn) { show(me); await askPractice(); if (back === 'done' && !me.member) afterCheckout(); else if (back === 'stopped') $('plan-note').textContent = 'You left checkout. Nothing was charged.'; } 
+    else if (me.error) $('note').textContent = SAY[me.error] || OFFLINE;
+  }).catch(() => { $('note').textContent = OFFLINE; });
 })();
