@@ -331,10 +331,11 @@ window.UnwindGarden = (function () {
   /* ---------- Still mode ---------- */
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const saved = () => { try { return JSON.parse(localStorage.getItem(STILL_KEY)); } catch { return null; } };
+  const motion = on => { ripple.move(on); UnwindPaths.move(on); };
   function paintStill() {
     const choice = saved(), still = typeof choice === 'boolean' ? choice : reduced.matches;
     root.classList.toggle('g-still', still);
-    ripple.move(!still);
+    motion(!still);
     paintSwitches(still);
   }
   const switches = document.querySelectorAll('[data-still]');
@@ -342,9 +343,10 @@ window.UnwindGarden = (function () {
   switches.forEach(b => b.addEventListener('click', () => {
     const next = !root.classList.contains('g-still');
     try { localStorage.setItem(STILL_KEY, JSON.stringify(next)); paintStill(); }
-    catch { root.classList.toggle('g-still', next); ripple.move(!next); paintSwitches(next); }
+    catch { root.classList.toggle('g-still', next); motion(!next); paintSwitches(next); }
   }));
-  reduced.addEventListener?.('change', paintStill);
+  /* Asking the device for less motion is the newer choice, so it replaces an earlier "Still mode off" here. */
+  reduced.addEventListener?.('change', () => { if (reduced.matches && saved() === false) try { localStorage.removeItem(STILL_KEY); } catch {} paintStill(); });
 
   /* ---------- Controls ---------- */
   $('g-sound').addEventListener('click', () => setGardenSound(!gardenSound));
