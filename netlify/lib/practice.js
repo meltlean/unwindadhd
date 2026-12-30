@@ -73,7 +73,9 @@ async function readStripe(customer) {
   const undone = async payments => { for (const p of payments) if (p.status === 'paid' && await lost(await chargeOf(p.payment))) return true; return false; };
   const chargeOf = async p => p?.type === 'payment_intent' ? (await stripe('GET', 'payment_intents/' + p.payment_intent, { 'expand[]': 'latest_charge' })).latest_charge : p?.type === 'charge' ? stripe('GET', 'charges/' + p.charge) : null;
   const lost = async c => { if (!c) return false; if (c.refunded) return true; if (!c.disputed) return false; const d = await stripe('GET', 'disputes', { charge: c.id, limit: 10 }); return d.data.some(x => !['won', 'warning_closed'].includes(x.status)); };
-  const good = [], now = Date.now() / 1000;
+  const good = [];
+  /* A pretend member lives on Stripe's test clock, so "today" is whatever that clock says. */
+  const clock = sub.test_clock ? (await stripe('GET', 'test_helpers/test_clocks/' + (sub.test_clock.id || sub.test_clock))).frozen_time : 0, now = clock || Date.now() / 1000;
   let hold = false;
   /* Only the newest payment and any that still cover today can matter. */
   for (const [n, i] of paid.entries()) { if ((n === 0 || i.end > now) && await undone(i.payments)) { if (n === 0) hold = true; } else good.push(i.end); }
@@ -81,7 +83,7 @@ async function readStripe(customer) {
   const plan = sub.schedule ? (await stripe('GET', 'subscription_schedules/' + (sub.schedule.id || sub.schedule))).pause_schedules?.[0] : null;
   const item = sub.items.data[0];
   return {
-    pauseAt: plan?.pause?.status?.type === 'scheduled' ? plan.pause.pause_at : 0, resumeAt: ['scheduled', 'pending'].includes(plan?.resume?.status?.type) ? plan.resume.resume_at : 0,
+    ...(clock && { clock }), pauseAt: plan?.pause?.status?.type === 'scheduled' ? plan.pause.pause_at : 0, resumeAt: ['scheduled', 'pending'].includes(plan?.resume?.status?.type) ? plan.resume.resume_at : 0,
     status: sub.status, plan: prices[item.price.id], hold,
     paused: sub.status === 'paused' || Boolean(sub.pause_collection), older: sub.billing_mode?.type === 'classic' ? sub.id : '', ending: Boolean(sub.cancel_at_period_end || sub.cancel_at),
     periodEnd: sub.cancel_at ? Math.min(sub.cancel_at, item.current_period_end) : item.current_period_end, paidThrough: Math.max(0, ...good),
@@ -100,7 +102,7 @@ export async function sync(id) {
 }
 
 /* Paid-up time always counts. An active subscription also gets a short allowance, in case a renewal message is late. */
-export function allows(r, now = Date.now() / 1000) {
+export function allows(r, now = r?.clock || Date.now() / 1000) {
   if (!r || r.hold) return false;
   return now < (r.paidThrough || 0) || (r.status === 'active' && !r.paused && !r.ending && now < r.periodEnd + LATE);
 }
@@ -110,4 +112,12 @@ export async function practiceMembership(id) {
   if (!practiceOn()) return null;
   const got = await load(id);
   return got?.data ? { allowed: allows(got.data), about: describe(got.data) } : null;
+}
+
+/* Pretend members, for testing renewals and pauses. Their names can never match a real sign-in, so they open nothing. */
+export const PRETEND = /^pretend-[a-z0-9-]{1,30}$/;
+export async function pretendMembers() {
+  const { blobs } = await store().list({ prefix: 'user/pretend-' }), all = {};
+  for (const b of blobs.slice(0, 20)) { const r = await store().get(b.key, { type: 'json' }); if (r) all[b.key.slice(13)] = { hears: allows(r), ...describe(r), clock: r.clock || 0, checked: r.checked }; }
+  return all;
 }

@@ -1,6 +1,6 @@
 /* Messages from Stripe's practice account. Only this can give a practice membership, and only after asking Stripe again. */
 import { reply, guarded } from '../lib/members.js';
-import { practiceOn, signedByStripe, stripe, store, sync, load, EVENTS } from '../lib/practice.js';
+import { practiceOn, signedByStripe, stripe, store, sync, load, save, EVENTS, PRETEND } from '../lib/practice.js';
 
 export default guarded(async req => {
   if (!practiceOn()) return reply(404, { error: 'off' });
@@ -17,6 +17,7 @@ export default guarded(async req => {
   const customerId = thing.customer || (event.type.startsWith('charge.dispute') && thing.charge ? (await stripe('GET', 'charges/' + encodeURIComponent(thing.charge))).customer : '');
   if (typeof customerId === 'string' && /^cus_\w+$/.test(customerId)) {
     const customer = await stripe('GET', 'customers/' + customerId), id = customer.metadata?.unwind_user;
+    if (PRETEND.test(id || '') && customer.test_clock && !(await load(id))) await save(id, { customer: customerId, session: '', status: 'none' });
     /* The person's own record must name this same customer. */
     if (id && (await load(id))?.data?.customer === customerId) await sync(id);
   }

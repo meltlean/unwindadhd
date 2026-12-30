@@ -1,6 +1,6 @@
 /* Practice checkout and the "manage membership" page. Prices are chosen here, never by the browser. */
 import { reply, sameSite, whoIs, readJson, guarded } from '../lib/members.js';
-import { PLANS, EVENTS, PORTAL, onPreview, practiceOn, keyState, signingState, stripe, verifyCatalog, load, save, sync, allows } from '../lib/practice.js';
+import { PLANS, EVENTS, PORTAL, onPreview, practiceOn, keyState, signingState, stripe, verifyCatalog, load, save, sync, allows, pretendMembers } from '../lib/practice.js';
 
 const FINE_PRINT = {
   annual: 'Practice checkout: use a Stripe test card only. $79 is charged today and every year until you cancel.',
@@ -87,7 +87,7 @@ async function checkout(user, plan, origin) {
 export default guarded(async (req, context) => {
   if (!onPreview()) return reply(404, { available: false });
   const origin = new URL(req.url).origin, { action } = context.params;
-  if (req.method === 'GET' && action === 'status') return reply(200, { available: practiceOn(), setup: await setup(origin) });
+  if (req.method === 'GET' && action === 'status') return reply(200, { available: practiceOn(), setup: await setup(origin), pretend: practiceOn() ? await pretendMembers() : {} });
   if (req.method !== 'POST') return reply(405, { error: 'method' });
   if (!sameSite(req)) return reply(403, { error: 'refused' });
   if (!practiceOn()) return reply(404, { error: 'off' });
