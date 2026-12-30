@@ -3,6 +3,7 @@
    Listen for a full recording, Listen to preview for an excerpt, Watch or Watch preview only for a video that has a real file.
    A member video shares its session's words and picture, and offers Watch only once the server says it is stored.
    Audio plays inside its card. Every video plays in one window over the page, opened by the card's cover or its Watch button.
+  On a phone or tablet that same tap asks for the device's own full screen; the window, edge to edge, is what's left if it can't.
    Uses the small helpers in index.html (esc, wordsLen, sessionRoute and so on). */
 const UnwindLibrary = (function () {
   'use strict';
@@ -237,23 +238,53 @@ const UnwindLibrary = (function () {
   /* The video window. Its movie is made when it opens and thrown away when it closes, so nothing plays or loads behind the page. */
   const pop = document.createElement('dialog');
   pop.id = 'l-watch'; pop.className = 'l-watch'; pop.setAttribute('aria-labelledby', 'l-watch-title');
-  pop.innerHTML = '<div class="l-watch-in"><div class="l-watch-top"><h2 id="l-watch-title"></h2><button type="button" class="l-watch-x" autofocus><span aria-hidden="true">×</span> Close</button></div><div class="l-screen"></div><div class="l-watch-foot"><p role="status"></p><button type="button" class="btn secondary" hidden></button></div></div>';
+  pop.innerHTML = '<div class="l-watch-in"><div class="l-watch-top"><h2 id="l-watch-title"></h2><button type="button" class="l-watch-big" hidden>Full screen</button><button type="button" class="l-watch-x" autofocus><span aria-hidden="true">×</span> Close</button></div><div class="l-screen"></div><div class="l-watch-foot"><p role="status"></p><button type="button" class="btn secondary" hidden></button></div></div>';
   document.body.append(pop);
-  const screen = pop.querySelector('.l-screen'), news = pop.querySelector('[role=status]'), again = pop.querySelector('.btn');
+  const screen = pop.querySelector('.l-screen'), news = pop.querySelector('[role=status]'), again = pop.querySelector('.btn'), expand = pop.querySelector('.l-watch-big');
   const left = new Map();   // where each video was closed, so Watch carries on from there
-  let film = null;          // the open video: { i, m, from, spot, tried, top }
+  let film = null;          /* the open video: { i, m, from, spot, tried, top,
+       touch: opened on a phone or tablet, big: it is in the device's full screen, stay: leaving full screen keeps the window, there is something to read or mend in it } */
   const tell = (html, offer) => { news.innerHTML = html; again.textContent = offer || ''; again.hidden = !offer; };
   const who = () => fetch('/api/member/session', { credentials: 'same-origin', cache: 'no-store' }).then(x => x.ok ? x.json() : null).catch(() => null);
   const empty = m => { m.pause(); m.removeAttribute('src'); m.load(); };   // also stops a half-loaded movie downloading
 
+  /* The device's own full screen. An iPhone enters it by itself when a video without playsinline starts. Everything else on touch is asked, inside the tap. */
+  const touch = matchMedia('(pointer: coarse)'), iPhone = /iPhone|iPod/.test(navigator.userAgent);
+  const canAsk = m => !!(document.fullscreenEnabled && m.requestFullscreen);
+  const isBig = m => document.fullscreenElement === m || !!m.webkitDisplayingFullscreen;
+  const floating = m => document.pictureInPictureElement === m || m.webkitPresentationMode === 'picture-in-picture';
+  const offerBig = f => { expand.hidden = !(f.touch && !f.m.hidden && f.m.readyState && !isBig(f.m) && (canAsk(f.m) || f.m.webkitSupportsFullscreen)); };
+  function shrink(m) {
+    try { if (document.fullscreenElement === m) document.exitFullscreen().catch(() => {}); else if (m.webkitDisplayingFullscreen) m.webkitExitFullscreen(); } catch {}
+  }
+  function grown(f) { if (film === f) { f.big = true; offerBig(f); } }
+  /* Leaving full screen is leaving the video, so nobody has to close it twice. It stays open if it moved to a floating window or has something to say. */
+  function shrunk(f) {
+    if (film !== f || !f.big) return;
+    f.big = false;
+    setTimeout(() => {   // a floating window reports itself just after
+      if (film !== f || isBig(f.m)) return;
+      if (!f.stay && !f.m.error && !floating(f.m)) return shut();
+      f.m.playsInline = true;   // carrying on must not jump back to full screen
+      offerBig(f);
+    }, 250);
+  }
+  /* Something to read: come out of full screen, where the page's words can't be seen. */
+  function stop(f, html, offer) { f.stay = true; tell(html, offer); shrink(f.m); }
+
   function watch(i, from) {
     if (film) return;
     document.querySelectorAll('audio,video').forEach(m => m.pause());
-    const m = document.createElement('video'), f = film = { i, m, from, spot: left.get(i.route) || 0, tried: null, top: scrollY };
-    Object.assign(m, { controls: true, playsInline: true, preload: 'none', poster: i.art });
+    const m = document.createElement('video'), f = film = { i, m, from, spot: left.get(i.route) || 0, tried: null, top: scrollY, touch: touch.matches, big: false, stay: false };
+    Object.assign(m, { controls: true, playsInline: !f.touch, preload: 'none', poster: i.art });
     m.setAttribute('aria-label', (whole(i) ? '' : 'Preview of ') + i.r.title);
     pop.querySelector('h2').textContent = i.r.title; pop.style.removeProperty('--shape'); tell('');
-    m.addEventListener('loadedmetadata', () => { if (m.videoWidth && m.videoHeight) pop.style.setProperty('--shape', m.videoWidth / m.videoHeight); });
+    pop.classList.toggle('l-wide', f.touch); expand.hidden = true;
+    m.addEventListener('loadedmetadata', () => { if (m.videoWidth && m.videoHeight) pop.style.setProperty('--shape', m.videoWidth / m.videoHeight); offerBig(f); });
+    m.addEventListener('webkitbeginfullscreen', () => grown(f));
+    m.addEventListener('webkitendfullscreen', () => shrunk(f));
+    m.addEventListener('playing', () => { clearTimeout(f.slow); if (f.stay) { f.stay = false; tell(''); } });
+    m.addEventListener('waiting', () => patience(f));
     ['seeking', 'timeupdate'].forEach(kind => m.addEventListener(kind, () => {   // seeking counts too, so a skip that fails resumes where it was heading
       if (m.error || !m.currentTime) return;
       f.spot = m.currentTime;
@@ -266,41 +297,57 @@ const UnwindLibrary = (function () {
     document.body.style.paddingRight = innerWidth - document.documentElement.clientWidth + 'px';   // the page doesn't shift when its scrollbar goes
     document.body.classList.add('l-watching');
     pop.showModal();
-    start(f);
+    start(f, true);
   }
-  function start(f) {
+  /* `tapped`: called straight from the visitor's tap, the only time full screen can be asked for. */
+  function start(f, tapped) {
     const { m, spot } = f;
     tell('');
     m.src = whole(f.i) ? f.i.full : f.i.preview; m.load();
     if (spot) m.addEventListener('loadedmetadata', () => { m.currentTime = spot; }, { once: true });
-    m.play().catch(() => {});
+    play(f, tapped);
+  }
+  /* No endless spinner: a movie still not moving after 20 seconds comes out of full screen and says so. */
+  function patience(f) {
+    clearTimeout(f.slow);
+    f.slow = setTimeout(() => { if (film === f && !f.m.error && !f.m.paused && !f.m.ended && f.m.readyState < 3) stop(f, 'This is taking longer than usual.', 'Try again'); }, 20000);
+  }
+  function play(f, tapped) {
+    const { m } = f;
+    patience(f);
+    m.play().catch(e => { if (film === f && !m.error && e.name === 'NotAllowedError') { clearTimeout(f.slow); stop(f, 'Your browser didn’t start the video.', 'Play video'); } });   // other refusals arrive as errors, or are ours
+    if (tapped && f.touch && !iPhone && canAsk(m)) m.requestFullscreen().catch(() => {});   // refused: it plays in the window
   }
   /* If a video stops, ask who is signed in (that also renews a sign-in that ran out), then carry on once from the same place. */
   async function mend(f) {
     if (film !== f || !f.m.error) return;
     const retried = f.tried !== null;
+    f.stay = true; clearTimeout(f.slow);
     tell('The video stopped. Checking…');
     const me = f.i.members ? await who() : null;
     if (film !== f || !f.m.error) return;
     if (me && !me.member) refuse(f, me);
-    else if (!me || retried) tell('The video didn’t load. Check your connection, then try again.', 'Try again');
+    else if (!me || retried) stop(f, 'The video didn’t load. Check your connection, then try again.', 'Try again');
     else { f.tried = f.spot; start(f); }
   }
   function refuse(f, me) {
-    empty(f.m); f.m.hidden = true;
-    tell(me.signedIn ? 'This sign-in can’t play member videos right now. <a href="members.html">See your membership</a>' : 'Your sign-in ended. <a href="members.html">Sign in again</a> to keep watching.');
+    clearTimeout(f.slow); f.m.pause();
+    stop(f, me.signedIn ? 'This sign-in can’t play member videos right now. <a href="members.html">See your membership</a>' : 'Your sign-in ended. <a href="members.html">Sign in again</a> to keep watching.');
+    empty(f.m); f.m.hidden = true; offerBig(f);
     member = false; paintMember();
   }
   function shut() {
     const f = film; if (!f) return;
-    film = null;
+    film = null; clearTimeout(f.slow);
     if (f.spot) left.set(f.i.route, f.spot); else left.delete(f.i.route);
-    empty(f.m); screen.replaceChildren(); tell('');
+    shrink(f.m); empty(f.m); screen.replaceChildren(); tell(''); expand.hidden = true;
     if (pop.open) pop.close();
     document.body.classList.remove('l-watching'); document.body.style.paddingRight = '';
     const back = f.from.isConnected && f.from.getClientRects().length ? f.from : at(f.i.route)?.querySelector('h3');
     back?.focus({ preventScroll: true });
     if (scrollY !== f.top) scrollTo({ top: f.top, behavior: 'instant' });
+    const r = back?.getBoundingClientRect();   // turning the phone during the video moves the page
+    if (r?.height && (r.bottom < 0 || r.top > innerHeight)) back.scrollIntoView({ block: 'center', behavior: 'instant' });
   }
   grid.addEventListener('click', e => {
     const b = e.target.closest('[data-watch]'), i = b && items.find(x => x.route === b.closest('.l-card').id);
@@ -309,8 +356,15 @@ const UnwindLibrary = (function () {
   again.addEventListener('click', () => {
     const f = film; if (!f) return;
     pop.querySelector('.l-watch-x').focus();   // this button is about to go
-    if (f.m.error) { f.tried = null; start(f); } else f.m.play().catch(() => {});
+    if (f.m.ended) play(f, true); else { f.tried = null; start(f, true); }
   });
+  expand.addEventListener('click', () => {
+    const f = film; if (!f) return;
+    const no = () => { if (film === f) tell('Full screen didn’t open. You can keep watching here.'); };
+    if (!iPhone && canAsk(f.m)) f.m.requestFullscreen().catch(no);
+    else try { f.m.webkitEnterFullscreen(); } catch { no(); }
+  });
+  document.addEventListener('fullscreenchange', () => { if (film) (document.fullscreenElement === film.m ? grown : shrunk)(film); });
   pop.querySelector('.l-watch-x').addEventListener('click', shut);
   pop.addEventListener('cancel', e => { if (e.target === pop) { e.preventDefault(); shut(); } });
   pop.addEventListener('close', shut);
