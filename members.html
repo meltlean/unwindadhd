@@ -21,6 +21,8 @@ button[disabled]{opacity:.6;cursor:default}
 .plain{background:none;border:0;color:var(--lav);text-decoration:underline;text-underline-offset:4px;min-height:44px;padding:8px 0}
 .note{min-height:1.7em;color:var(--ink)}
 .hint{font-size:.95rem}
+.open-library{margin:22px 0 10px;padding:190px 26px 26px;border-radius:22px;border:1px solid #d8c59580;background:linear-gradient(0deg,#03101bf7 0,#03101be0 46%,#03101b26 78%,transparent),url("assets/garden/drift-off.jpg") 70% 0/cover}
+.open-library h2{margin:0}.open-library p{color:var(--ink);margin:8px 0 18px}
 .listen{margin:20px 0;display:grid;gap:12px}
 .listen[hidden]{display:none}
 .listen details{background:#0b1d2ae6;border:1px solid var(--line);border-radius:18px;padding:0 20px}
@@ -91,7 +93,12 @@ details summary{color:var(--lav);cursor:pointer;min-height:44px;padding:10px 0}
       <button class="btn" id="join-go">Go to practice checkout</button>
     </form>
     <p class="note" id="plan-note" role="status"></p>
-    <div class="listen" id="list"></div>
+    <section class="open-library" id="open-library" aria-labelledby="open-title" hidden>
+      <h2 id="open-title">Your Library</h2>
+      <p>Browse by cover, need or length. Choose Listen on a member recording to hear it in full.</p>
+      <a class="btn" href="index.html#library">Open the Library</a>
+    </section>
+    <details class="by-need" id="by-need" hidden><summary>Or see a plain list</summary><div class="listen" id="list"></div></details>
     <button type="button" class="plain" id="out">Sign out</button>
     <section class="store" id="store" hidden>
       <h2>Private recordings</h2>

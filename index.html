@@ -463,21 +463,32 @@ input::placeholder,textarea::placeholder{color:#c5bbdb}
       </div>
     </section></div>
   <div data-catalog="library" hidden>    <section class="wrap band" id="library" aria-labelledby="banner-title">
-      <h2 class="library-kind-title" id="paid-title">Guided audio sessions</h2>
-      <div class="lib-tools"><div class="chips library-filters" role="group" aria-label="What would help right now?">
-        <button class="chip on" type="button" data-paid-filter="start" aria-pressed="true">Help me get started</button>
-        <button class="chip" type="button" data-paid-filter="quiet" aria-pressed="false">Quiet my busy mind</button>
-        <button class="chip" type="button" data-paid-filter="unwind" aria-pressed="false">Help me unwind</button>
-        <button class="chip" type="button" data-paid-filter="all" aria-pressed="false">Everything</button>
-      </div><label class="lib-length">Length <select id="paid-length"><option value="">Any</option><option value="short">Under 2 minutes</option><option value="mid">2 to 5 minutes</option><option value="long">5 minutes or more</option></select></label></div>
-      <p class="small-note library-results"><span id="paid-results" role="status"></span> <span id="paid-narrator"></span></p>
-      <div id="paid-grid"><p class="small-note">Loading the library…</p></div>
+      <h2 class="sr-only">Everything in the Library</h2>
+      <div class="l-tools" id="l-tools">
+        <div class="l-formats" role="group" aria-label="Listen or watch">
+          <button type="button" data-format="all" aria-pressed="true">All</button>
+          <button type="button" data-format="audio" aria-pressed="false">Audio</button>
+          <button type="button" data-format="video" aria-pressed="false">Video <small id="l-soon">Soon</small></button>
+        </div>
+        <form class="l-find" id="l-find" role="search"><label class="sr-only" for="l-search">Search by title or topic</label><input id="l-search" type="search" placeholder="Search by title or topic" autocomplete="off" enterkeyhint="search"></form>
+        <details class="l-narrow"><summary><span>Need &amp; length</span> <small id="l-on">Any</small></summary><div>
+          <label>What would help? <select id="l-need"><option value="">Any need</option><option value="start">Help me get started</option><option value="quiet">Quiet my busy mind</option><option value="unwind">Help me unwind</option></select></label>
+          <label>How long? <select id="l-length"><option value="">Any length</option><option value="short">Under 2 minutes</option><option value="under5">Under 5 minutes</option><option value="long">5 minutes or more</option></select></label>
+          <label>What kind? <select id="l-kind"><option value="">Any experience</option><option value="guided">Guided sessions</option><option value="sound">Nature &amp; soundscapes</option></select></label>
+        </div></details>
+      </div>
+      <p class="l-member" id="l-member" hidden>You’re signed in. Choose Listen to hear a member recording in full.</p>
+      <div class="l-results"><p id="l-count" role="status">Loading the Library…</p><button type="button" class="l-link" id="l-clear" data-l-clear hidden>Clear filters</button></div>
+      <p id="l-failed" hidden>The Library didn’t load. Refresh the page, or try the <a href="#sessions">free sessions</a>.</p>
+      <ul class="l-grid" id="l-grid"></ul>
+      <div class="l-more"><button type="button" class="btn secondary" id="l-more" hidden>Show more</button></div>
+      <div class="l-empty" id="l-none" hidden><h3>Nothing matches that yet.</h3><p>Try another word, or clear the filters to see everything.</p><button type="button" class="btn secondary" data-l-clear>Clear filters</button></div>
+      <div class="l-empty l-video" id="l-video" hidden><h3>Videos aren’t here yet.</h3><p>When the first one is ready to play, you’ll find it here with a Watch button. There’s plenty to listen to now.</p><button type="button" class="btn secondary" data-l-audio>Browse audio</button></div>
       <div id="artwork-drafts" hidden><h3 class="library-kind-title">Artwork in review</h3><p class="small-note">These covers are waiting for a confirmed recording, so there’s nothing to play yet.</p><div class="lib-grid" id="artwork-draft-grid"></div></div>
       <div class="more-collections">
-        <details class="collection" id="soundscape-collection"><summary><span><strong>7 voice-free soundscapes</strong><small>106 minutes of original synthesized ambience · 30-second samples</small></span><span class="collection-arrow" aria-hidden="true">+</span></summary><div id="soundscape-grid" class="collection-grid"></div></details>
         <details class="collection" id="printable-collection"><summary><span><strong>5 printable tools</strong><small>One-page, reusable PDFs · print as needed</small></span><span class="collection-arrow" aria-hidden="true">+</span></summary><div id="printable-grid" class="collection-grid"></div></details>
       </div>
-      <div class="lib-cta"><div><h2>Hear every recording in full.</h2><p>One membership opens the whole Library. $9 a month or $79 a year.</p></div><a class="btn primary" href="#pricing">See membership</a></div>
+      <div class="lib-cta" id="l-join"><div><h2>Hear the member recordings in full.</h2><p>$9 a month or $79 a year. Already a member? <a href="members.html">Sign in</a></p></div><a class="btn secondary" href="#pricing">See membership</a></div>
     </section></div>
   <div data-catalog="pricing" hidden>    <section class="wrap band" id="pricing" aria-labelledby="banner-title">
       <p class="old-offer" id="old-offer" hidden>The one-time Library isn’t sold anymore. Membership now opens the recordings. Nothing changes for anything you’ve already bought.</p>
@@ -545,6 +556,7 @@ input::placeholder,textarea::placeholder{color:#c5bbdb}
 <script src="home-guide.js"></script>
 <script src="path-scenes.js"></script>
 <script src="garden.js"></script>
+<script src="library.js"></script>
 <script>
 'use strict';
 /* Which guided session each space opens. Use the session's title exactly as it appears in your editor.
@@ -612,7 +624,7 @@ const on = (s, ev, fn) => $(s)?.addEventListener(ev, fn);
 const onAll = (s, ev, fn) => experience.querySelectorAll(s).forEach(el => el.addEventListener(ev, fn));
 const formatTime = sec => { sec = Math.max(0, Math.ceil(sec)); return String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0'); };
 const addCleanup = fn => cleanup.push(fn);
-function stopPage() { cleanup.forEach(fn => fn()); cleanup = []; document.querySelectorAll('audio').forEach(a => a.pause()); if ('speechSynthesis' in window) speechSynthesis.cancel(); }
+function stopPage() { cleanup.forEach(fn => fn()); cleanup = []; document.querySelectorAll('audio,video').forEach(a => a.pause()); if ('speechSynthesis' in window) speechSynthesis.cancel(); }
 
 /* Two-tap confirm, used instead of pop-up dialogs */
 function confirmButton(btn, label, action) {
@@ -625,7 +637,7 @@ function confirmButton(btn, label, action) {
 
 /* Every page after Home and Explore opens with the garden and its title. Page code below calls head() to fill it. */
 const PAGE_HEADS = {
-  library: ['A little support for real, messy days.', 'Find what fits this moment. Every guided recording has something free to hear.', '#garden', 'Listen to the free recording', '#pricing', 'See membership'],
+  library: ['A library to wander through.', 'Listen. Watch. Find your own pace.'],
   pricing: ['One membership, whenever you need it.', 'Start free. Join when you’d like to hear more.'],
   sessions: ['Press play. Fidget if you like.', 'Short guided audio for the moments that knock you off track. Most take less than two minutes.'],
   playlists: ['A little space to focus.', 'A timer you can see, a soft sound if you want one, and a gentle chime when it’s time to stretch.', '#focus', 'Start a focus sprint', '#company', 'Work with quiet company'],
@@ -860,6 +872,7 @@ function setupSaved() {
   });
 }
 
+const cardTop = r => '<div class="s-art ' + artCls(r) + '">' + pic(r) + (coverSrc(r) ? '' : '<h3 tabindex="-1">' + esc(r.title) + '</h3>') + '</div><div class="s-body">' + (coverSrc(r) ? '<h3 tabindex="-1">' + esc(r.title) + '</h3>' : '');
 /* Home: sessions library and focus tracks, from the editor's content */
 function buildLibrary() {
   const grid = document.querySelector('#lib-grid');
@@ -877,114 +890,23 @@ document.querySelectorAll('#sessions .chip').forEach(c => c.addEventListener('cl
 }));
 /* Lisa's three paths. A recording without one is placed by what it helps with. */
 const paidPath = r => ['start','quiet','unwind'].includes(r.path) ? r.path : r.focus === 'sleep' ? 'unwind' : ['start','focus'].includes(r.focus) ? 'start' : 'quiet';
-const PATH_NAMES = {start:'Help me get started', quiet:'Quiet my busy mind', unwind:'Help me unwind'};
-const MORE_TOPIC = 'More from the Library';
-const lengthGroup = r => { const [m, sec] = String(r.length).split(':').map(Number), t = m * 60 + (sec || 0); return t < 120 ? 'short' : t < 300 ? 'mid' : 'long'; };
 /* Member recordings with a background play in the garden, with separate voice and background controls. */
 const gardenName = r => !isFree(r) && r.background ? sessionRoute(r).slice(8) : '';
-let paidFilter = 'start', paidLength = '';
 let paidList = [];
 const previewSecs = r => { const n = Math.round(Number(r && r.preview_seconds)); return n > 0 && n < 60 ? n : 60; };
 const previewFirst = r => previewSecs(r) === 60 ? 'first minute' : 'first ' + previewSecs(r) + ' seconds';
-const previewAdj = r => previewSecs(r) === 60 ? 'one-minute' : previewSecs(r) + '-second';
 /* A Library recording that is free in full: no lock, no preview, no upgrade message. */
 const isFree = r => r.access === 'free';
-/* Library recordings without their own picture borrow one from the garden. */
-const GARDEN_ART = {start:['card-find-your-flow','card-garden-steps'], focus:['card-garden-steps','card-find-your-flow'], overwhelm:['card-quiet-the-noise','card-drift-off'], overthinking:['card-drift-off','card-quiet-the-noise'], sleep:['card-quiet-the-noise','card-drift-off']};
-function withGardenArt(list) {
-  const seen = {};
-  return list.map(r => {
-    const set = GARDEN_ART[r.focus];
-    if (r.image || coverSrc(r) || !set) return r;
-    seen[r.focus] = (seen[r.focus] || 0) + 1;
-    return Object.assign({}, r, {image: 'assets/garden/' + set[(seen[r.focus] - 1) % 2] + '.webp'});
-  });
-}
-const cardTop = r => '<div class="s-art ' + artCls(r) + '">' + pic(r) + (coverSrc(r) ? '' : '<h3 tabindex="-1">' + esc(r.title) + '</h3>') + '</div><div class="s-body">' + (coverSrc(r) ? '<h3 tabindex="-1">' + esc(r.title) + '</h3>' : '');
-const cardOpen = (r, i, kind) => '<article class="s-card ' + kind + '" id="' + esc(sessionRoute(r)) + '" data-path="' + paidPath(r) + '" data-length="' + lengthGroup(r) + '" data-i="' + i + '">' + (kind.includes('slim') ? '<div class="s-body"><h3 tabindex="-1">' + esc(r.title) + '</h3>' : cardTop(r)) + '<p class="desc">' + esc(r.description) + '</p>';
-const freeCard = (r, i) => cardOpen(r, i, 'free-full') + '<p class="meta"><strong>Free, in full</strong> · ' + esc(wordsLen(r.length)) + '</p><p class="desc">A guided voice with a quiet bamboo water fountain. Adjust each one separately.</p><a class="btn primary" href="#garden">Listen in the garden</a></div></article>';
-const memberCard = (r, i) => { const ready = gardenName(r); return cardOpen(r, i, r.topic ? 'paid slim' : 'paid') +
-  '<p class="meta">Member recording · ' + esc(wordsLen(r.length)) + (r.background ? ' · ' + esc(r.background) : '') + '</p>' +
-  (r.preview ? '<div class="preview-box"><p class="prev-what">Free preview, ' + previewFirst(r) + '</p><audio controls preload="none" aria-label="Play the free ' + previewAdj(r) + ' preview of ' + esc(r.title) + '. This is not the full session." src="' + esc(r.preview) + '"></audio>' +
-    '<p class="prev-end" role="status" hidden>That was the free preview. Members hear all <span class="nw">' + esc(wordsLen(r.length)) + '</span>.</p>' +
-    (r.preview_transcript ? '<details><summary>Read the preview</summary><p>' + esc(r.preview_transcript) + '</p></details>' : '') + '</div>' : '') +
-  (ready ? '<a class="member-link" href="#listen-' + ready + '">Members: listen in the garden</a>' : '<a class="member-link" href="#pricing">Hear it in full with membership</a>') + '</div></article>'; };
-function buildPaidLibrary() {
-  const grid = document.querySelector('#paid-grid');
-  const list = withGardenArt(Array.isArray(paid.sessions) ? paid.sessions.filter(r => r && r.title) : []);
-  if (!list.length) { grid.innerHTML = '<p class="small-note">The Library previews could not load. Please try again or explore the <a href="#sessions">free sessions</a>.</p>'; return; }
-  paidList = list;
-  /* Each path opens into small topic groups. Older recordings keep their picture cards in one group at the end of their path. */
-  const groups = new Map();
-  list.forEach((r, i) => { const topic = r.topic || MORE_TOPIC, id = paidPath(r) + '|' + topic; if (!groups.has(id)) groups.set(id, {path: paidPath(r), topic, cards: []}); groups.get(id).cards.push(isFree(r) ? freeCard(r, i) : memberCard(r, i)); });
-  const order = Object.keys(PATH_NAMES), last = g => g.topic === MORE_TOPIC ? 1 : 0;
-  grid.innerHTML = [...groups.values()].sort((a, b) => order.indexOf(a.path) - order.indexOf(b.path) || last(a) - last(b)).map(g =>
-    '<details class="topic" data-path="' + g.path + '"><summary><span><strong>' + esc(g.topic) + '</strong><small><span class="topic-path">' + PATH_NAMES[g.path] + ' · </span><span class="topic-count"></span></small></span><span class="collection-arrow" aria-hidden="true">+</span></summary><div class="' + (last(g) ? 'lib-grid' : 'topic-list') + '">' + g.cards.join('') + '</div></details>').join('');
-  grid.querySelectorAll('.topic').forEach(d => d.addEventListener('toggle', () => { if (!d.open) d.querySelectorAll('audio').forEach(a => a.pause()); }));
-  document.getElementById('paid-title').textContent = list.length + ' guided audio sessions';
-  const narr = String(paid.narrator || '').trim();
-  document.getElementById('paid-narrator').textContent = narr ? 'Narrated by ' + narr + '.' : '';
-  filterPaidLibrary(true);
-  /* Artwork waiting for a confirmed recording: shown without playback, length or an offer. Hidden when the list is empty. */
+/* Below the catalogue: printable tools, and artwork waiting for a confirmed recording (hidden while that list is empty). */
+function buildExtraCollections() {
+  const tools = Array.isArray(paid.printables) ? paid.printables : [];
+  const color = area => ({'Get unstuck':'accent-unstuck','Focus':'accent-focus','Unwind':'accent-unwind','Sleep':'accent-sleep'}[area] || 'accent-unwind');
+  document.getElementById('printable-grid').innerHTML = tools.map(r=>'<article class="collection-item '+color(r.area)+'"><div class="collection-meta"><span class="area-dot" aria-hidden="true"></span>'+esc(r.area)+' · 1-page PDF</div><h4>'+esc(r.title)+'</h4><p>'+esc(r.description)+'</p></article>').join('');
+  document.getElementById('printable-collection').hidden=!tools.length;
   const drafts = (Array.isArray(paid.artwork_drafts) ? paid.artwork_drafts : []).filter(r => r && r.title && coverSrc(r));
   document.getElementById('artwork-drafts').hidden = !drafts.length;
   document.getElementById('artwork-draft-grid').innerHTML = drafts.map(r => '<article class="s-card"><div class="s-art ' + artCls(r) + '">' + pic(r) + '</div><div class="s-body"><h4>' + esc(r.title) + '</h4><p class="desc">' + esc(r.description) + '</p></div></article>').join('');
-  if (route.startsWith('session-')) openSession(true);
 }
-function openSession(move) {
-  const r = paidList.find(x => sessionRoute(x) === route); if (!r) return;
-  document.title = r.title + ' | Unwind ADHD';
-  metaDescription.content = r.meta_description || r.description || SITE_DESCRIPTION;
-  paidFilter = paidPath(r); paidLength = ''; filterPaidLibrary(true);
-  document.getElementById(route)?.closest('.topic')?.setAttribute('open', '');
-  if (move) requestAnimationFrame(() => { const card = document.getElementById(route); if (!card) return; card.scrollIntoView({ block: 'start' }); card.querySelector('h3')?.focus({ preventScroll: true }); });
-}
-function buildExtraCollections() {
-  const sounds = Array.isArray(paid.soundscapes) ? paid.soundscapes : [];
-  const tools = Array.isArray(paid.printables) ? paid.printables : [];
-  const soundGrid = document.getElementById('soundscape-grid'), printGrid = document.getElementById('printable-grid');
-  const color = area => ({'Get unstuck':'accent-unstuck','Focus':'accent-focus','Unwind':'accent-unwind','Sleep':'accent-sleep'}[area] || 'accent-unwind');
-  soundGrid.innerHTML = sounds.map(r=>'<article class="collection-item '+color(r.area)+'"><div class="collection-meta"><span class="area-dot" aria-hidden="true"></span>'+esc(r.area)+' · '+esc(wordsLen(r.length))+'</div><h4>'+esc(r.title)+'</h4><p>'+esc(r.description)+'</p>'+(r.preview?'<small>30-second sample</small><audio controls preload="none" aria-label="Play a 30-second sample of '+esc(r.title)+'" src="'+esc(r.preview)+'"></audio>':'')+'</article>').join('');
-  printGrid.innerHTML = tools.map(r=>'<article class="collection-item '+color(r.area)+'"><div class="collection-meta"><span class="area-dot" aria-hidden="true"></span>'+esc(r.area)+' · 1-page PDF</div><h4>'+esc(r.title)+'</h4><p>'+esc(r.description)+'</p></article>').join('');
-  document.getElementById('soundscape-collection').hidden=!sounds.length;
-  document.getElementById('printable-collection').hidden=!tools.length;
-}
-document.getElementById('soundscape-collection').addEventListener('toggle',e=>{if(!e.target.open)e.target.querySelectorAll('audio').forEach(a=>a.pause());});
-/* fresh: a new choice opens its first topic and closes the rest. */
-function filterPaidLibrary(fresh) {
-  let count = 0, first = true;
-  document.querySelectorAll('#paid-grid .topic').forEach(topic => {
-    let here = 0;
-    topic.querySelectorAll('.s-card').forEach(card => {
-      const show = (paidFilter === 'all' || card.dataset.path === paidFilter) && (!paidLength || card.dataset.length === paidLength);
-      card.hidden = !show;
-      if (show) here++; else card.querySelector('audio')?.pause();
-    });
-    count += here;
-    topic.hidden = !here;
-    topic.querySelector('.topic-count').textContent = here + (here === 1 ? ' session' : ' sessions');
-    topic.querySelector('.topic-path').hidden = paidFilter !== 'all';
-    if (fresh) { topic.open = !!here && first && paidFilter !== 'all'; if (here) first = false; }
-  });
-  document.querySelectorAll('[data-paid-filter]').forEach(button => {
-    const pressed = button.dataset.paidFilter === paidFilter;
-    button.classList.toggle('on',pressed); button.setAttribute('aria-pressed',String(pressed));
-  });
-  document.getElementById('paid-length').value = paidLength;
-  document.getElementById('paid-results').textContent = count ? count + (count === 1 ? ' session' : ' sessions') + '. Choose a topic to open it.' : 'Nothing that length here. Try another length.';
-}
-document.querySelectorAll('[data-paid-filter]').forEach(button => button.addEventListener('click',() => {
-  paidFilter = button.dataset.paidFilter; filterPaidLibrary(true);
-}));
-document.getElementById('paid-length').addEventListener('change', e => { paidLength = e.target.value; filterPaidLibrary(true); });
-document.addEventListener('ended', e => {
-  const box = e.target && e.target.closest && e.target.closest('.paid .preview-box');
-  if (!box) return;
-  const note = box.querySelector('.prev-end'); if (note) note.hidden = false;
-  const card = box.closest('.s-card');
-  const r = paidList[Number(card.dataset.i)];
-  if (r) setTimeout(() => openLibraryPop(r, e.target), 500);
-}, true);
 
 /* Library popup: shows once per visit, when someone listens to a whole preview.
    Wording comes from the editor (Preview popup). The button leads to the membership page, and only once membership checkout is open. */
@@ -1117,7 +1039,7 @@ function showRecommendation(rec, loaded = paidList.length > 0) {
   at('listen').href = rec.listen;
   at('listen').hidden = !free;
   at('preview').hidden = at('signin').hidden = free;
-  at('other').onclick = () => { paidFilter = rec.filter; paidLength = ''; filterPaidLibrary(true); };
+  at('other').onclick = () => { UnwindLibrary.need(rec.filter); };
   if (free) return;
   let here = true;
   const name = (r.preview_seconds || 30) + '-second preview', preview = new Audio();
@@ -1208,7 +1130,8 @@ window.scrollTo(0, 0);
     });
     return;
   }
-  if (isSession && paidList.some(r => sessionRoute(r) === id)) { openSession(move); return; }
+  if (catalogKey === 'library') UnwindLibrary.enter();
+  if (isSession && paidList.some(r => sessionRoute(r) === id)) { UnwindLibrary.open(move); return; }
   if (catalogKey) {
     document.title = PAGE_HEADS[catalogKey][0].replace(/\.$/, '') + ' | Unwind ADHD';
     if (move) requestAnimationFrame(() => { window.scrollTo(0, 0); document.getElementById('banner-title').focus({preventScroll: true}); });
@@ -1253,7 +1176,7 @@ window.scrollTo(0, 0);
     (card ? card.querySelector('h2') : document.getElementById('banner-title')).focus({ preventScroll: true });
   });
 }
-document.addEventListener('play', e => { if (e.target instanceof HTMLMediaElement) document.querySelectorAll('audio').forEach(a => { if (a !== e.target) a.pause(); }); }, true);
+document.addEventListener('play', e => { if (e.target instanceof HTMLMediaElement) document.querySelectorAll('audio,video').forEach(a => { if (a !== e.target) a.pause(); }); }, true);
 document.querySelector('.skip').addEventListener('click', e => { e.preventDefault(); document.querySelector('#main').focus(); });
 const currentRoute = () => location.hash.slice(1) || 'home';
 window.addEventListener('hashchange', () => render(currentRoute()));
@@ -1288,7 +1211,7 @@ Promise.all([getJSON('content/sessions.json'), getJSON('content/focus.json'), ge
   settings = cfg || {};
   paid = lib && Array.isArray(lib.sessions) ? lib : paid;
   UnwindGarden.addSessions(paid.sessions.filter(x => x && x.title && gardenName(x)).map(x => ({name: gardenName(x), title: x.title, description: x.description, length: x.length, background: x.background})));
-  buildLibrary(); buildPaidLibrary(); buildExtraCollections(); buildTracks(); applySettings(); applyMembershipOffers();
+  buildLibrary(); UnwindLibrary.build(); buildExtraCollections(); buildTracks(); applySettings(); applyMembershipOffers();
   if (EXPLORE_RECS[route]) showRecommendation(EXPLORE_RECS[route], true);
   if ((route === 'pack' || route === 'pricing') && !userScrolled) document.getElementById('pricing')?.scrollIntoView();
   if (route === 'start') { const holder = $('#unstuck-audio'); if (holder) holder.innerHTML = audioCard('start'); }

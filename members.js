@@ -104,8 +104,8 @@
     $('inside').hidden = !inside;
     if (!inside) { paintForm(); if (focus) $('title').focus(); return; }
     $('title').textContent = me.member ? 'You’re in.' : 'You’re signed in.';
-    $('intro').textContent = me.member ? 'Signed in as ' + me.email + '. Choose a recording to open it in the garden.' : 'Signed in as ' + me.email + '. This sign-in doesn’t have a membership yet, so the member recordings stay locked.';
-    $('list').hidden = !me.member;
+    $('intro').textContent = me.member ? 'Signed in as ' + me.email + '.' : 'Signed in as ' + me.email + '. This sign-in doesn’t have a membership yet, so the member recordings stay locked.';
+    $('open-library').hidden = $('by-need').hidden = !me.member;
     if (me.member) showList();
     $('plan-note').textContent = '';
     askPractice().then(() => { showPlan(me); if (me.owner) showSetup(); });
