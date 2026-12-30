@@ -827,6 +827,17 @@
       "preview_seconds": 25
     }
   ],
+  "videos": [
+    { "session": "the-meadow", "length": "9:34" },
+    { "session": "a-trip-back-in-time", "length": "8:25" },
+    { "session": "farm-house-ambience", "length": "20:50" },
+    { "session": "resolving-conflicts-in-relationships", "length": "4:59" },
+    { "session": "guided-relaxation-for-positive-energy", "length": "9:49" },
+    { "session": "relaxation-beach-meditation", "length": "10:34" },
+    { "session": "five-minute-guided-meditation", "length": "6:17" },
+    { "session": "relaxing-sleep-meditation", "length": "8:33" },
+    { "session": "short-morning-meditation", "length": "5:50" }
+  ],
   "soundscapes": [
     {
       "title": "Deep Brown Noise",

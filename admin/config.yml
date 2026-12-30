@@ -117,6 +117,15 @@ collections:
                   - {label: "Lake", value: a1}
                   - {label: "Fern", value: a2}
                   - {label: "Ocean", value: a3}
+          - name: videos
+            label: Member videos (each one needs setup before it can play)
+            label_singular: video
+            widget: list
+            required: false
+            summary: "{{fields.session}}"
+            fields:
+              - {name: session, label: "Link name of its session (like the-meadow)", widget: string}
+              - {name: length, label: "Video length (like 9:34)", widget: string}
           - name: soundscapes
             label: Voice-free soundscapes
             widget: list

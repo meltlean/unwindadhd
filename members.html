@@ -31,6 +31,7 @@ button[disabled]{opacity:.6;cursor:default}
 .listen li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 16px;margin:0;padding:10px 0;border-top:1px solid var(--line)}
 .listen a{display:inline-flex;align-items:center;min-height:32px;color:var(--ink)}
 .listen span{color:var(--soft)}
+#film-help{margin-top:8px}.films{list-style:none;margin:0 0 18px;padding:0}.films li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 16px;margin:0;padding:10px 0;border-top:1px solid var(--line)}.films span{color:var(--soft)}
 .store{border-top:1px solid var(--line);margin-top:34px;padding-top:8px}
 .plan{border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:12px}
 .practice{border:1px solid #d8c59580;border-radius:14px;padding:12px 16px;color:var(--ink)}
@@ -111,6 +112,15 @@ details summary{color:var(--lav);cursor:pointer;min-height:44px;padding:10px 0}
       <p class="note" id="progress" role="status"></p>
       <details id="practice" hidden><summary>Practice checkout setup</summary><ul class="checks" id="checks"></ul></details>
       <details id="missing" hidden><summary>Files not saved yet</summary><ul id="have"></ul></details>
+      <section id="films" aria-labelledby="films-title">
+        <h2 id="films-title">Private videos</h2>
+        <p id="films-saved" role="status"></p>
+        <ul class="films" id="film-list"></ul>
+        <label for="film-files">Choose the prepared videos</label>
+        <input id="film-files" type="file" accept="video/mp4,.mp4" multiple aria-describedby="film-help">
+        <p class="hint" id="film-help">You can choose all of them at once. Only the exact prepared files are saved, and they stay private. If the upload stops, choose the same files again and it carries on.</p>
+        <p class="note" id="film-note" role="status"></p>
+      </section>
     </section>
   </section>
   <noscript><p>Signing in needs JavaScript turned on.</p></noscript>

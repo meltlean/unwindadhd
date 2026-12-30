@@ -211,7 +211,7 @@ body:not(.garden-on) .l-body h3:focus{outline:none}
 .l-act .btn{display:inline-flex;align-items:center;gap:8px;padding:9px 22px 9px 16px}.l-act [hidden]{display:none!important}
 .l-act .btn svg{width:22px;height:22px;flex:none}
 #catalog-view .l-card .preview-box{margin:0;padding:0;display:grid;gap:8px}
-.l-card .preview-box :is(audio,video){width:100%;margin:6px 0 0!important}.l-card .preview-box video{border-radius:14px;background:#000}
+.l-card .preview-box :is(audio,video){width:100%;margin:6px 0 0!important}.l-card .preview-box video{border-radius:14px;background:#000;aspect-ratio:16/9;height:auto}#catalog-view .l-card .prev-end{padding:0;background:none}.l-card .prev-end a{color:var(--text);text-underline-offset:4px}
 .l-card .preview-box [hidden]{display:none}
 #catalog-view .l-card .preview-box:not(:has(>:not([hidden],template))){display:none}
 .l-card .nw{white-space:nowrap}

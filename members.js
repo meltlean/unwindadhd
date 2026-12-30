@@ -110,7 +110,7 @@
     $('plan-note').textContent = '';
     askPractice().then(() => { showPlan(me); if (me.owner) showSetup(); });
     $('store').hidden = !me.owner;
-    if (me.owner) showStore();
+    if (me.owner) { showStore(); showFilms(); }
     if (focus) $('title').focus();
   }
   /* Every member recording that plays in the garden, grouped by path. The list comes from the Library. */
@@ -212,6 +212,79 @@
       (failed ? ['sign-in', 'owner-only'].includes(failed) ? ' Your sign-in ended. Sign in again, then choose the same folder.' : ' Some files didn’t save. Choose the same folder again to finish; saved files are skipped.' : '');
     input.value = ''; $('files').disabled = $('folder').disabled = false;
   }
+  /* Private videos. Each one goes up in small pieces, and the server checks every piece against the prepared file.
+     Pieces that are already saved are skipped, so a stopped upload carries on. */
+  let films = [], piece = 0, sending = false;
+  const pause = ms => new Promise(done => setTimeout(done, ms));
+  const filmWords = v => v.ready ? 'Ready to watch' : v.saved.length ? Math.floor(v.saved.length / v.pieces * 100) + '% saved' : 'Not saved yet';
+  function paintFilms() {
+    const done = films.filter(v => v.ready).length;
+    $('films-saved').textContent = done === films.length ? 'All ' + films.length + ' videos are ready.' : done + ' of ' + films.length + ' videos ready.';
+    $('film-list').replaceChildren(...films.map(v => {
+      const li = document.createElement('li'), name = document.createElement('strong'), now = document.createElement('span');
+      name.textContent = v.title; now.textContent = filmWords(v); now.id = 'film-' + v.id; li.append(name, now); return li;
+    }));
+  }
+  async function showFilms() {
+    try {
+      const r = await ask('video-upload');
+      if (!Array.isArray(r.videos)) throw new Error(r.error);
+      films = r.videos; piece = r.piece; paintFilms(); return true;
+    } catch { $('films-saved').textContent = 'The list of videos didn’t load. Refresh to try again.'; return false; }
+  }
+  /* Tries again after a dropped connection or a busy server. A refusal is final. */
+  async function sendFilm(query, body) {
+    for (let n = 0; ; n++) {
+      let error = 'offline';
+      try {
+        const r = await ask('video-upload?' + query, { method: 'POST', headers: { 'content-type': 'application/octet-stream' }, body });
+        if (!r.error) return;
+        error = r.error;
+      } catch {}
+      if (['owner-only', 'not-approved', 'pieces-missing', 'refused', 'piece', 'too-big'].includes(error) || n === 3) throw new Error(error);
+      if (error === 'sign-in') await ask('session').catch(() => {});   // a long upload can outlast the sign-in; this renews it
+      await pause([500, 2000, 6000][n]);
+    }
+  }
+  async function saveFilm(v, file) {
+    const have = new Set(v.saved), todo = Array.from({ length: v.pieces }, (_, n) => n).filter(n => !have.has(n));
+    let stop = null;
+    const one = async n => {
+      const bytes = await file.slice(n * piece, (n + 1) * piece).arrayBuffer().catch(() => { throw new Error('unreadable'); });
+      await sendFilm('id=' + v.id + '&piece=' + n, bytes);
+      v.saved.push(n); $('film-' + v.id).textContent = 'Saving, ' + Math.floor(v.saved.length / v.pieces * 100) + '%';
+    };
+    if (todo.length) await one(todo.shift());   // a wrong file is refused here, before anything else is sent
+    await Promise.all([1, 2, 3].map(async () => { while (todo.length && !stop) try { await one(todo.shift()); } catch (err) { stop = stop || err; } }));
+    if (stop) throw stop;
+    await sendFilm('id=' + v.id + '&finish');
+    v.ready = true;
+  }
+  const FILM_SAY = { 'not-approved': ' isn’t the exact prepared file, so it wasn’t saved.', unreadable: ' couldn’t be read. Check that its drive is connected.' };
+  async function addFilms() {
+    const chosen = [...$('film-files').files];
+    if (!chosen.length || sending) return;
+    sending = true; $('film-files').disabled = true; $('film-note').textContent = 'Checking what’s already saved…';
+    let saved = 0, already = 0, unknown = 0, ended = false; const wrong = [];
+    if (await showFilms()) {
+      for (const file of chosen) {
+        const v = films.find(x => x.bytes === file.size);
+        if (!v) { unknown++; continue; }
+        if (v.ready) { already++; continue; }
+        $('film-note').textContent = 'Saving ' + v.title + '. Keep this page open.';
+        try { await saveFilm(v, file); saved++; }
+        catch (err) { ended = ['sign-in', 'owner-only'].includes(err.message); if (!ended) wrong.push(v.title + (FILM_SAY[err.message] || ' didn’t finish. Choose it again to carry on.')); }
+        if (ended) break;
+        $('film-' + v.id).textContent = filmWords(v);
+      }
+      if (!ended) await showFilms();
+      const s = (n, one, many) => n ? n + (n === 1 ? one : many) : '';
+      $('film-note').textContent = [s(saved, ' video saved.', ' videos saved.'), s(already, ' was already saved.', ' were already saved.'), s(unknown, ' file isn’t one of the prepared videos, so it was skipped.', ' files aren’t prepared videos, so they were skipped.'), ...wrong, ended ? 'Your sign-in ended. Sign in again, then choose the same videos to carry on.' : ''].filter(Boolean).join(' ');
+    } else $('film-note').textContent = 'Nothing was saved. Refresh the page, sign in, and try again.';
+    $('film-files').value = ''; $('film-files').disabled = false; sending = false;
+  }
+  $('film-files').addEventListener('change', addFilms);
+  addEventListener('beforeunload', e => { if (sending) e.preventDefault(); });
   $('files').addEventListener('change', () => add($('files')));
   $('folder').addEventListener('change', () => add($('folder')));
 

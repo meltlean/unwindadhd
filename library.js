@@ -1,6 +1,7 @@
 /* The Library: one illustrated catalogue of everything there is to hear, and later to watch.
    Entries come from content/library.json. A card only offers what can really play:
    Listen for a full recording, Listen to preview for an excerpt, Watch or Watch preview only for a video that has a real file.
+   A member video shares its session's words and picture, and offers Watch only once the server says it is stored.
    Uses the small helpers in index.html (esc, wordsLen, sessionRoute and so on). */
 const UnwindLibrary = (function () {
   'use strict';
@@ -18,13 +19,17 @@ const UnwindLibrary = (function () {
   const VIDEO_FILE = /^(https:\/\/|\/(?!\/))[^\s?#]+\.(mp4|m4v|webm)$/i;
   const realVideo = v => typeof v === 'string' && VIDEO_FILE.test(v.trim()) ? v.trim() : '';
   let items = [], state = { format: 'all', need: '', length: '', kind: '', words: '' }, shown = 0, pinned = '', member = false;
+  let ready = null, unchecked = false;   // member videos the server says are stored; null until it answers
   const step = () => matchMedia('(max-width:700px)').matches ? 6 : 12;
 
   /* What an entry really offers. A recording with a background is registered for private playback; the others only have a preview so far. */
   function describe(r, format, kind) {
     const need = kind === 'sound' ? (r.area === 'Focus' ? 'start' : 'unwind') : paidPath(r), seconds = secs(r.length);
-    const it = { r, format, kind, need, seconds, route: format === 'video' ? 'video-' + (r.id || slug(r.title)) : kind === 'sound' ? 'sound-' + slug(r.title) : sessionRoute(r), full: '', preview: '', free: false, members: false };
-    if (format === 'video') {
+    const it = { r, format, kind, need, seconds, route: format === 'video' ? 'video-' + (r.id || slug(r.title)) : kind === 'sound' ? 'sound-' + slug(r.title) : sessionRoute(r), full: '', preview: '', free: false, members: false, waiting: false };
+    if (format === 'video' && r.session) {
+      it.members = !!ready && ready.has(r.session); it.waiting = !it.members;
+      it.full = it.members ? '/api/member/video/' + r.session : '';
+    } else if (format === 'video') {
       const whole = realVideo(r.video);
       it.free = !!whole && isFree(r); it.full = it.free ? whole : ''; it.preview = realVideo(r.preview_video);
     } else {
@@ -33,7 +38,7 @@ const UnwindLibrary = (function () {
       it.full = it.free ? '#garden' : it.members ? '#listen-' + gardenName(r) : '';
       it.preview = it.free ? '' : r.preview || '';
     }
-    it.status = it.free ? 'Free' : it.members ? 'Member' : it.preview ? 'Preview' : 'Coming soon';
+    it.status = it.free ? 'Free' : it.members || (it.waiting && !ready) ? 'Member' : it.preview ? 'Preview' : 'Coming soon';
     it.words = plain([r.title, r.description, r.topic, r.background, r.area, NEEDS[need], KINDS[kind], format].join(' '));
     return it;
   }
@@ -43,7 +48,7 @@ const UnwindLibrary = (function () {
     const turns = lists => { const out = []; for (let n = 0; lists.some(l => n < l.length); n++) lists.forEach(l => { if (n < l.length) out.push(l[n]); }); return out; };
     const byNeed = Object.keys(NEEDS).map(need => {
       const topics = new Map();
-      rest.filter(i => i.need === need).forEach(i => { const t = i.kind + (i.r.topic || ''); if (!topics.has(t)) topics.set(t, []); topics.get(t).push(i); });
+      rest.filter(i => i.need === need).forEach(i => { const t = i.format + i.kind + (i.r.topic || ''); if (!topics.has(t)) topics.set(t, []); topics.get(t).push(i); });
       return turns([...topics.values()].sort((a, b) => (b[0].members ? 1 : 0) - (a[0].members ? 1 : 0)));   // recordings that can play in full come before preview-only ones
     });
     return [...free, ...turns(byNeed)];
@@ -63,8 +68,12 @@ const UnwindLibrary = (function () {
   const verb = i => i.format === 'video' ? 'Watch' : 'Listen';
   const previewWords = i => i.format === 'video' ? 'Watch preview' : 'Listen to preview';
   const previewLength = i => i.kind === 'sound' ? 'first 30 seconds' : previewFirst(i.r);
+  const whole = i => i.free || (i.format === 'video' && i.members);   // this card's button plays all of it
   const button = (cls, words, i) => '<button type="button" class="btn ' + cls + '" data-play aria-label="' + esc(words + ': ' + i.r.title) + '">' + PLAY + '<span>' + words + '</span></button>';
-  const player = (i, src, label) => i.format === 'video'
+  /* A member video gets its address only when Watch is chosen, so nothing is asked for before that. */
+  const player = (i, src, label) => i.format === 'video' && i.members
+    ? '<video controls playsinline preload="none" hidden aria-label="' + esc(label) + '" poster="' + esc(i.art) + '" data-src="' + esc(src) + '"></video>'
+    : i.format === 'video'
     ? '<video controls playsinline preload="none" hidden aria-label="' + esc(label) + '" src="' + esc(src) + '"></video>'
     : '<audio controls preload="none" hidden aria-label="' + esc(label) + '" src="' + esc(src) + '"></audio>';
 
@@ -74,32 +83,34 @@ const UnwindLibrary = (function () {
     let act = '';
     if (i.free) act = video ? button('primary', 'Watch', i) : '<a class="btn primary" href="' + i.full + '" aria-label="' + esc('Listen: ' + r.title) + '">' + PLAY + '<span>Listen</span></a>';
     else {
-      if (i.members) act += '<a class="btn primary l-full" href="' + i.full + '" aria-label="' + esc('Listen: ' + r.title) + '"' + (member ? '' : ' hidden') + '>' + PLAY + '<span>Listen</span></a>';
+      if (i.members && video) act += button('primary l-full', 'Watch', i).replace('data-play', 'data-play' + (member ? '' : ' hidden')) + '<a class="l-link" href="members.html"' + (member ? ' hidden' : '') + '>Full video<span class="sr-only"> of ' + esc(r.title) + '</span>, for members</a>';
+      else if (i.members) act += '<a class="btn primary l-full" href="' + i.full + '" aria-label="' + esc('Listen: ' + r.title) + '"' + (member ? '' : ' hidden') + '>' + PLAY + '<span>Listen</span></a>';
       if (i.preview) act += button('secondary l-try', previewWords(i), i).replace('data-play', 'data-play' + (i.members && member ? ' hidden' : ''));
-      if (i.members) act += '<a class="l-link" href="' + i.full + '"' + (member ? ' hidden' : '') + '>Full recording<span class="sr-only"> of ' + esc(r.title) + '</span>, for members</a>';
+      if (i.members && !video) act += '<a class="l-link" href="' + i.full + '"' + (member ? ' hidden' : '') + '>Full recording<span class="sr-only"> of ' + esc(r.title) + '</span>, for members</a>';
     }
     /* What a preview is, said plainly. Nothing here promises a full recording that isn't ready. */
-    const note = i.preview && !i.members ? '<p class="l-note">You’ll hear the ' + (video ? 'preview' : previewLength(i)) + (length && !video ? ' of ' + esc(length) : '') + '. The full ' + (video ? 'video' : 'recording') + ' isn’t ready yet.</p>' : !act ? '<p class="l-note">Not ready to play yet.</p>' : '';
-    const src = video && i.free ? i.full : i.preview;
+    const note = i.preview && !i.members ? '<p class="l-note">You’ll hear the ' + (video ? 'preview' : previewLength(i)) + (length && !video ? ' of ' + esc(length) : '') + '. The full ' + (video ? 'video' : 'recording') + ' isn’t ready yet.</p>' : !act ? '<p class="l-note">' + (!i.waiting || ready ? 'Not ready to play yet.' : unchecked ? 'We couldn’t check if this video is ready. Refresh to try again.' : 'Checking if this video is ready…') + '</p>' : '';
+    const src = video && whole(i) ? i.full : i.preview;
     const end = i.members ? 'That was the free preview. Members hear all <span class="nw">' + esc(length) + '</span>.' : 'That was the preview.';
     return '<li><article class="s-card l-card' + (i.free ? '' : ' paid') + '" id="' + esc(i.route) + '">' +
       '<div class="l-art' + (named ? ' named-cover' : '') + '"><img src="' + esc(i.art) + '" alt="" loading="lazy" decoding="async"' + (i.view ? ' style="object-position:' + i.view[1] + ';transform-origin:' + i.view[1] + ';transform:scale(' + i.view[2] + ')"' : '') + '><span class="l-format">' + (video ? SEE + 'Video' : HEAR + 'Audio') + '</span></div>' +
       '<div class="l-body"><h3 tabindex="-1">' + esc(r.title) + '</h3><p class="l-desc">' + esc(r.description) + '</p><p class="l-facts"><span class="l-status" data-status="' + i.status + '">' + i.status + '</span> ' + facts + '</p>' + note +
       '<div class="l-act">' + act + '</div>' +
-      (src ? '<div class="preview-box">' + player(i, src, (i.free ? '' : 'Preview of ') + r.title) + '<p class="prev-end" role="status" hidden></p><template>' + end + '</template>' + (r.preview_transcript ? '<details><summary>Read the preview<span class="sr-only"> of ' + esc(r.title) + '</span></summary><p>' + esc(r.preview_transcript) + '</p></details>' : '') + '</div>' : '') +
+      (src ? '<div class="preview-box">' + player(i, src, (whole(i) ? '' : 'Preview of ') + r.title) + '<p class="prev-end" role="status" hidden></p><template>' + end + '</template>' + (r.preview_transcript ? '<details><summary>Read the preview<span class="sr-only"> of ' + esc(r.title) + '</span></summary><p>' + esc(r.preview_transcript) + '</p></details>' : '') + '</div>' : '') +
       '</div></article></li>';
   }
 
   const lengthFits = i => !state.length || (i.seconds !== null && (state.length === 'short' ? i.seconds < 120 : state.length === 'under5' ? i.seconds < 300 : i.seconds >= 300));
   function matches() {
     const words = plain(state.words).split(' ').filter(Boolean);
-    const list = items.filter(i => (state.format === 'all' || i.format === state.format) && (!state.need || i.need === state.need) && (!state.kind || i.kind === state.kind) && lengthFits(i) && words.every(w => i.words.includes(w)));
+    const list = items.filter(i => (state.format === 'all' ? !i.waiting : i.format === state.format) && (!state.need || i.need === state.need) && (!state.kind || i.kind === state.kind) && lengthFits(i) && words.every(w => i.words.includes(w)));
     const first = pinned && list.find(i => i.route === pinned);
     return first ? [first, ...list.filter(i => i !== first)] : list;
   }
   const hush = () => document.querySelectorAll('#library audio, #library video').forEach(m => m.pause());
   function draw() {
     hush();
+    at('l-grid').querySelectorAll('video[src]').forEach(m => { m.removeAttribute('src'); m.load(); });   // stops a half-loaded movie downloading
     const list = matches(), noVideo = state.format === 'video' && !items.some(i => i.format === 'video');
     shown = Math.min(Math.max(step(), shown), list.length);
     at('l-grid').innerHTML = list.slice(0, shown).map(card).join('');
@@ -115,8 +126,9 @@ const UnwindLibrary = (function () {
     count(list, noVideo);
   }
   function count(list, noVideo) {
-    const n = list.length, one = state.format === 'video' ? 'video' : 'recording';
-    at('l-count').textContent = noVideo ? 'No videos yet.' : !n ? 'No matches.' : n + ' ' + one + (n === 1 ? '' : 's') + (shown < n ? '. Showing ' + shown + '.' : '.');
+    const n = list.length, films = list.filter(i => i.format === 'video').length, sounds = n - films, some = (k, one) => k ? k + ' ' + one + (k === 1 ? '' : 's') : '';
+    const waiting = list.filter(i => i.waiting).length, words = [some(sounds, 'recording'), some(films, 'video')].filter(Boolean).join(' and ') + (!waiting || !ready ? '' : waiting === films ? ', none ready to watch yet' : ', ' + (films - waiting) + ' ready to watch');
+    at('l-count').textContent = noVideo ? 'No videos yet.' : !n ? 'No matches.' : words + (shown < n ? '. Showing ' + shown + '.' : '.');
     at('l-more').hidden = shown >= n;
     at('l-more').textContent = 'Show ' + Math.min(step(), n - shown) + ' more';
   }
@@ -135,7 +147,10 @@ const UnwindLibrary = (function () {
   function paintMember() {
     document.querySelectorAll('#l-grid .l-card').forEach(c => {
       const full = c.querySelector('.l-full'); if (!full) return;
+      const film = c.querySelector('video');
+      if (film && !film.paused) return;   // the server stops it if it has to
       full.hidden = !member; c.querySelector('.l-link').hidden = member;
+      if (film) { if (!member) film.hidden = true; return; }
       const media = c.querySelector('audio'), playing = media && !media.paused;
       if (!playing) { c.querySelector('.l-try').hidden = member; if (member) media.hidden = true; }
     });
@@ -145,14 +160,41 @@ const UnwindLibrary = (function () {
     fetch('/api/member/session', { credentials: 'same-origin', cache: 'no-store' }).then(x => x.ok ? x.json() : null).then(me => { member = !!(me && me.member); paintMember(); }).catch(() => {});
   }
 
-  function build() {
+  /* Which member videos are stored. The list changes the page only when nobody is in the middle of something. */
+  function askVideos() {
+    fetch('/api/member/video', { credentials: 'same-origin', cache: 'no-store' }).then(x => x.ok ? x.json() : null).then(a => {
+      if (!a || !Array.isArray(a.ready)) throw new Error('No answer');
+      const same = ready && ready.size === a.ready.length && a.ready.every(id => ready.has(id));
+      ready = new Set(a.ready); unchecked = false;
+      if (!same) refresh();
+    }).catch(() => { if (!ready && !unchecked) { unchecked = true; refresh(); } });
+  }
+  function refresh() {
+    if (!items.length) return;
+    arrange();
+    const busy = at('l-grid').contains(document.activeElement) || [...document.querySelectorAll('#library audio, #library video')].some(m => !m.paused);
+    if (!busy) draw();
+  }
+
+  function arrange() {
     const good = l => (Array.isArray(l) ? l : []).filter(r => r && r.title);
     const guided = good(paid.sessions).map(r => describe(r, 'audio', 'guided'));
     paidList = guided.map(i => i.r);
-    items = mix([...guided, ...good(paid.soundscapes).map(r => describe(r, 'audio', 'sound')), ...good(paid.videos).map(r => describe(r, 'video', r.kind === 'sound' ? 'sound' : 'guided'))]);
+    /* A video of a session borrows that session's title, words, need and picture. Only its length is its own. */
+    const filmed = (Array.isArray(paid.videos) ? paid.videos : []).map(v => {
+      const s = v && v.session && guided.find(i => i.route === 'session-' + v.session);
+      return v && v.session ? s && { id: v.session, session: v.session, length: v.length, title: s.r.title, description: s.r.description, path: s.need, image: s.r.image, cover: s.r.cover } : v;
+    });
+    const all = [...guided, ...good(paid.soundscapes).map(r => describe(r, 'audio', 'sound')), ...good(filmed).map(r => describe(r, 'video', r.kind === 'sound' ? 'sound' : 'guided'))];
+    items = [...mix(all.filter(i => !i.waiting)), ...all.filter(i => i.waiting)];   // videos that aren't stored never move the others
     dress(items);
+    const films = items.some(i => i.format === 'video' && !i.waiting);
+    at('l-soon').hidden = films;
+    at('l-member').textContent = films ? 'You’re signed in. Choose Listen or Watch to play a member recording or video in full.' : 'You’re signed in. Choose Listen to hear a member recording in full.';
+  }
+  function build() {
+    arrange();
     at('l-tools').hidden = !items.length; at('l-failed').hidden = !!items.length;
-    at('l-soon').hidden = items.some(i => i.format === 'video');
     if (!items.length) { at('l-grid').innerHTML = ''; at('l-count').textContent = ''; return; }
     draw();
     if (route.startsWith('session-')) open(true);
@@ -172,11 +214,36 @@ const UnwindLibrary = (function () {
     const b = e.target.closest('[data-play]'); if (!b) return;
     const m = b.closest('.l-card').querySelector('audio,video');
     m.hidden = false;
+    if (m.dataset.src && (m.error || !m.getAttribute('src'))) { tried.delete(m); start(m, m.error ? spot.get(m) : 0); m.scrollIntoView({ block: 'nearest' }); return; }
     if (m.paused) m.play().catch(() => {}); else m.pause();
   });
+  /* Member videos. If one stops, ask who is signed in (that also renews a sign-in that ran out), then carry on once from the same place. */
+  const spot = new WeakMap(), tried = new WeakMap();
+  function start(m, from) {
+    line(m, '');
+    m.src = m.dataset.src; m.load();
+    if (from) m.addEventListener('loadedmetadata', () => { m.currentTime = from; }, { once: true });
+    m.play().catch(() => {});
+  }
+  async function mend(m) {
+    say(m, false);
+    const from = spot.get(m) || 0, again = tried.has(m);
+    let me = null;
+    line(m, 'The video stopped. Checking…');
+    try { const x = await fetch('/api/member/session', { credentials: 'same-origin', cache: 'no-store' }); if (x.ok) me = await x.json(); } catch {}
+    if (!m.isConnected || !m.error) return;
+    if (me && !me.member) line(m, me.signedIn ? 'This sign-in can’t play member videos right now. <a href="members.html">See your membership</a>' : 'Your sign-in ended. <a href="members.html">Sign in again</a> to keep watching.');
+    else if (!me || again || document.getElementById('catalog-view').hidden) line(m, 'The video didn’t load. Check your connection, then choose Watch to try again.');
+    else { tried.set(m, from); start(m, from); }
+  }
+  ['seeking', 'timeupdate'].forEach(kind => grid.addEventListener(kind, e => {   // seeking counts too, so a skip that fails resumes where it was heading
+    const m = e.target; if (!m.dataset.src || m.error || !m.currentTime) return;
+    spot.set(m, m.currentTime);
+    if (tried.has(m) && Math.abs(m.currentTime - tried.get(m)) > 3) tried.delete(m);
+  }, true));
   const say = (m, playing) => {
     const c = m.closest('.l-card'), b = c && c.querySelector('[data-play]'); if (!b) return;
-    const i = items.find(x => x.route === c.id), words = i.free ? verb(i) : previewWords(i), now = playing ? (i.free ? 'Pause' : 'Pause preview') : words;
+    const i = items.find(x => x.route === c.id), words = whole(i) ? verb(i) : previewWords(i), now = playing ? (whole(i) ? 'Pause' : 'Pause preview') : words;
     b.querySelector('span').textContent = now; b.setAttribute('aria-label', now + ': ' + i.r.title);
   };
   const line = (m, html) => { const p = m.closest('.preview-box')?.querySelector('.prev-end'); if (p) { p.innerHTML = html; p.hidden = !html; } };
@@ -184,11 +251,12 @@ const UnwindLibrary = (function () {
   grid.addEventListener('pause', e => say(e.target, false), true);
   grid.addEventListener('error', e => {
     if (e.target.tagName === 'IMG') { e.target.parentNode.classList.add('l-plain'); e.target.remove(); }   // the title and the need's colours stay
+    else if (e.target.dataset.src) mend(e.target);
     else if (e.target.closest('.preview-box')) { say(e.target, false); line(e.target, 'That didn’t load. Check your connection and try again.'); }
   }, true);
   grid.addEventListener('ended', e => {
     say(e.target, false);
-    const c = e.target.closest('.l-card'), i = items.find(x => x.route === c.id); if (i.free) return;
+    const c = e.target.closest('.l-card'), i = items.find(x => x.route === c.id); if (whole(i)) return;
     line(e.target, c.querySelector('template').innerHTML);
     if (i.members && !member) setTimeout(() => openLibraryPop(i.r, e.target), 500);   // only where membership really opens the full recording
   }, true);
@@ -199,7 +267,8 @@ const UnwindLibrary = (function () {
   document.querySelectorAll('[data-l-clear]').forEach(b => b.addEventListener('click', () => { clear(); document.querySelector('[data-format="all"]').focus(); }));
   document.querySelector('[data-l-audio]').addEventListener('click', () => { change({ format: 'audio' }); document.querySelector('[data-format="audio"]').focus(); });
   at('l-more').addEventListener('click', more);
-  addEventListener('pageshow', e => { if (e.persisted && !document.getElementById('catalog-view').hidden) askMember(); });
+  addEventListener('pageshow', e => { if (e.persisted && !document.getElementById('catalog-view').hidden) enter(); });
 
-  return { build, open, enter: askMember, need: n => change({ format: 'all', need: n, length: '', kind: '', words: '' }) };
+  function enter() { askMember(); askVideos(); }
+  return { build, open, enter, need: n => change({ format: 'all', need: n, length: '', kind: '', words: '' }) };
 })();
