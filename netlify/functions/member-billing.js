@@ -20,7 +20,7 @@ async function setup(origin) {
     ask('messages', async () => {
       const all = (await stripe('GET', 'webhook_endpoints', { limit: 100 })).data, hook = all.find(w => w.url === origin + '/api/member/stripe');
       /* Says what is there instead: a near miss on this site is shown, anything else is only counted. */
-      if (!hook) { const near = all.find(w => w.url.includes('unwindadhd')); return near ? 'different address: ' + near.url.split('?')[0] : all.length ? 'missing, but ' + all.length + ' other found' : 'missing'; } if (hook.status !== 'enabled') return 'disabled';
+      if (!hook) { const near = all.find(w => w.url.includes('unwindadhd')); return near ? 'different address: ' + near.url.split('?')[0] + ' (this site answered as ' + origin + ')' : all.length ? 'missing, but ' + all.length + ' other found' : 'missing'; } if (hook.status !== 'enabled') return 'disabled';
       const without = hook.enabled_events.includes('*') ? [] : EVENTS.filter(e => !hook.enabled_events.includes(e));
       return without.length ? 'missing events: ' + without.join(', ') : 'ok';
     }),
