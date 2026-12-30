@@ -328,8 +328,10 @@ input::placeholder,textarea::placeholder{color:#c5bbdb}
 </head>
 <body class="garden-on" data-garden="home">
 <a class="skip" href="#main">Skip to content</a>
-<!-- Find your flow: the whole page sits inside the mountain stream (Focus and its five-minute sprint) -->
-<div class="f-world" id="focus-world" aria-hidden="true" hidden><span class="p-scene" data-scene="find-your-flow"><img src="assets/garden/find-your-flow.jpg" alt="" width="1536" height="1024" loading="lazy" decoding="async"></span></div>
+<!-- Each path is its own world: the whole page, and the short guided step it leads to, sit inside its picture -->
+<div class="f-world" data-world="quiet-the-noise" aria-hidden="true" hidden><span class="p-scene" data-scene="quiet-the-noise"><img src="assets/garden/quiet-the-noise.jpg" alt="" width="1536" height="1024" loading="lazy" decoding="async"></span></div>
+<div class="f-world" data-world="find-your-flow" aria-hidden="true" hidden><span class="p-scene" data-scene="find-your-flow"><img src="assets/garden/find-your-flow.jpg" alt="" width="1536" height="1024" loading="lazy" decoding="async"></span></div>
+<div class="f-world" data-world="drift-off" aria-hidden="true" hidden><span class="p-scene" data-scene="drift-off"><img src="assets/garden/drift-off.jpg" alt="" width="1536" height="1024" loading="lazy" decoding="async"></span></div>
 <header class="g-header">
   <a class="g-logo" href="#home"><img src="assets/brand/unwind-adhd_horizontal_garden.svg" alt="Unwind ADHD home. Less overwhelm. More momentum." width="1047" height="285"></a>
   <nav class="g-nav" aria-label="Main navigation" data-garden-nav="home"><a class="g-main" href="#explore"><span>Explore</span></a><a href="#library"><span>The Library</span></a><a href="#saved"><span>My space</span></a></nav>
@@ -659,7 +661,11 @@ function kitNudge() {
 function nextPanel(title, desc, url, button) {
   return '<a class="n-row" href="#' + url + '"><span><strong>' + esc(title) + '</strong><small>' + esc(desc) + '</small></span><span class="n-row-go">' + esc(button) + '</span></a>';
 }
-/* The four area pages: one clear step with a picture, then quieter choices */
+/* A path page inside its own world: one clear step, then quieter choices */
+function worldStep(title, desc, url, button, ...more) {
+  return '<section class="f-step"><h2>' + esc(title) + '</h2><p>' + esc(desc) + '</p><a class="btn primary" href="#' + url + '">' + esc(button) + '</a></section><section class="f-more" aria-labelledby="f-more-title"><h2 class="n-more" id="f-more-title">' + (more.length > 1 ? 'Or try one of these' : 'Or try this') + '</h2>' + more.join('') + '</section>';
+}
+/* Get unstuck: one clear step with a picture, then quieter choices */
 function areaStep(scene, title, desc, url, button) {
   return '<section class="n-step"><span class="p-scene" data-scene="' + scene + '"><img src="assets/garden/' + scene + '.jpg" alt="" width="1536" height="1024" decoding="async"></span><div><h2>' + esc(title) + '</h2><p>' + esc(desc) + '</p><a class="btn primary" href="#' + url + '">' + esc(button) + '</a></div></section><h2 class="n-more">Or try one of these</h2>';
 }
@@ -1133,6 +1139,11 @@ function showRecommendation(rec, loaded = paidList.length > 0) {
 function markMenu(href) {
   document.querySelectorAll('[data-garden-nav="home"] a').forEach(a => { if (a.getAttribute('href') === href) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
 }
+const PATH_WORLDS = {
+  unwind: 'quiet-the-noise', 'guide-overwhelm': 'quiet-the-noise', 'guide-rest': 'quiet-the-noise',
+  'focus-area': 'find-your-flow', 'guide-focus': 'find-your-flow',
+  'sleep-area': 'drift-off', 'guide-sleep': 'drift-off'
+};
 function render(id, move = true) {
   stopPage();
   metaDescription.content = SITE_DESCRIPTION;
@@ -1140,10 +1151,11 @@ function render(id, move = true) {
   route = id;
   const key = id === 'decide' ? 'decide' : id.startsWith('guide-') && GUIDE_KEYS.has(id.slice(6)) ? id.slice(6) : '';
   const isSession = id.startsWith('session-');
-  /* Focus and the sprint it leads to share their own world in place of the garden */
-  const focusWorld = id === 'focus-area' || key === 'focus';
-  document.body.classList.toggle('focus-world', focusWorld);
-  document.getElementById('focus-world').hidden = !focusWorld;
+  /* Each path page and the short step it leads to share their own world in place of the garden */
+  const world = PATH_WORLDS[key ? 'guide-' + key : id] || '';
+  document.body.classList.toggle('path-world', !!world);
+  if (world) document.body.dataset.world = world; else delete document.body.dataset.world;
+  document.querySelectorAll('.f-world').forEach(el => { el.hidden = el.dataset.world !== world; });
   const catalogKey = isSession ? 'library' : CATALOG_ROUTES[id];
   if (id === 'home' || id === 'garden') {
     banner.hidden = true;
@@ -1177,7 +1189,7 @@ function render(id, move = true) {
   catalog.querySelectorAll('[data-catalog]').forEach(el => {el.hidden = el.dataset.catalog !== catalogKey;});
   document.getElementById('explore-scene').hidden = !scene;
   /* Only once its new place is showing, or the water would think it is still hidden and stay still. */
-  UnwindGarden.visit(scene ? document.getElementById('explore-scene') : banner.hidden || focusWorld ? null : banner, !scene && calm);
+  UnwindGarden.visit(scene ? document.getElementById('explore-scene') : banner.hidden || world ? null : banner, !scene && calm);
   document.querySelectorAll('[data-guide]').forEach(el => {if (el.dataset.guide === key) el.setAttribute('aria-current','true'); else el.removeAttribute('aria-current');});
   if (showHome) {
     document.getElementById('explore-scene').hidden = !scene;
@@ -1205,9 +1217,9 @@ window.scrollTo(0, 0);
   let html = '', wire = () => {}, focusCard = false;
   switch (id) {
     case 'get-unstuck': html = head(id,'Get unstuck','Start with one motion, not the whole plan.') + areaStep('find-your-flow', 'Can’t get started?', 'Find one action small enough to try for two minutes.', 'guide-start', 'Take one small step') + nextPanel('Too many choices?', 'Narrow the options and choose one next move.', 'guide-decide', 'Help me decide') + nextPanel('Want more guidance?', 'Work through the full guided starting sequence.', 'start', 'Try the full guide'); break;
-    case 'focus-area': html = head(id,'Focus','One thing at a time. Take breaks whenever you need.') + '<section class="f-step"><h2>Try five quiet minutes</h2><p>Pick one task and start a gentle sprint.</p><a class="btn primary" href="#guide-focus">Start a focus sprint</a></section><section class="f-more" aria-labelledby="f-more-title"><h2 class="n-more" id="f-more-title">Or try one of these</h2>' + nextPanel('More time or background sound?', 'Choose a longer timer and optional sounds.', 'playlists', 'Explore focus tools') + nextPanel('Work with quiet company', 'A solo timer with gentle written check-ins.', 'company', 'Start together') + '</section>'; break;
-    case 'unwind': html = head(id,'Unwind','Take a soft landing when everything feels like too much.') + areaStep('quiet-the-noise', 'Feeling overwhelmed?', 'Give yourself one quiet minute.', 'guide-overwhelm', 'Take a reset') + nextPanel('Emotionally drained?', 'You have permission to pause.', 'guide-rest', 'Take a gentle pause') + nextPanel('Thoughts looping?', 'Set them down for a moment.', 'thoughts', 'Untangle the loop'); break;
-    case 'sleep-area': html = head(id,'Sleep','Let the day be done, at your own pace.') + areaStep('drift-off', 'Can’t switch off?', 'Try two quiet minutes to set the day down.', 'guide-sleep', 'Wind down') + nextPanel('Want a guided audio or sleep timer?', 'Choose a session or an optional timed sound.', 'sleep', 'Explore wind-down tools'); break;
+    case 'focus-area': html = head(id,'Focus','One thing at a time. Take breaks whenever you need.') + worldStep('Try five quiet minutes', 'Pick one task and start a gentle sprint.', 'guide-focus', 'Start a focus sprint', nextPanel('More time or background sound?', 'Choose a longer timer and optional sounds.', 'playlists', 'Explore focus tools'), nextPanel('Work with quiet company', 'A solo timer with gentle written check-ins.', 'company', 'Start together')); break;
+    case 'unwind': html = head(id,'Unwind','Take a soft landing when everything feels like too much.') + worldStep('Feeling overwhelmed?', 'Give yourself one quiet minute.', 'guide-overwhelm', 'Take a reset', nextPanel('Emotionally drained?', 'You have permission to pause.', 'guide-rest', 'Take a gentle pause'), nextPanel('Thoughts looping?', 'Set them down for a moment.', 'thoughts', 'Untangle the loop')); break;
+    case 'sleep-area': html = head(id,'Sleep','Let the day be done, at your own pace.') + worldStep('Can’t switch off?', 'Try two quiet minutes to set the day down.', 'guide-sleep', 'Wind down', nextPanel('Want a guided audio or sleep timer?', 'Choose a session or an optional timed sound.', 'sleep', 'Explore wind-down tools')); break;
     case 'overwhelm': html = head(id, 'It feels like too much.', 'You can slow down for one minute. You don’t have to solve the whole day right now.') + audioCard('overwhelm') + nextPanel('A quiet visual break', 'A moment of peaceful scenery, with no talking.', 'visual', 'Take a visual break') + nextPanel('Still buzzing?', 'Follow a simple breathing rhythm for a minute.', 'breathing', 'A minute to breathe') + kitNudge(); focusCard = true; break;
     case 'focus': html = head(id, 'Let’s find a little focus.', 'Choose a length, put one thing in front of you, and work at your pace.') + timerHTML('focus') + nextPanel('Can’t quite get going?', 'Let’s break one task into tiny steps.', 'start', 'Help me start'); wire = () => wireTimer('focus'); break;
     case 'start': html = head(id, 'Let’s make it smaller.', 'You don’t need to finish the whole task. Let’s find the first move.') + unstuckHTML() + '<div id="unstuck-audio">' + audioCard('start') + '</div>' + nextPanel('That email you’ve been putting off', 'Five small steps. You decide when to continue.', 'email', 'Start with me') + nextPanel('Something else on your list?', 'Use the same small-step approach for any task.', 'tiny', 'Start one tiny task'); wire = wireUnstuck; break;
