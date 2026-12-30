@@ -63,7 +63,7 @@ async function checkout(user, plan, origin) {
   }
   if (ready) return reply(200, { url: ready.url });
   const made = await stripe('POST', 'checkout/sessions', {
-    mode: 'subscription', customer: now.customer, client_reference_id: user.id, 'payment_method_types[0]': 'card',
+    mode: 'subscription', customer: now.customer, client_reference_id: user.id, 'allowed_payment_method_types[0]': 'card',
     'line_items[0][price]': PLANS[plan].price, 'line_items[0][quantity]': 1,
     'metadata[plan]': plan, 'metadata[unwind_user]': user.id, 'subscription_data[metadata][unwind_user]': user.id,
     'custom_text[submit][message]': FINE_PRINT[plan] + REFUNDS,
