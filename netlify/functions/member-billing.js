@@ -8,12 +8,12 @@ const FINE_PRINT = {
 };
 const REFUNDS = ' Cancel any time and keep listening until the end of the time you paid for. Ask for a full refund within 14 days of your first payment, or 7 days of a renewal.';
 
-let checked = { at: 0, list: null };
+let checked = { at: 0, origin: '', list: null };
 /* A plain yes/no list for setting up. It never shows a key or anyone's details. */
 async function setup(origin) {
   const list = { key: keyState(), signing: signingState() };
   if (list.key !== 'ok') return list;
-  if (Date.now() - checked.at < 30000 && checked.list) return { ...checked.list, ...list };
+  if (checked.list && checked.origin === origin && Date.now() - checked.at < 30000) return { ...checked.list, ...list };
   const ask = async (name, work) => { try { list[name] = await work(); } catch (err) { list[name] = 'problem: ' + (/^(Stripe \d+|Wrong|Practice|Live)/.test(err.message) ? err.message : 'no answer'); } };
   await Promise.all([
     ask('catalog', async () => { await verifyCatalog(); return 'ok'; }),
@@ -30,7 +30,7 @@ async function setup(origin) {
     }),
     ask('tax', async () => (await stripe('GET', 'tax/settings')).status)
   ]);
-  checked = { at: Date.now(), list: { ...list } };
+  checked = { at: Date.now(), origin, list: { ...list } };
   return list;
 }
 
