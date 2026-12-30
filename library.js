@@ -2,6 +2,7 @@
    Entries come from content/library.json. A card only offers what can really play:
    Listen for a full recording, Listen to preview for an excerpt, Watch or Watch preview only for a video that has a real file.
    A member video shares its session's words and picture, and offers Watch only once the server says it is stored.
+   Audio plays inside its card. Every video plays in one window over the page, opened by the card's cover or its Watch button.
    Uses the small helpers in index.html (esc, wordsLen, sessionRoute and so on). */
 const UnwindLibrary = (function () {
   'use strict';
@@ -69,13 +70,15 @@ const UnwindLibrary = (function () {
   const previewWords = i => i.format === 'video' ? 'Watch preview' : 'Listen to preview';
   const previewLength = i => i.kind === 'sound' ? 'first 30 seconds' : previewFirst(i.r);
   const whole = i => i.free || (i.format === 'video' && i.members);   // this card's button plays all of it
-  const button = (cls, words, i) => '<button type="button" class="btn ' + cls + '" data-play aria-label="' + esc(words + ': ' + i.r.title) + '">' + PLAY + '<span>' + words + '</span></button>';
-  /* A member video gets its address only when Watch is chosen, so nothing is asked for before that. */
-  const player = (i, src, label) => i.format === 'video' && i.members
-    ? '<video controls playsinline preload="none" hidden aria-label="' + esc(label) + '" poster="' + esc(i.art) + '" data-src="' + esc(src) + '"></video>'
-    : i.format === 'video'
-    ? '<video controls playsinline preload="none" hidden aria-label="' + esc(label) + '" src="' + esc(src) + '"></video>'
-    : '<audio controls preload="none" hidden aria-label="' + esc(label) + '" src="' + esc(src) + '"></audio>';
+  const button = (cls, words, i) => '<button type="button" class="btn ' + cls + '" ' + (i.format === 'video' ? 'data-watch aria-haspopup="dialog"' : 'data-play') + ' aria-label="' + esc(words + ': ' + i.r.title) + '">' + PLAY + '<span>' + words + '</span></button>';
+  const player = (src, label) => '<audio controls preload="none" hidden aria-label="' + esc(label) + '" src="' + esc(src) + '"></audio>';
+  /* The cover does what the card's own button or link does. Only one that really plays wears the play mark. */
+  function cover(i) {
+    if (i.format !== 'video' || !(i.full || i.preview)) return '';
+    const name = (whole(i) ? 'Watch' : 'Watch preview') + ': ' + i.r.title;
+    return '<button type="button" class="l-cover' + (i.members ? ' l-full' : '') + '" data-watch aria-haspopup="dialog" aria-label="' + esc(name) + '"' + (i.members && !member ? ' hidden' : '') + '><span class="l-cue">' + PLAY + '</span></button>' +
+      (i.members ? '<a class="l-cover" href="members.html" aria-label="' + esc('Full video of ' + i.r.title + ', for members') + '"' + (member ? ' hidden' : '') + '></a>' : '');
+  }
 
   function card(i) {
     const r = i.r, named = !!coverSrc(r), length = i.seconds === null ? '' : wordsLen(r.length), video = i.format === 'video';
@@ -83,20 +86,20 @@ const UnwindLibrary = (function () {
     let act = '';
     if (i.free) act = video ? button('primary', 'Watch', i) : '<a class="btn primary" href="' + i.full + '" aria-label="' + esc('Listen: ' + r.title) + '">' + PLAY + '<span>Listen</span></a>';
     else {
-      if (i.members && video) act += button('primary l-full', 'Watch', i).replace('data-play', 'data-play' + (member ? '' : ' hidden')) + '<a class="l-link" href="members.html"' + (member ? ' hidden' : '') + '>Full video<span class="sr-only"> of ' + esc(r.title) + '</span>, for members</a>';
+      if (i.members && video) act += button('primary l-full', 'Watch', i).replace('data-watch', 'data-watch' + (member ? '' : ' hidden')) + '<a class="l-link" href="members.html"' + (member ? ' hidden' : '') + '>Full video<span class="sr-only"> of ' + esc(r.title) + '</span>, for members</a>';
       else if (i.members) act += '<a class="btn primary l-full" href="' + i.full + '" aria-label="' + esc('Listen: ' + r.title) + '"' + (member ? '' : ' hidden') + '>' + PLAY + '<span>Listen</span></a>';
       if (i.preview) act += button('secondary l-try', previewWords(i), i).replace('data-play', 'data-play' + (i.members && member ? ' hidden' : ''));
       if (i.members && !video) act += '<a class="l-link" href="' + i.full + '"' + (member ? ' hidden' : '') + '>Full recording<span class="sr-only"> of ' + esc(r.title) + '</span>, for members</a>';
     }
     /* What a preview is, said plainly. Nothing here promises a full recording that isn't ready. */
     const note = i.preview && !i.members ? '<p class="l-note">You’ll hear the ' + (video ? 'preview' : previewLength(i)) + (length && !video ? ' of ' + esc(length) : '') + '. The full ' + (video ? 'video' : 'recording') + ' isn’t ready yet.</p>' : !act ? '<p class="l-note">' + (!i.waiting || ready ? 'Not ready to play yet.' : unchecked ? 'We couldn’t check if this video is ready. Refresh to try again.' : 'Checking if this video is ready…') + '</p>' : '';
-    const src = video && whole(i) ? i.full : i.preview;
+    const src = video ? '' : i.preview;
     const end = i.members ? 'That was the free preview. Members hear all <span class="nw">' + esc(length) + '</span>.' : 'That was the preview.';
     return '<li><article class="s-card l-card' + (i.free ? '' : ' paid') + '" id="' + esc(i.route) + '">' +
-      '<div class="l-art' + (named ? ' named-cover' : '') + '"><img src="' + esc(i.art) + '" alt="" loading="lazy" decoding="async"' + (i.view ? ' style="object-position:' + i.view[1] + ';transform-origin:' + i.view[1] + ';transform:scale(' + i.view[2] + ')"' : '') + '><span class="l-format">' + (video ? SEE + 'Video' : HEAR + 'Audio') + '</span></div>' +
+      '<div class="l-art' + (named ? ' named-cover' : '') + '"><img src="' + esc(i.art) + '" alt="" loading="lazy" decoding="async"' + (i.view ? ' style="object-position:' + i.view[1] + ';transform-origin:' + i.view[1] + ';transform:scale(' + i.view[2] + ')"' : '') + '><span class="l-format">' + (video ? SEE + 'Video' : HEAR + 'Audio') + '</span>' + cover(i) + '</div>' +
       '<div class="l-body"><h3 tabindex="-1">' + esc(r.title) + '</h3><p class="l-desc">' + esc(r.description) + '</p><p class="l-facts"><span class="l-status" data-status="' + i.status + '">' + i.status + '</span> ' + facts + '</p>' + note +
       '<div class="l-act">' + act + '</div>' +
-      (src ? '<div class="preview-box">' + player(i, src, (whole(i) ? '' : 'Preview of ') + r.title) + '<p class="prev-end" role="status" hidden></p><template>' + end + '</template>' + (r.preview_transcript ? '<details><summary>Read the preview<span class="sr-only"> of ' + esc(r.title) + '</span></summary><p>' + esc(r.preview_transcript) + '</p></details>' : '') + '</div>' : '') +
+      (src || (video && r.preview_transcript) ? '<div class="preview-box">' + (src ? player(src, 'Preview of ' + r.title) : '') + '<p class="prev-end" role="status" hidden></p><template>' + end + '</template>' + (r.preview_transcript ? '<details><summary>Read the preview<span class="sr-only"> of ' + esc(r.title) + '</span></summary><p>' + esc(r.preview_transcript) + '</p></details>' : '') + '</div>' : '') +
       '</div></article></li>';
   }
 
@@ -107,10 +110,9 @@ const UnwindLibrary = (function () {
     const first = pinned && list.find(i => i.route === pinned);
     return first ? [first, ...list.filter(i => i !== first)] : list;
   }
-  const hush = () => document.querySelectorAll('#library audio, #library video').forEach(m => m.pause());
+  const hush = () => document.querySelectorAll('#library audio').forEach(m => m.pause());
   function draw() {
     hush();
-    at('l-grid').querySelectorAll('video[src]').forEach(m => { m.removeAttribute('src'); m.load(); });   // stops a half-loaded movie downloading
     const list = matches(), noVideo = state.format === 'video' && !items.some(i => i.format === 'video');
     shown = Math.min(Math.max(step(), shown), list.length);
     at('l-grid').innerHTML = list.slice(0, shown).map(card).join('');
@@ -146,13 +148,10 @@ const UnwindLibrary = (function () {
   /* The server decides who is a member, and checks again before it sends any audio. This only picks which button to show. */
   function paintMember() {
     document.querySelectorAll('#l-grid .l-card').forEach(c => {
-      const full = c.querySelector('.l-full'); if (!full) return;
-      const film = c.querySelector('video');
-      if (film && !film.paused) return;   // the server stops it if it has to
-      full.hidden = !member; c.querySelector('.l-link').hidden = member;
-      if (film) { if (!member) film.hidden = true; return; }
-      const media = c.querySelector('audio'), playing = media && !media.paused;
-      if (!playing) { c.querySelector('.l-try').hidden = member; if (member) media.hidden = true; }
+      if (!c.querySelector('.l-full')) return;
+      c.querySelectorAll('.l-full').forEach(b => { b.hidden = !member; }); c.querySelectorAll('.l-link, a.l-cover').forEach(a => { a.hidden = member; });
+      const media = c.querySelector('audio'); if (!media) return;
+      if (media.paused) { c.querySelector('.l-try').hidden = member; if (member) media.hidden = true; }
     });
     at('l-member').hidden = !member; at('l-join').hidden = member;
   }
@@ -172,7 +171,7 @@ const UnwindLibrary = (function () {
   function refresh() {
     if (!items.length) return;
     arrange();
-    const busy = at('l-grid').contains(document.activeElement) || [...document.querySelectorAll('#library audio, #library video')].some(m => !m.paused);
+    const busy = at('l-grid').contains(document.activeElement) || pop.open || [...document.querySelectorAll('#library audio')].some(m => !m.paused);
     if (!busy) draw();
   }
 
@@ -212,35 +211,10 @@ const UnwindLibrary = (function () {
   const grid = at('l-grid');
   grid.addEventListener('click', e => {
     const b = e.target.closest('[data-play]'); if (!b) return;
-    const m = b.closest('.l-card').querySelector('audio,video');
+    const m = b.closest('.l-card').querySelector('audio');
     m.hidden = false;
-    if (m.dataset.src && (m.error || !m.getAttribute('src'))) { tried.delete(m); start(m, m.error ? spot.get(m) : 0); m.scrollIntoView({ block: 'nearest' }); return; }
     if (m.paused) m.play().catch(() => {}); else m.pause();
   });
-  /* Member videos. If one stops, ask who is signed in (that also renews a sign-in that ran out), then carry on once from the same place. */
-  const spot = new WeakMap(), tried = new WeakMap();
-  function start(m, from) {
-    line(m, '');
-    m.src = m.dataset.src; m.load();
-    if (from) m.addEventListener('loadedmetadata', () => { m.currentTime = from; }, { once: true });
-    m.play().catch(() => {});
-  }
-  async function mend(m) {
-    say(m, false);
-    const from = spot.get(m) || 0, again = tried.has(m);
-    let me = null;
-    line(m, 'The video stopped. Checking…');
-    try { const x = await fetch('/api/member/session', { credentials: 'same-origin', cache: 'no-store' }); if (x.ok) me = await x.json(); } catch {}
-    if (!m.isConnected || !m.error) return;
-    if (me && !me.member) line(m, me.signedIn ? 'This sign-in can’t play member videos right now. <a href="members.html">See your membership</a>' : 'Your sign-in ended. <a href="members.html">Sign in again</a> to keep watching.');
-    else if (!me || again || document.getElementById('catalog-view').hidden) line(m, 'The video didn’t load. Check your connection, then choose Watch to try again.');
-    else { tried.set(m, from); start(m, from); }
-  }
-  ['seeking', 'timeupdate'].forEach(kind => grid.addEventListener(kind, e => {   // seeking counts too, so a skip that fails resumes where it was heading
-    const m = e.target; if (!m.dataset.src || m.error || !m.currentTime) return;
-    spot.set(m, m.currentTime);
-    if (tried.has(m) && Math.abs(m.currentTime - tried.get(m)) > 3) tried.delete(m);
-  }, true));
   const say = (m, playing) => {
     const c = m.closest('.l-card'), b = c && c.querySelector('[data-play]'); if (!b) return;
     const i = items.find(x => x.route === c.id), words = whole(i) ? verb(i) : previewWords(i), now = playing ? (whole(i) ? 'Pause' : 'Pause preview') : words;
@@ -251,7 +225,6 @@ const UnwindLibrary = (function () {
   grid.addEventListener('pause', e => say(e.target, false), true);
   grid.addEventListener('error', e => {
     if (e.target.tagName === 'IMG') { e.target.parentNode.classList.add('l-plain'); e.target.remove(); }   // the title and the need's colours stay
-    else if (e.target.dataset.src) mend(e.target);
     else if (e.target.closest('.preview-box')) { say(e.target, false); line(e.target, 'That didn’t load. Check your connection and try again.'); }
   }, true);
   grid.addEventListener('ended', e => {
@@ -260,6 +233,99 @@ const UnwindLibrary = (function () {
     line(e.target, c.querySelector('template').innerHTML);
     if (i.members && !member) setTimeout(() => openLibraryPop(i.r, e.target), 500);   // only where membership really opens the full recording
   }, true);
+
+  /* The video window. Its movie is made when it opens and thrown away when it closes, so nothing plays or loads behind the page. */
+  const pop = document.createElement('dialog');
+  pop.id = 'l-watch'; pop.className = 'l-watch'; pop.setAttribute('aria-labelledby', 'l-watch-title');
+  pop.innerHTML = '<div class="l-watch-in"><div class="l-watch-top"><h2 id="l-watch-title"></h2><button type="button" class="l-watch-x" autofocus><span aria-hidden="true">×</span> Close</button></div><div class="l-screen"></div><div class="l-watch-foot"><p role="status"></p><button type="button" class="btn secondary" hidden></button></div></div>';
+  document.body.append(pop);
+  const screen = pop.querySelector('.l-screen'), news = pop.querySelector('[role=status]'), again = pop.querySelector('.btn');
+  const left = new Map();   // where each video was closed, so Watch carries on from there
+  let film = null;          // the open video: { i, m, from, spot, tried, top }
+  const tell = (html, offer) => { news.innerHTML = html; again.textContent = offer || ''; again.hidden = !offer; };
+  const who = () => fetch('/api/member/session', { credentials: 'same-origin', cache: 'no-store' }).then(x => x.ok ? x.json() : null).catch(() => null);
+  const empty = m => { m.pause(); m.removeAttribute('src'); m.load(); };   // also stops a half-loaded movie downloading
+
+  function watch(i, from) {
+    if (film) return;
+    document.querySelectorAll('audio,video').forEach(m => m.pause());
+    const m = document.createElement('video'), f = film = { i, m, from, spot: left.get(i.route) || 0, tried: null, top: scrollY };
+    Object.assign(m, { controls: true, playsInline: true, preload: 'none', poster: i.art });
+    m.setAttribute('aria-label', (whole(i) ? '' : 'Preview of ') + i.r.title);
+    pop.querySelector('h2').textContent = i.r.title; pop.style.removeProperty('--shape'); tell('');
+    m.addEventListener('loadedmetadata', () => { if (m.videoWidth && m.videoHeight) pop.style.setProperty('--shape', m.videoWidth / m.videoHeight); });
+    ['seeking', 'timeupdate'].forEach(kind => m.addEventListener(kind, () => {   // seeking counts too, so a skip that fails resumes where it was heading
+      if (m.error || !m.currentTime) return;
+      f.spot = m.currentTime;
+      if (f.tried !== null && Math.abs(f.spot - f.tried) > 3) f.tried = null;
+    }));
+    m.addEventListener('play', () => tell(''));
+    m.addEventListener('ended', () => { f.spot = 0; tell(whole(i) ? 'The video has finished.' : 'That was the preview.', 'Watch again'); });
+    m.addEventListener('error', () => mend(f));
+    screen.replaceChildren(m);
+    document.body.style.paddingRight = innerWidth - document.documentElement.clientWidth + 'px';   // the page doesn't shift when its scrollbar goes
+    document.body.classList.add('l-watching');
+    pop.showModal();
+    start(f);
+  }
+  function start(f) {
+    const { m, spot } = f;
+    tell('');
+    m.src = whole(f.i) ? f.i.full : f.i.preview; m.load();
+    if (spot) m.addEventListener('loadedmetadata', () => { m.currentTime = spot; }, { once: true });
+    m.play().catch(() => {});
+  }
+  /* If a video stops, ask who is signed in (that also renews a sign-in that ran out), then carry on once from the same place. */
+  async function mend(f) {
+    if (film !== f || !f.m.error) return;
+    const retried = f.tried !== null;
+    tell('The video stopped. Checking…');
+    const me = f.i.members ? await who() : null;
+    if (film !== f || !f.m.error) return;
+    if (me && !me.member) refuse(f, me);
+    else if (!me || retried) tell('The video didn’t load. Check your connection, then try again.', 'Try again');
+    else { f.tried = f.spot; start(f); }
+  }
+  function refuse(f, me) {
+    empty(f.m); f.m.hidden = true;
+    tell(me.signedIn ? 'This sign-in can’t play member videos right now. <a href="members.html">See your membership</a>' : 'Your sign-in ended. <a href="members.html">Sign in again</a> to keep watching.');
+    member = false; paintMember();
+  }
+  function shut() {
+    const f = film; if (!f) return;
+    film = null;
+    if (f.spot) left.set(f.i.route, f.spot); else left.delete(f.i.route);
+    empty(f.m); screen.replaceChildren(); tell('');
+    if (pop.open) pop.close();
+    document.body.classList.remove('l-watching'); document.body.style.paddingRight = '';
+    const back = f.from.isConnected && f.from.getClientRects().length ? f.from : at(f.i.route)?.querySelector('h3');
+    back?.focus({ preventScroll: true });
+    if (scrollY !== f.top) scrollTo({ top: f.top, behavior: 'instant' });
+  }
+  grid.addEventListener('click', e => {
+    const b = e.target.closest('[data-watch]'), i = b && items.find(x => x.route === b.closest('.l-card').id);
+    if (i && (i.full || i.preview)) watch(i, b);
+  });
+  again.addEventListener('click', () => {
+    const f = film; if (!f) return;
+    pop.querySelector('.l-watch-x').focus();   // this button is about to go
+    if (f.m.error) { f.tried = null; start(f); } else f.m.play().catch(() => {});
+  });
+  pop.querySelector('.l-watch-x').addEventListener('click', shut);
+  pop.addEventListener('cancel', e => { if (e.target === pop) { e.preventDefault(); shut(); } });
+  pop.addEventListener('close', shut);
+  let outside = false;   // a drag that starts on the video and ends outside it must not close it
+  pop.addEventListener('pointerdown', e => { outside = e.target === pop; });
+  pop.addEventListener('click', e => { if (outside && e.target === pop) shut(); });
+  addEventListener('hashchange', shut);
+  addEventListener('pagehide', shut);
+  /* Coming back to this page: if the visitor signed out somewhere else, the video stops. */
+  document.addEventListener('visibilitychange', async () => {
+    const f = film; if (document.hidden || !f || !f.i.members) return;
+    const me = await who();
+    if (film === f && me && !me.member) refuse(f, me);
+  });
+
   document.querySelectorAll('[data-format]').forEach(b => b.addEventListener('click', () => change({ format: b.dataset.format })));
   at('l-search').addEventListener('input', e => change({ words: e.target.value }));
   at('l-find').addEventListener('submit', e => { e.preventDefault(); at('l-search').blur(); });
