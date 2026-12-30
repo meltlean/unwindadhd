@@ -14,6 +14,7 @@
     'used-link': 'That link didn’t work. It may be from an older email. Copy the link from the newest confirmation email and paste it here.',
     'already-member': 'You already have a membership, so nothing new was started.',
     'fix-payment': 'Your membership needs a working payment first. Choose Manage membership to fix it.',
+    paused: 'Your membership is paused. Choose Manage membership to start it again sooner.',
     'has-access': 'This sign-in already hears everything. To try the practice checkout, use a different sign-in.',
     'try-again': 'That didn’t start. Nothing was charged. Try again.',
     'sign-in': 'Your sign-in ended. Refresh the page and sign in again.',
@@ -49,7 +50,8 @@
     if (m.hold) return PLAN[m.plan] + '. The last payment was refunded or is being disputed, so the member recordings are locked.';
     if (m.status === 'past_due' || m.status === 'unpaid') return PLAN[m.plan] + '. The last payment didn’t go through. ' + (member ? 'You can listen until ' + until + '.' : 'Update your card to listen again.');
     if (m.status === 'canceled') return PLAN[m.plan] + (member ? '. It’s canceled. You can listen until ' + until + '.' : '. It has ended.');
-    if (m.paused) return PLAN[m.plan] + '. It’s paused.' + (member ? ' You can listen until ' + until + '.' : '');
+    if (m.paused) return PLAN[m.plan] + '. It’s paused.' + (m.resumeAt * 1000 > Date.now() ? ' It starts again on ' + day(m.resumeAt) + ', when your next payment goes through.' : ' It starts again when your next payment goes through.') + ' You can start sooner from Manage membership.';
+    if (m.pauseAt && m.status === 'active') return PLAN[m.plan] + '. It pauses on ' + day(m.pauseAt) + (m.resumeAt ? ' and starts again on ' + day(m.resumeAt) : '') + '. You can listen until it pauses, and you won’t be charged while it’s paused.';
     if (m.status !== 'active') return PLAN[m.plan] + '. The payment isn’t finished yet.';
     return PLAN[m.plan] + (m.ending ? '. It’s set to end, and won’t renew. You can listen until ' + until + '.' : '. It renews on ' + until + ' unless you cancel.');
   }

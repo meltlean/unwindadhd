@@ -9,8 +9,8 @@ export const PLANS = {
   annual: { price: 'price_1UqvyRBW21DuzsVBTM3Wx9XN', amount: 7900, interval: 'year' },
   monthly: { price: 'price_1UnOk6BW21DuzsVBOPXy9bHo', amount: 900, interval: 'month' }
 };
-export const EVENTS = ['checkout.session.completed', 'customer.subscription.created', 'customer.subscription.updated', 'customer.subscription.deleted', 'invoice.paid', 'invoice.payment_failed', 'charge.refunded', 'charge.dispute.created', 'charge.dispute.closed'];
-const VERSION = '2024-06-20', DAY = 86400, LATE = 3 * DAY;
+export const EVENTS = ['checkout.session.completed', 'customer.subscription.created', 'customer.subscription.updated', 'customer.subscription.deleted', 'customer.subscription.paused', 'customer.subscription.resumed', 'subscription_schedule.created', 'subscription_schedule.updated', 'subscription_schedule.released', 'invoice.paid', 'invoice.payment_failed', 'charge.refunded', 'charge.dispute.created', 'charge.dispute.closed'];
+const VERSION = '2026-11-18.endive', DAY = 86400, LATE = 3 * DAY;
 
 /* Any doubt about where this is running means no. */
 export const onPreview = () => ['deploy-preview', 'branch-deploy'].includes(globalThis.Netlify?.context?.deploy?.context);
@@ -68,16 +68,23 @@ async function readStripe(customer) {
   const rank = s => (s.status === 'active' ? 0 : LIVE.includes(s.status) ? 1 : 2);
   const sub = mine.sort((a, b) => rank(a) - rank(b) || b.created - a.created)[0];
   if (!sub) return { status: 'none' };
-  const paid = (await stripe('GET', 'invoices', { subscription: sub.id, status: 'paid', limit: 12, 'expand[]': 'data.charge' })).data.map(i => ({ end: Math.max(0, ...i.lines.data.map(l => l.period?.end || 0)), charge: i.charge })).sort((a, b) => b.end - a.end);
+  const paid = (await stripe('GET', 'invoices', { subscription: sub.id, status: 'paid', limit: 12, 'expand[]': 'data.payments' })).data.map(i => ({ end: Math.max(0, ...i.lines.data.map(l => l.period?.end || 0)), payments: i.payments?.data || [] })).sort((a, b) => b.end - a.end);
   /* Money given back, or a payment being disputed, ends the access that payment bought. */
-  const undone = async c => { if (!c) return false; if (c.refunded) return true; if (!c.disputed) return false; const d = await stripe('GET', 'disputes', { charge: c.id, limit: 10 }); return d.data.some(x => !['won', 'warning_closed'].includes(x.status)); };
-  const good = [];
+  const undone = async payments => { for (const p of payments) if (p.status === 'paid' && await lost(await chargeOf(p.payment))) return true; return false; };
+  const chargeOf = async p => p?.type === 'payment_intent' ? (await stripe('GET', 'payment_intents/' + p.payment_intent, { 'expand[]': 'latest_charge' })).latest_charge : p?.type === 'charge' ? stripe('GET', 'charges/' + p.charge) : null;
+  const lost = async c => { if (!c) return false; if (c.refunded) return true; if (!c.disputed) return false; const d = await stripe('GET', 'disputes', { charge: c.id, limit: 10 }); return d.data.some(x => !['won', 'warning_closed'].includes(x.status)); };
+  const good = [], now = Date.now() / 1000;
   let hold = false;
-  for (const [n, i] of paid.entries()) { if (await undone(i.charge)) { if (n === 0) hold = true; } else good.push(i.end); }
+  /* Only the newest payment and any that still cover today can matter. */
+  for (const [n, i] of paid.entries()) { if ((n === 0 || i.end > now) && await undone(i.payments)) { if (n === 0) hold = true; } else good.push(i.end); }
+  /* A pause chosen on Stripe's page: it starts when the paid time ends, and has a date to start again. */
+  const plan = sub.schedule ? (await stripe('GET', 'subscription_schedules/' + (sub.schedule.id || sub.schedule))).pause_schedules?.[0] : null;
+  const item = sub.items.data[0];
   return {
-    status: sub.status, plan: prices[sub.items.data[0].price.id], hold,
-    paused: Boolean(sub.pause_collection), ending: Boolean(sub.cancel_at_period_end || sub.cancel_at),
-    periodEnd: sub.cancel_at ? Math.min(sub.cancel_at, sub.current_period_end) : sub.current_period_end, paidThrough: Math.max(0, ...good),
+    pauseAt: plan?.pause?.status?.type === 'scheduled' ? plan.pause.pause_at : 0, resumeAt: ['scheduled', 'pending'].includes(plan?.resume?.status?.type) ? plan.resume.resume_at : 0,
+    status: sub.status, plan: prices[item.price.id], hold,
+    paused: sub.status === 'paused' || Boolean(sub.pause_collection), older: sub.billing_mode?.type === 'classic' ? sub.id : '', ending: Boolean(sub.cancel_at_period_end || sub.cancel_at),
+    periodEnd: sub.cancel_at ? Math.min(sub.cancel_at, item.current_period_end) : item.current_period_end, paidThrough: Math.max(0, ...good),
     ...(mine.filter(s => LIVE.includes(s.status)).length > 1 && { duplicate: true })
   };
 }
@@ -97,7 +104,7 @@ export function allows(r, now = Date.now() / 1000) {
   if (!r || r.hold) return false;
   return now < (r.paidThrough || 0) || (r.status === 'active' && !r.paused && !r.ending && now < r.periodEnd + LATE);
 }
-export const describe = r => r && r.status && r.status !== 'none' ? { plan: r.plan, status: r.status, ending: r.ending, paused: r.paused, hold: r.hold, until: r.paidThrough || 0 } : null;
+export const describe = r => r && r.status && r.status !== 'none' ? { plan: r.plan, status: r.status, ending: r.ending, paused: r.paused, pauseAt: r.pauseAt || 0, resumeAt: r.resumeAt || 0, hold: r.hold, until: r.paidThrough || 0 } : null;
 /* What this signed-in person has bought in practice. Nothing outside a review preview. */
 export async function practiceMembership(id) {
   if (!practiceOn()) return null;

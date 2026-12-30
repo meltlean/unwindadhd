@@ -26,7 +26,7 @@ async function setup(origin) {
     }),
     ask('portal', async () => {
       const p = await stripe('GET', 'billing_portal/configurations/' + PORTAL), f = p.features;
-      return { active: p.active, cancel: f.subscription_cancel.enabled ? f.subscription_cancel.mode : 'off', update: f.subscription_update.enabled, pause: Boolean(f.subscription_pause?.enabled), card: f.payment_method_update.enabled, invoices: f.invoice_history.enabled };
+      return { active: p.active, cancel: f.subscription_cancel.enabled ? f.subscription_cancel.mode : 'off', update: f.subscription_update.enabled, pause: f.subscription_pause?.enabled ? (f.subscription_pause.duration?.interval_options || []).map(o => o.interval_count + ' ' + o.interval).join(', ') || 'on, no lengths set' : 'off', card: f.payment_method_update.enabled, invoices: f.invoice_history.enabled };
     }),
     ask('tax', async () => (await stripe('GET', 'tax/settings')).status)
   ]);
@@ -52,7 +52,8 @@ async function checkout(user, plan, origin) {
   await verifyCatalog();
   await customerFor(user);
   const now = await sync(user.id);
-  if (['past_due', 'unpaid', 'incomplete', 'paused'].includes(now.status) || (now.status === 'active' && now.paused)) return reply(409, { error: 'fix-payment' });
+  if (now.status === 'paused') return reply(409, { error: 'paused' });
+  if (['past_due', 'unpaid', 'incomplete'].includes(now.status) || (now.status === 'active' && now.paused)) return reply(409, { error: 'fix-payment' });
   if (now.status === 'active' || now.status === 'trialing' || allows(now)) return reply(409, { error: 'already-member' });
   /* One open checkout at a time: the same choice is reused, and another choice replaces it. */
   let ready = null;
@@ -97,6 +98,9 @@ export default guarded(async (req, context) => {
     await verifyCatalog();
     const got = await load(user.id);
     if (!got?.data?.customer) return reply(409, { error: 'no-membership' });
+    /* Practice memberships made before Dec 30 used Stripe's older style, which can't be paused. Bring them up to date. */
+    const now = await sync(user.id);
+    if (now.older && now.status === 'active') await stripe('POST', 'subscriptions/' + now.older + '/migrate', { 'billing_mode[type]': 'flexible' });
     const p = await stripe('POST', 'billing_portal/sessions', { customer: got.data.customer, configuration: PORTAL, return_url: origin + '/members.html' });
     return reply(200, { url: p.url });
   }
