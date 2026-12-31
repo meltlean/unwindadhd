@@ -5,6 +5,8 @@ import { getStore } from '@netlify/blobs';
 
 /* These identify the practice catalog. They are not secrets. */
 export const ACCOUNT = 'acct_1UnOLTBW21DuzsVB', PRODUCT = 'prod_Vp2p3uGrH4G3kH', PORTAL = 'bpc_1UnPMuBW21DuzsVBjiTcRmXe';
+/* Stripe's tax category for this membership: streamed audio, for as long as someone subscribes. */
+export const TAX_CODE = 'txcd_10401200';
 export const PLANS = {
   annual: { price: 'price_1UqvyRBW21DuzsVBTM3Wx9XN', amount: 7900, interval: 'year' },
   monthly: { price: 'price_1UnOk6BW21DuzsVBOPXy9bHo', amount: 900, interval: 'month' }

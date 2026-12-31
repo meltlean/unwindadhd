@@ -1,12 +1,6 @@
 /* Practice checkout and the "manage membership" page. Prices are chosen here, never by the browser. */
 import { reply, sameSite, whoIs, readJson, guarded } from '../lib/members.js';
-import { PLANS, EVENTS, PORTAL, onPreview, practiceOn, keyState, signingState, stripe, verifyCatalog, load, save, sync, allows, pretendMembers } from '../lib/practice.js';
-
-const FINE_PRINT = {
-  annual: 'Practice checkout: use a Stripe test card only. $79 is charged today and every year until you cancel.',
-  monthly: 'Practice checkout: use a Stripe test card only. $9 is charged today and every month until you cancel.'
-};
-const REFUNDS = ' Cancel any time and keep listening until the end of the time you paid for. Ask for a full refund within 14 days of your first payment, or 7 days of a renewal.';
+import { PLANS, EVENTS, PORTAL, PRODUCT, TAX_CODE, onPreview, practiceOn, keyState, signingState, stripe, verifyCatalog, load, save, sync, allows, pretendMembers } from '../lib/practice.js';
 
 let checked = { at: 0, origin: '', list: null };
 /* A plain yes/no list for setting up. It never shows a key or anyone's details. */
@@ -28,7 +22,7 @@ async function setup(origin) {
       const p = await stripe('GET', 'billing_portal/configurations/' + PORTAL), f = p.features;
       return { active: p.active, cancel: f.subscription_cancel.enabled ? f.subscription_cancel.mode : 'off', update: f.subscription_update.enabled, pause: f.subscription_pause?.enabled ? (f.subscription_pause.duration?.interval_options || []).map(o => o.interval_count + ' ' + o.interval).join(', ') || 'on, no lengths set' : 'off', card: f.payment_method_update.enabled, invoices: f.invoice_history.enabled };
     }),
-    ask('tax', async () => (await stripe('GET', 'tax/settings')).status)
+    ask('tax', async () => (await stripe('GET', 'products/' + PRODUCT)).tax_code === TAX_CODE ? 'ok' : 'wrong category')
   ]);
   checked = { at: Date.now(), origin, list: { ...list } };
   return list;
@@ -58,15 +52,16 @@ async function checkout(user, plan, origin) {
   /* One open checkout at a time: the same choice is reused, and another choice replaces it. */
   let ready = null;
   for (const s of (await stripe('GET', 'checkout/sessions', { customer: now.customer, status: 'open', limit: 100 })).data) {
-    if (!ready && s.metadata?.plan === plan && s.url && s.expires_at > Date.now() / 1000 + 300) ready = s;
+    if (!ready && s.managed_payments?.enabled && s.metadata?.plan === plan && s.url && s.expires_at > Date.now() / 1000 + 300) ready = s;
     else await stripe('POST', 'checkout/sessions/' + s.id + '/expire');
   }
   if (ready) return reply(200, { url: ready.url });
+  /* Managed Payments: Stripe's company Link is the seller, so it adds, files and pays the sales tax. It doesn't allow
+     our own wording or a card-only rule on its page, so the price, renewal and refund wording is on ours. */
   const made = await stripe('POST', 'checkout/sessions', {
-    mode: 'subscription', customer: now.customer, client_reference_id: user.id, 'allowed_payment_method_types[0]': 'card',
+    mode: 'subscription', customer: now.customer, client_reference_id: user.id, 'managed_payments[enabled]': true,
     'line_items[0][price]': PLANS[plan].price, 'line_items[0][quantity]': 1,
     'metadata[plan]': plan, 'metadata[unwind_user]': user.id, 'subscription_data[metadata][unwind_user]': user.id,
-    'custom_text[submit][message]': FINE_PRINT[plan] + REFUNDS,
     expires_at: Math.floor(Date.now() / 1000) + 3600,
     success_url: origin + '/members.html?practice=done', cancel_url: origin + '/members.html?practice=stopped'
   });
