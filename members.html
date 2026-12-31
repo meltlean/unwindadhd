@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Member sign in | Unwind ADHD</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#03101b">
+<link rel="icon" type="image/svg+xml" href="assets/brand/favicon.svg">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="pages.css">
+<style>
+main>*{max-width:560px}
+form{display:grid;gap:6px;margin:22px 0}
+label{color:var(--ink);font-weight:600;margin-top:10px}
+input{font:inherit;color:var(--ink);background:#03101b;border:1px solid #b9a9d6;border-radius:12px;min-height:48px;padding:10px 14px;width:100%}
+input:focus-visible{outline:3px solid #ffe4a4;outline-offset:2px}
+button{font:inherit;cursor:pointer}
+button.btn{border:0}
+button[disabled]{opacity:.6;cursor:default}
+.plain{background:none;border:0;color:var(--lav);text-decoration:underline;text-underline-offset:4px;min-height:44px;padding:8px 0}
+.note{min-height:1.7em;color:var(--ink)}
+.hint{font-size:.95rem}
+.open-library{margin:22px 0 10px;padding:190px 26px 26px;border-radius:22px;border:1px solid #d8c59580;background:linear-gradient(0deg,#03101bf7 0,#03101be0 46%,#03101b26 78%,transparent),url("assets/garden/drift-off.jpg") 70% 0/cover}
+.open-library h2{margin:0}.open-library p{color:var(--ink);margin:8px 0 18px}
+.listen{margin:20px 0;display:grid;gap:12px}
+.listen[hidden]{display:none}
+.listen details{background:#0b1d2ae6;border:1px solid var(--line);border-radius:18px;padding:0 20px}
+.listen summary{min-height:56px;display:flex;align-items:center;cursor:pointer;font:430 1.25rem/1.3 var(--serif)}
+.listen ul{list-style:none;margin:0;padding:0 0 10px}
+.listen li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 16px;margin:0;padding:10px 0;border-top:1px solid var(--line)}
+.listen a{display:inline-flex;align-items:center;min-height:32px;color:var(--ink)}
+.listen span{color:var(--soft)}
+#film-help{margin-top:8px}.films{list-style:none;margin:0 0 18px;padding:0}.films li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 16px;margin:0;padding:10px 0;border-top:1px solid var(--line)}.films span{color:var(--soft)}
+.store{border-top:1px solid var(--line);margin-top:34px;padding-top:8px}
+.plan{border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:12px}
+.practice{border:1px solid #d8c59580;border-radius:14px;padding:12px 16px;color:var(--ink)}
+.plan .btn{margin-bottom:14px}
+#join fieldset{border:0;margin:8px 0;display:grid;gap:10px}
+#join legend{color:var(--ink);font-weight:600;margin-bottom:8px}
+#join label{display:flex;align-items:center;gap:14px;margin:0;padding:12px 16px;border:1px solid var(--line);border-radius:14px;cursor:pointer}
+#join label:has(:checked){border-color:#d8c595}
+#join input{width:22px;height:22px;min-height:0;flex:none;accent-color:#d8c595}
+#join small{display:block;font-weight:400;font-size:.95rem;color:var(--soft)}
+.checks{list-style:none;margin:0 0 16px!important}
+details summary{color:var(--lav);cursor:pointer;min-height:44px;padding:10px 0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="index.html"><img src="assets/brand/unwind-adhd_horizontal_reverse.svg" alt="Unwind ADHD home" width="2400" height="653"></a>
+  <nav class="nav" aria-label="Main navigation"><a href="index.html#explore"><span>Explore</span></a><a href="index.html#library"><span>The Library</span></a><a href="index.html#saved"><span>My space</span></a></nav>
+</header>
+<main>
+  <h1 id="title" tabindex="-1">Member sign in</h1>
+  <p id="intro">Sign in to listen to your member recordings.</p>
+
+  <form id="form">
+    <label for="email" id="email-label">Email</label>
+    <input id="email" name="email" type="email" autocomplete="username" required>
+    <label for="password" id="password-label">Password</label>
+    <input id="password" name="password" type="password" autocomplete="current-password" required>
+    <p class="hint" id="rule" hidden>Use at least 10 characters.</p>
+    <button class="btn" id="go">Sign in</button>
+  </form>
+  <button type="button" class="plain" id="swap">Create a sign-in</button>
+  <button type="button" class="plain" id="forgot">Forgot your password?</button>
+  <details id="confirm">
+    <summary>The link in my email didn’t work</summary>
+    <form id="confirm-form">
+      <label for="link">Link from the email</label>
+      <p class="hint" id="link-help">Press and hold the link in the email (or right-click it), choose Copy Link, then paste it here.</p>
+      <input id="link" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="link-help" required>
+      <button class="btn" id="confirm-go">Use this link</button>
+    </form>
+  </details>
+  <p class="note" id="note" role="status"></p>
+
+  <section id="inside" hidden>
+    <section id="plan" class="plan" aria-labelledby="plan-title" hidden>
+      <h2 id="plan-title">Your membership</h2>
+      <p id="plan-now"></p>
+      <button type="button" class="btn" id="manage">Manage membership</button>
+      <p class="hint">Need help or a refund? Write to <a href="mailto:support@unwindadhd.com">support@unwindadhd.com</a>.</p>
+    </section>
+    <form id="join" hidden>
+      <h2>Become a member</h2>
+      <p class="practice" id="practice-note" hidden><strong>This is a practice checkout.</strong> No real money moves. Use a Stripe test card, never your own card.</p>
+      <fieldset><legend>Choose how to pay</legend>
+        <label><input type="radio" name="plan" value="annual" checked><span>Yearly<small>$79 charged once a year</small></span></label>
+        <label><input type="radio" name="plan" value="monthly"><span>Monthly<small>$9 charged every month</small></span></label>
+      </fieldset>
+      <p class="hint">Both give the same access to the member recordings. Your membership renews until you cancel. If you cancel, you keep listening until the end of the time you paid for. You can also pause for 1, 2 or 3 months, once every 12 months, starting when your paid time ends. You can ask for a full refund within 14 days of your first payment, or 7 days of a renewal.</p>
+      <p class="hint">Sales tax is added at checkout where it applies. Our memberships are sold through Link, which is part of Stripe, so your receipt comes from Link and your card statement starts with LINK.COM.</p>
+      <button class="btn" id="join-go">Continue to checkout</button>
+    </form>
+    <p class="note" id="plan-note" role="status"></p>
+    <section class="open-library" id="open-library" aria-labelledby="open-title" hidden>
+      <h2 id="open-title">Your Library</h2>
+      <p>Browse by cover, need or length. Choose Listen on a member recording to hear it in full.</p>
+      <a class="btn" href="index.html#library">Open the Library</a>
+    </section>
+    <details class="by-need" id="by-need" hidden><summary>Or see a plain list</summary><div class="listen" id="list"></div></details>
+    <button type="button" class="plain" id="out">Sign out</button>
+    <section class="store" id="store" hidden>
+      <h2>Private recordings</h2>
+      <p>Choose the folder that holds the recordings. Only approved files are saved, and they stay private. Your browser may say it will upload every file in the folder; this page only sends the approved ones.</p>
+      <p id="saved" role="status"></p>
+      <label for="folder">Choose a folder</label>
+      <input id="folder" type="file" webkitdirectory multiple>
+      <label for="files">Or choose single files</label>
+      <input id="files" type="file" accept=".m4a,audio/mp4,audio/x-m4a" multiple>
+      <p class="note" id="progress" role="status"></p>
+      <details id="practice" hidden><summary>Checkout setup</summary><ul class="checks" id="checks"></ul></details>
+      <details id="missing" hidden><summary>Files not saved yet</summary><ul id="have"></ul></details>
+      <section id="films" aria-labelledby="films-title">
+        <h2 id="films-title">Private videos</h2>
+        <p id="films-saved" role="status"></p>
+        <ul class="films" id="film-list"></ul>
+        <label for="film-files">Choose the prepared videos</label>
+        <input id="film-files" type="file" accept="video/mp4,.mp4" multiple aria-describedby="film-help">
+        <p class="hint" id="film-help">You can choose all of them at once. Only the exact prepared files are saved, and they stay private. If the upload stops, choose the same files again and it carries on.</p>
+        <p class="note" id="film-note" role="status"></p>
+      </section>
+    </section>
+  </section>
+  <noscript><p>Signing in needs JavaScript turned on.</p></noscript>
+</main>
+<footer>For everyday focus and relaxation. Not medical treatment.</footer>
+<script src="members.js" defer></script>
+</body>
+</html>

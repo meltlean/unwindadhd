@@ -31,3 +31,30 @@ mark.fill{background:#ffe4a430;color:var(--amber);border-bottom:2px dashed var(-
 footer{border-top:1px solid var(--line);color:#8a8fb8;font-size:.88rem;text-align:center;padding:36px 24px}
 footer a{color:var(--soft)}
 @media(max-width:520px){body{font-size:16px}.logo{font-size:1.3rem}}
+/* Midnight garden, matching index.html. Legal text is unchanged. */
+@font-face{font-family:"Newsreader Garden";src:url("assets/garden/newsreader-normal.woff2") format("woff2");font-weight:200 800;font-style:normal;font-display:swap}
+@font-face{font-family:"Newsreader Garden";src:url("assets/garden/newsreader-italic.woff2") format("woff2");font-weight:200 800;font-style:italic;font-display:swap}
+:root{--night:#03101b;--ink:#F7F2EC;--soft:#d9dfe2;--lav:#e2cdf0;--peach:#e6cd97;--amber:#e6cd97;--line:#d8c5953d;--serif:"Newsreader Garden",Georgia,serif}
+body{position:relative;background:#03101b}
+body::before{content:"";position:absolute;inset:0 0 auto;height:440px;z-index:-1;background:linear-gradient(0deg,#03101b 0,transparent 34%),linear-gradient(180deg,#03101bb3 0,transparent 30%),radial-gradient(ellipse 48% 70% at 24% 62%,#03101be6 0,#03101ba6 58%,transparent 100%),url("assets/garden/midnight-garden.webp") 50% 48%/cover}
+h1,h2,h3{font-family:var(--serif);font-weight:430;letter-spacing:-.01em;text-wrap:balance}
+.top{max-width:1244px;padding:18px 32px 0}
+.logo{display:block;min-width:0;flex:0 0 275px}.logo img{width:100%;height:auto;display:block}
+.nav{display:flex;gap:42px}
+.nav a{display:inline-flex;align-items:center;min-height:44px;font:400 1.2rem var(--serif);color:var(--ink);text-decoration:none;white-space:nowrap;text-shadow:0 1px 10px #03101b}
+.nav a span{border-bottom:2px solid transparent;padding:5px 2px 6px}.nav a:hover span{border-color:#D8C595}
+main{max-width:1180px;margin:0 auto;padding:64px 0 80px;width:calc(100% - 64px)}
+main>*{max-width:760px}
+main h1{font-size:clamp(2.35rem,4.1vw,4.1rem);line-height:1.05;text-shadow:0 2px 22px #03101b}
+main h1+p{font:italic 400 1.25rem/1.45 var(--serif);color:var(--ink);text-shadow:0 1px 14px #03101b}
+main>.lead{max-width:600px}
+main h2{font-size:1.9rem}
+main a:not(.btn){text-underline-offset:5px}
+.toc,.callout,.card{background:#0b1d2ae6;border-color:var(--line)}.callout{border-color:#d8c59580}
+.toc a{display:inline-flex;align-items:center;min-height:36px}
+.card{text-align:left;border-radius:22px}
+.btn{font:450 1.15rem/1.2 var(--serif);color:var(--ink);background:linear-gradient(#5b3377,#3e2157);border:1.5px solid #d8c595cc}
+.btn:hover{background:linear-gradient(#6a3e89,#4a2966)}
+footer{color:var(--soft)}
+@media(max-width:760px){.top{display:block;padding:12px 22px 0}.logo{width:186px}.nav{gap:26px;margin-top:4px}main{width:calc(100% - 32px);padding-top:30px}main h1{font-size:2.3rem}
+body::before{height:330px;background:linear-gradient(0deg,#03101b 0,transparent 40%),linear-gradient(180deg,#03101bd9 0,#03101b99 96px,#03101bcc 150px,#03101bf5 215px),url("assets/garden/midnight-garden.webp") 78% 40%/auto 190%}}

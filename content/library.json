@@ -1,7 +1,5 @@
 {
   "narrator": "",
-  "banner": "/images/library/unwind-library.jpg",
-  "banner_alt": "The Unwind Library: 9 guided audio sessions shown as cards around a laptop and phone. Listen anytime, anywhere. Keep forever with a one-time purchase of $29.",
   "sessions": [
     {
       "title": "A Trip Back in Time",
@@ -11,7 +9,10 @@
       "preview": "/audio/library/A Trip Back in Time - preview.mp3",
       "preview_transcript": "Begin in a comfortable seated position. Feel rooted, safe, and comfortable in your present space. This guided meditation will help you feel less anxious, as you will visit a time when things moved at a slower pace. A time before you were even born. Once you're settled, close your eyes. …",
       "art": "a1",
-      "image": "/images/sessions/a-trip-back-in-time.jpg"
+      "image": "/images/sessions/a-trip-back-in-time.jpg",
+      "id": "a-trip-back-in-time",
+      "meta_description": "A guided meditation imagining a slower time while sitting on a porch swing, with breathing and sensory imagery.",
+      "path": "quiet"
     },
     {
       "title": "Farm House Ambience",
@@ -21,7 +22,8 @@
       "preview": "/audio/library/Farm House Ambience - preview.mp3",
       "preview_transcript": "Begin this session by taking a deep breath and hold it for five seconds. Exhale and relax. Take another deep breath as deep as you can, and hold it. Count for five seconds. And as you exhale, imagine releasing all of your stress as you breathe out. This is your new solution to stress. …",
       "art": "a2",
-      "image": "/images/sessions/farm-house-ambience.jpg"
+      "image": "/images/sessions/farm-house-ambience.jpg",
+      "path": "unwind"
     },
     {
       "title": "Five-Minute Guided Meditation",
@@ -31,7 +33,8 @@
       "preview": "/audio/library/Five-Minute Guided Meditation - preview.mp3",
       "preview_transcript": "Begin by focusing on the sound of my voice. Allow the sound of my voice to guide you to a relaxing state of calmness. I'd like you to get comfortable in your chair and relax. Take a deep breath and place your feet flat on the floor. Really feeling your feet in contact with the ground underneath you. …",
       "art": "a3",
-      "image": "/images/sessions/five-minute-guided-meditation.jpg"
+      "image": "/images/sessions/five-minute-guided-meditation.jpg",
+      "path": "quiet"
     },
     {
       "title": "Guided Relaxation for Positive Energy",
@@ -41,7 +44,8 @@
       "preview": "/audio/library/Guided Relaxation for Positive Energy - preview.mp3",
       "preview_transcript": "Begin by focusing on the sound of my voice. Allow the sound of my voice to guide you into a relaxing state of calmness. Allow the sound of my voice to soothe your stress and worries away. From here forward you will follow my voice guiding you. All other sounds passing through only take you deeper into a state of relaxation. Take a deep breath and hold it. Count for five seconds. …",
       "art": "a1",
-      "image": "/images/sessions/guided-relaxation-for-positive-energy.jpg"
+      "image": "/images/sessions/guided-relaxation-for-positive-energy.jpg",
+      "path": "quiet"
     },
     {
       "title": "Relaxation Beach Meditation",
@@ -51,7 +55,8 @@
       "preview": "/audio/library/Relaxation Beach Meditation - preview.mp3",
       "preview_transcript": "It is time to relax. During this relaxation session, you will take an imaginary walk on your favorite beach. Make yourself comfortable. You may want to sit or lie down. Loosening any tight clothing and adjusting your position so you can fully relax. Begin to let go of any tension and relax your body. Scan your whole body for any tense spots. …",
       "art": "a3",
-      "image": "/images/sessions/relaxation-beach-meditation.jpg"
+      "image": "/images/sessions/relaxation-beach-meditation.jpg",
+      "path": "quiet"
     },
     {
       "title": "Relaxing Sleep Meditation",
@@ -61,7 +66,8 @@
       "preview": "/audio/library/Relaxing Sleep Meditation - preview.mp3",
       "preview_transcript": "It is time to relax and unwind before bed. It's time to prepare for deep and restful sleep. Start your journey by closing your eyes. Take in a nice deep breath, letting the air come all the way in so that your chest fully expands. Now release your breath and begin your journey. …",
       "art": "a2",
-      "image": "/images/sessions/relaxing-sleep-meditation.jpg"
+      "image": "/images/sessions/relaxing-sleep-meditation.jpg",
+      "path": "unwind"
     },
     {
       "title": "Resolving Conflicts in Relationships",
@@ -71,7 +77,8 @@
       "preview": "/audio/library/Resolving Conflicts in Relationships - preview.mp3",
       "preview_transcript": "Find a comfortable position for your body and mind to relax. Begin by picturing someone with whom you have a conflict. As you see them, imagine floating into their body. Attempt to see the world through their eyes. Take a few moments to do this. Imagine their average day and the things and people there. …",
       "art": "a1",
-      "image": "/images/sessions/resolving-conflicts-in-relationships.jpg"
+      "image": "/images/sessions/resolving-conflicts-in-relationships.jpg",
+      "path": "quiet"
     },
     {
       "title": "Short Morning Meditation",
@@ -81,7 +88,8 @@
       "preview": "/audio/library/Short Morning Meditation - preview.mp3",
       "preview_transcript": "Welcome to this short guided meditation to help you start your day. Take a deep breath. And when you're comfortable, gently close your eyes. Imagine yourself having a calm, peaceful, and focused day. …",
       "art": "a2",
-      "image": "/images/sessions/short-morning-meditation.jpg"
+      "image": "/images/sessions/short-morning-meditation.jpg",
+      "path": "start"
     },
     {
       "title": "The Meadow",
@@ -91,7 +99,830 @@
       "preview": "/audio/library/The Meadow - preview.mp3",
       "preview_transcript": "This is a time for relaxation, a time for self-care. You will devote this slice of time to your personal relaxation. My voice will guide you to relax your whole body. Find a comfortable position to sit or lie down. This relaxation session will allow you to relax your body and calm your mind. Take a deep breath in. …",
       "art": "a3",
-      "image": "/images/sessions/the-meadow.jpg"
+      "image": "/images/sessions/the-meadow.jpg",
+      "id": "the-meadow",
+      "meta_description": "A guided relaxation using breathing, body awareness and the image of lying in a warm, sunny meadow.",
+      "path": "start"
+    },
+    {
+      "title": "I Can’t Make Myself Start",
+      "length": "1:58",
+      "focus": "start",
+      "description": "Find the first motion instead of facing the whole task.",
+      "preview": "/audio/library/targeted/cant-make-myself-start-preview.m4a",
+      "art": "a2",
+      "preview_seconds": 30,
+      "path": "start",
+      "background": "Gentle River"
+    },
+    {
+      "title": "Get Me Off the Couch",
+      "length": "2:04",
+      "focus": "start",
+      "description": "Make one gentle transition at a pace that works for your body.",
+      "preview": "/audio/library/targeted/get-me-off-the-couch-preview.m4a",
+      "art": "a2",
+      "preview_seconds": 30,
+      "path": "start"
+    },
+    {
+      "title": "I’ve Wasted the Whole Morning",
+      "length": "2:03",
+      "focus": "start",
+      "description": "Let the morning go and choose a manageable next step.",
+      "preview": "/audio/library/targeted/wasted-the-whole-morning-preview.m4a",
+      "art": "a2",
+      "preview_seconds": 30,
+      "path": "start"
+    },
+    {
+      "title": "I Can’t Decide What to Do First",
+      "length": "2:21",
+      "focus": "start",
+      "description": "Narrow your options and choose a small, reversible first action.",
+      "preview": "/audio/library/targeted/cant-decide-what-to-do-first-preview.m4a",
+      "art": "a2",
+      "preview_seconds": 30,
+      "path": "start"
+    },
+    {
+      "title": "Help Me Put My Phone Down",
+      "length": "2:06",
+      "focus": "start",
+      "description": "Interrupt a scrolling loop without guilt and choose what’s next.",
+      "preview": "/audio/library/targeted/help-me-put-my-phone-down-preview.m4a",
+      "art": "a2",
+      "preview_seconds": 30,
+      "path": "start"
+    },
+    {
+      "title": "My Brain Has Too Many Tabs Open",
+      "length": "2:22",
+      "focus": "focus",
+      "description": "Set down competing thoughts and return to one thing.",
+      "preview": "/audio/library/targeted/too-many-tabs-open-preview.m4a",
+      "art": "a2",
+      "preview_seconds": 30,
+      "path": "start"
+    },
+    {
+      "title": "Help Me Get Back to Work",
+      "length": "2:03",
+      "focus": "focus",
+      "description": "Find a gentle re-entry point after distraction or interruption.",
+      "preview": "/audio/library/targeted/get-back-to-work-preview.m4a",
+      "art": "a2",
+      "preview_seconds": 30,
+      "path": "start"
+    },
+    {
+      "title": "I Have an Appointment Later",
+      "length": "2:12",
+      "focus": "focus",
+      "description": "Make space for the time before an appointment or commitment.",
+      "preview": "/audio/library/targeted/appointment-later-preview.m4a",
+      "art": "a2",
+      "preview_seconds": 30,
+      "path": "start"
+    },
+    {
+      "title": "Everything Feels Like Too Much",
+      "length": "2:16",
+      "focus": "overwhelm",
+      "description": "Lower the demand for this moment and notice something steady.",
+      "art": "a1",
+      "id": "everything-feels-like-too-much",
+      "access": "free",
+      "path": "quiet"
+    },
+    {
+      "title": "I Can’t Stop Replaying That Conversation",
+      "length": "2:07",
+      "focus": "overthinking",
+      "description": "Separate a useful next action from replaying a past conversation.",
+      "preview": "/audio/library/targeted/replaying-that-conversation-preview.m4a",
+      "art": "a1",
+      "preview_seconds": 30,
+      "path": "quiet"
+    },
+    {
+      "title": "I Don’t Have Anything Left Today",
+      "length": "2:20",
+      "focus": "overwhelm",
+      "description": "Let rest count when you have little energy left.",
+      "preview": "/audio/library/targeted/nothing-left-today-preview.m4a",
+      "art": "a1",
+      "preview_seconds": 30,
+      "path": "unwind",
+      "background": "Gentle Evening Rain"
+    },
+    {
+      "title": "My Brain Won’t Let Me Sleep",
+      "length": "2:34",
+      "focus": "sleep",
+      "description": "Set thoughts down and make room for quiet rest.",
+      "preview": "/audio/library/targeted/brain-wont-let-me-sleep-preview.m4a",
+      "art": "a3",
+      "preview_seconds": 30,
+      "path": "unwind"
+    },
+    {
+      "title": "Open the file, not the whole project",
+      "length": "1:40",
+      "focus": "start",
+      "path": "start",
+      "topic": "Starting and imperfect action",
+      "background": "Gentle River",
+      "description": "Find where a task begins and take one small way in.",
+      "id": "open-the-file-not-the-whole-project",
+      "preview": "/audio/library/new/open-the-file-not-the-whole-project-preview.m4a",
+      "preview_seconds": 25
+    },
+    {
+      "title": "Make a deliberately rough first pass",
+      "length": "1:53",
+      "focus": "start",
+      "path": "start",
+      "topic": "Starting and imperfect action",
+      "background": "Bamboo Water Fountain",
+      "description": "Give a first version permission to be rough, so there’s something to work with.",
+      "id": "make-a-deliberately-rough-first-pass",
+      "preview": "/audio/library/new/make-a-deliberately-rough-first-pass-preview.m4a",
+      "preview_seconds": 23
+    },
+    {
+      "title": "Begin without finding the perfect time",
+      "length": "1:44",
+      "focus": "start",
+      "path": "start",
+      "topic": "Starting and imperfect action",
+      "background": "Gentle River",
+      "description": "Use the time you actually have instead of waiting for a clear stretch.",
+      "id": "begin-without-finding-the-perfect-time",
+      "preview": "/audio/library/new/begin-without-finding-the-perfect-time-preview.m4a",
+      "preview_seconds": 25
+    },
+    {
+      "title": "A handrail for the boring part",
+      "length": "1:42",
+      "focus": "start",
+      "path": "start",
+      "topic": "Starting and imperfect action",
+      "background": "River Rocks",
+      "description": "Pair a dull task with a small unit and a clear stopping place.",
+      "id": "a-handrail-for-the-boring-part",
+      "preview": "/audio/library/new/a-handrail-for-the-boring-part-preview.m4a",
+      "preview_seconds": 30
+    },
+    {
+      "title": "Resume after an interruption",
+      "length": "1:36",
+      "focus": "start",
+      "path": "start",
+      "topic": "Starting and imperfect action",
+      "background": "Gentle River",
+      "description": "Find your place again and name the next visible action.",
+      "id": "resume-after-an-interruption",
+      "preview": "/audio/library/new/resume-after-an-interruption-preview.m4a",
+      "preview_seconds": 21
+    },
+    {
+      "title": "Clear one useful surface",
+      "length": "1:37",
+      "focus": "start",
+      "path": "start",
+      "topic": "Home and everyday tasks",
+      "background": "Bamboo Water Fountain",
+      "description": "Pick one small surface and make it usable again.",
+      "id": "clear-one-useful-surface",
+      "preview": "/audio/library/new/clear-one-useful-surface-preview.m4a",
+      "preview_seconds": 21
+    },
+    {
+      "title": "Start the dishes without doing the kitchen",
+      "length": "1:31",
+      "focus": "start",
+      "path": "start",
+      "topic": "Home and everyday tasks",
+      "background": "Bamboo Water Fountain",
+      "description": "Wash one thing, then decide whether another feels manageable.",
+      "id": "start-the-dishes-without-doing-the-kitchen",
+      "preview": "/audio/library/new/start-the-dishes-without-doing-the-kitchen-preview.m4a",
+      "preview_seconds": 21
+    },
+    {
+      "title": "Give the laundry one destination",
+      "length": "1:32",
+      "focus": "start",
+      "path": "start",
+      "topic": "Home and everyday tasks",
+      "background": "Gentle River",
+      "description": "Choose one laundry stage and move one small group along.",
+      "id": "give-the-laundry-one-destination",
+      "preview": "/audio/library/new/give-the-laundry-one-destination-preview.m4a",
+      "preview_seconds": 20
+    },
+    {
+      "title": "One small decluttering decision",
+      "length": "1:47",
+      "focus": "start",
+      "path": "start",
+      "topic": "Home and everyday tasks",
+      "background": "River Rocks",
+      "description": "Decide on one easy item: use it, let it go, or give yourself more time.",
+      "id": "one-small-decluttering-decision",
+      "preview": "/audio/library/new/one-small-decluttering-decision-preview.m4a",
+      "preview_seconds": 27
+    },
+    {
+      "title": "Open one piece of paperwork",
+      "length": "1:38",
+      "focus": "start",
+      "path": "start",
+      "topic": "Home and everyday tasks",
+      "background": "Gentle River",
+      "description": "Open one letter or form and find its next step.",
+      "id": "open-one-piece-of-paperwork",
+      "preview": "/audio/library/new/open-one-piece-of-paperwork-preview.m4a",
+      "preview_seconds": 21
+    },
+    {
+      "title": "Leave yourself a breadcrumb",
+      "length": "1:39",
+      "focus": "start",
+      "path": "start",
+      "topic": "Transitions and time",
+      "background": "River Rocks",
+      "description": "Leave yourself one plain note before you switch tasks.",
+      "id": "leave-yourself-a-breadcrumb",
+      "preview": "/audio/library/new/leave-yourself-a-breadcrumb-preview.m4a",
+      "preview_seconds": 19
+    },
+    {
+      "title": "A little pocket before your appointment",
+      "length": "1:21",
+      "focus": "start",
+      "path": "start",
+      "topic": "Transitions and time",
+      "background": "Quiet Birds",
+      "description": "Use the time before an appointment without losing track of it.",
+      "id": "a-little-pocket-before-your-appointment",
+      "preview": "/audio/library/new/a-little-pocket-before-your-appointment-preview.m4a",
+      "preview_seconds": 23
+    },
+    {
+      "title": "Ready enough to leave",
+      "length": "1:29",
+      "focus": "start",
+      "path": "start",
+      "topic": "Transitions and time",
+      "background": "River Rocks",
+      "description": "Check the essentials for this trip and leave the extra jobs behind.",
+      "id": "ready-enough-to-leave",
+      "preview": "/audio/library/new/ready-enough-to-leave-preview.m4a",
+      "preview_seconds": 23
+    },
+    {
+      "title": "Check the time without judging yourself",
+      "length": "1:31",
+      "focus": "start",
+      "path": "start",
+      "topic": "Transitions and time",
+      "background": "Gentle River",
+      "description": "Look at the clock for information, then make one realistic adjustment.",
+      "id": "check-the-time-without-judging-yourself",
+      "preview": "/audio/library/new/check-the-time-without-judging-yourself-preview.m4a",
+      "preview_seconds": 22
+    },
+    {
+      "title": "Come back to yourself after a meeting",
+      "length": "1:35",
+      "focus": "start",
+      "path": "start",
+      "topic": "Transitions and time",
+      "background": "Quiet Woodland",
+      "description": "Note what matters from a meeting before the next thing begins.",
+      "id": "come-back-to-yourself-after-a-meeting",
+      "preview": "/audio/library/new/come-back-to-yourself-after-a-meeting-preview.m4a",
+      "preview_seconds": 20
+    },
+    {
+      "title": "Answer one email, not your whole inbox",
+      "length": "1:29",
+      "focus": "focus",
+      "path": "start",
+      "topic": "Focus and digital boundaries",
+      "background": "Gentle River",
+      "description": "Handle one message without taking on the whole inbox.",
+      "id": "answer-one-email-not-your-whole-inbox",
+      "preview": "/audio/library/new/answer-one-email-not-your-whole-inbox-preview.m4a",
+      "preview_seconds": 22
+    },
+    {
+      "title": "Park the extra browser tabs",
+      "length": "1:33",
+      "focus": "focus",
+      "path": "start",
+      "topic": "Focus and digital boundaries",
+      "background": "River Rocks",
+      "description": "Name what you came to do and set the other tabs aside safely.",
+      "id": "park-the-extra-browser-tabs",
+      "preview": "/audio/library/new/park-the-extra-browser-tabs-preview.m4a",
+      "preview_seconds": 19
+    },
+    {
+      "title": "A pause before opening the app",
+      "length": "1:35",
+      "focus": "focus",
+      "path": "start",
+      "topic": "Focus and digital boundaries",
+      "background": "Bamboo Water Fountain",
+      "description": "Notice what you’re hoping to find before the app opens.",
+      "id": "a-pause-before-opening-the-app",
+      "preview": "/audio/library/new/a-pause-before-opening-the-app-preview.m4a",
+      "preview_seconds": 29
+    },
+    {
+      "title": "Focus without forcing stillness",
+      "length": "1:34",
+      "focus": "focus",
+      "path": "start",
+      "topic": "Focus and digital boundaries",
+      "background": "Gentle River",
+      "description": "Let small movements help while you attend to one thing.",
+      "id": "focus-without-forcing-stillness",
+      "preview": "/audio/library/new/focus-without-forcing-stillness-preview.m4a",
+      "preview_seconds": 22
+    },
+    {
+      "title": "Finish the research round",
+      "length": "1:38",
+      "focus": "focus",
+      "path": "start",
+      "topic": "Focus and digital boundaries",
+      "background": "River Rocks",
+      "description": "Decide whether you know enough to take a small next step.",
+      "id": "finish-the-research-round",
+      "preview": "/audio/library/new/finish-the-research-round-preview.m4a",
+      "preview_seconds": 24
+    },
+    {
+      "title": "One input less",
+      "length": "1:32",
+      "focus": "overthinking",
+      "path": "quiet",
+      "topic": "Overload and decisions",
+      "background": "Gentle River",
+      "description": "Reduce one sound, screen or demand you can safely control.",
+      "id": "one-input-less",
+      "preview": "/audio/library/new/one-input-less-preview.m4a",
+      "preview_seconds": 22
+    },
+    {
+      "title": "Find a quieter edge",
+      "length": "1:39",
+      "focus": "overthinking",
+      "path": "quiet",
+      "topic": "Overload and decisions",
+      "background": "Gentle Evening Rain",
+      "description": "Find a calmer spot when a room feels busy.",
+      "id": "find-a-quieter-edge",
+      "preview": "/audio/library/new/find-a-quieter-edge-preview.m4a",
+      "preview_seconds": 26
+    },
+    {
+      "title": "Choose a workable dinner",
+      "length": "1:21",
+      "focus": "overthinking",
+      "path": "quiet",
+      "topic": "Overload and decisions",
+      "background": "Bamboo Water Fountain",
+      "description": "Choose between two realistic dinners and let that be enough.",
+      "id": "choose-a-workable-dinner",
+      "preview": "/audio/library/new/choose-a-workable-dinner-preview.m4a",
+      "preview_seconds": 20
+    },
+    {
+      "title": "Give the urgent things an order",
+      "length": "1:41",
+      "focus": "overthinking",
+      "path": "quiet",
+      "topic": "Overload and decisions",
+      "background": "Gentle River",
+      "description": "Put competing tasks in an order you can follow.",
+      "id": "give-the-urgent-things-an-order",
+      "preview": "/audio/library/new/give-the-urgent-things-an-order-preview.m4a",
+      "preview_seconds": 19
+    },
+    {
+      "title": "Land after running errands",
+      "length": "1:40",
+      "focus": "overthinking",
+      "path": "quiet",
+      "topic": "Overload and decisions",
+      "background": "Soft Brown Noise",
+      "description": "Arrive back home before the next round of jobs begins.",
+      "id": "land-after-running-errands",
+      "preview": "/audio/library/new/land-after-running-errands-preview.m4a",
+      "preview_seconds": 26
+    },
+    {
+      "title": "You can notice a thought without finishing it",
+      "length": "1:34",
+      "focus": "overthinking",
+      "path": "quiet",
+      "topic": "Thought loops and social aftercare",
+      "background": "Gentle Evening Rain",
+      "description": "Notice a returning thought without having to solve it.",
+      "id": "you-can-notice-a-thought-without-finishing-it",
+      "preview": "/audio/library/new/you-can-notice-a-thought-without-finishing-it-preview.m4a",
+      "preview_seconds": 25
+    },
+    {
+      "title": "After sending a vulnerable message",
+      "length": "1:41",
+      "focus": "overthinking",
+      "path": "quiet",
+      "topic": "Thought loops and social aftercare",
+      "background": "Gentle Evening Rain",
+      "description": "Let a sent message rest while the reply is still unknown.",
+      "id": "after-sending-a-vulnerable-message",
+      "preview": "/audio/library/new/after-sending-a-vulnerable-message-preview.m4a",
+      "preview_seconds": 23
+    },
+    {
+      "title": "Step out of the comparison window",
+      "length": "1:44",
+      "focus": "overthinking",
+      "path": "quiet",
+      "topic": "Thought loops and social aftercare",
+      "background": "Soft Brown Noise",
+      "description": "Turn from someone else’s finished work back to your own next step.",
+      "id": "step-out-of-the-comparison-window",
+      "preview": "/audio/library/new/step-out-of-the-comparison-window-preview.m4a",
+      "preview_seconds": 25
+    },
+    {
+      "title": "Give yourself time before answering",
+      "length": "1:35",
+      "focus": "overthinking",
+      "path": "quiet",
+      "topic": "Thought loops and social aftercare",
+      "background": "Gentle River",
+      "description": "Ask for a little time before you say yes or no.",
+      "id": "give-yourself-time-before-answering",
+      "preview": "/audio/library/new/give-yourself-time-before-answering-preview.m4a",
+      "preview_seconds": 20
+    },
+    {
+      "title": "Put one open question on paper",
+      "length": "1:33",
+      "focus": "overthinking",
+      "path": "quiet",
+      "topic": "Thought loops and social aftercare",
+      "background": "Gentle Evening Rain",
+      "description": "Write down a circling question and what you know for certain.",
+      "id": "put-one-open-question-on-paper",
+      "preview": "/audio/library/new/put-one-open-question-on-paper-preview.m4a",
+      "preview_seconds": 18
+    },
+    {
+      "title": "A smaller plan for a low-energy day",
+      "length": "1:31",
+      "focus": "overwhelm",
+      "path": "quiet",
+      "topic": "Low energy and self-kindness",
+      "background": "Gentle Evening Rain",
+      "description": "Fit today’s plan to the energy you actually have.",
+      "id": "a-smaller-plan-for-a-low-energy-day",
+      "preview": "/audio/library/new/a-smaller-plan-for-a-low-energy-day-preview.m4a",
+      "preview_seconds": 18
+    },
+    {
+      "title": "A break you don’t have to earn",
+      "length": "1:45",
+      "focus": "overwhelm",
+      "path": "quiet",
+      "topic": "Low energy and self-kindness",
+      "background": "Distant Gentle Ocean",
+      "description": "Take a comfortable pause with no explanation attached.",
+      "id": "a-break-you-dont-have-to-earn",
+      "preview": "/audio/library/new/a-break-you-dont-have-to-earn-preview.m4a",
+      "preview_seconds": 27
+    },
+    {
+      "title": "You don’t have to catch up tonight",
+      "length": "1:35",
+      "focus": "overwhelm",
+      "path": "quiet",
+      "topic": "Low energy and self-kindness",
+      "background": "Gentle Evening Rain",
+      "description": "Choose what truly belongs tonight and leave the rest for tomorrow.",
+      "id": "you-dont-have-to-catch-up-tonight",
+      "preview": "/audio/library/new/you-dont-have-to-catch-up-tonight-preview.m4a",
+      "preview_seconds": 24
+    },
+    {
+      "title": "Ask for one practical kind of help",
+      "length": "1:34",
+      "focus": "overwhelm",
+      "path": "quiet",
+      "topic": "Low energy and self-kindness",
+      "background": "Gentle River",
+      "description": "Find words for one clear, specific request.",
+      "id": "ask-for-one-practical-kind-of-help",
+      "preview": "/audio/library/new/ask-for-one-practical-kind-of-help-preview.m4a",
+      "preview_seconds": 26
+    },
+    {
+      "title": "Stop keeping score for a moment",
+      "length": "1:41",
+      "focus": "overwhelm",
+      "path": "quiet",
+      "topic": "Low energy and self-kindness",
+      "background": "Soft Brown Noise",
+      "description": "Set aside the tally of what did and didn’t get done.",
+      "id": "stop-keeping-score-for-a-moment",
+      "preview": "/audio/library/new/stop-keeping-score-for-a-moment-preview.m4a",
+      "preview_seconds": 22
+    },
+    {
+      "title": "Let the chair do some of the holding",
+      "length": "3:24",
+      "focus": "overwhelm",
+      "path": "quiet",
+      "topic": "Daytime grounding and rest",
+      "background": "Distant Gentle Ocean",
+      "description": "Notice the support beneath you and rest there for a few minutes.",
+      "id": "let-the-chair-do-some-of-the-holding",
+      "preview": "/audio/library/new/let-the-chair-do-some-of-the-holding-preview.m4a",
+      "preview_seconds": 24
+    },
+    {
+      "title": "An afternoon on the garden bench",
+      "length": "3:15",
+      "focus": "overwhelm",
+      "path": "quiet",
+      "topic": "Daytime grounding and rest",
+      "background": "Quiet Birds",
+      "description": "Picture a garden bench in soft afternoon light, with nowhere to be.",
+      "id": "an-afternoon-on-the-garden-bench",
+      "preview": "/audio/library/new/an-afternoon-on-the-garden-bench-preview.m4a",
+      "preview_seconds": 22
+    },
+    {
+      "title": "A clearing with nothing to organize",
+      "length": "3:40",
+      "focus": "overwhelm",
+      "path": "quiet",
+      "topic": "Daytime grounding and rest",
+      "background": "Quiet Woodland",
+      "description": "Rest at the edge of a quiet clearing where nothing needs sorting.",
+      "id": "a-clearing-with-nothing-to-organize",
+      "preview": "/audio/library/new/a-clearing-with-nothing-to-organize-preview.m4a",
+      "preview_seconds": 28
+    },
+    {
+      "title": "Unclench the next few minutes",
+      "length": "3:31",
+      "focus": "overwhelm",
+      "path": "quiet",
+      "topic": "Daytime grounding and rest",
+      "background": "Gentle Evening Rain",
+      "description": "Notice a few places that may be working harder than they need to.",
+      "id": "unclench-the-next-few-minutes",
+      "preview": "/audio/library/new/unclench-the-next-few-minutes-preview.m4a",
+      "preview_seconds": 20
+    },
+    {
+      "title": "Quiet doesn’t have to mean empty",
+      "length": "3:39",
+      "focus": "overwhelm",
+      "path": "quiet",
+      "topic": "Daytime grounding and rest",
+      "background": "Gentle River",
+      "description": "Have a quiet moment with your thoughts still in it.",
+      "id": "quiet-doesnt-have-to-mean-empty",
+      "preview": "/audio/library/new/quiet-doesnt-have-to-mean-empty-preview.m4a",
+      "preview_seconds": 26
+    },
+    {
+      "title": "Close the working day",
+      "length": "3:19",
+      "focus": "sleep",
+      "path": "unwind",
+      "topic": "Evening closure and bedtime",
+      "background": "River Rocks",
+      "description": "Save what matters, leave a note for tomorrow, and stop for the day.",
+      "id": "close-the-working-day",
+      "preview": "/audio/library/new/close-the-working-day-preview.m4a",
+      "preview_seconds": 24
+    },
+    {
+      "title": "Keep a little evening for yourself",
+      "length": "3:39",
+      "focus": "sleep",
+      "path": "unwind",
+      "topic": "Evening closure and bedtime",
+      "background": "Soft Brown Noise",
+      "description": "Make room for something you enjoy, with a gentle place to stop.",
+      "id": "keep-a-little-evening-for-yourself",
+      "preview": "/audio/library/new/keep-a-little-evening-for-yourself-preview.m4a",
+      "preview_seconds": 30
+    },
+    {
+      "title": "Make the bedtime transition smaller",
+      "length": "3:28",
+      "focus": "sleep",
+      "path": "unwind",
+      "topic": "Evening closure and bedtime",
+      "background": "Gentle Evening Rain",
+      "description": "Choose only the first ordinary step toward bed.",
+      "id": "make-the-bedtime-transition-smaller",
+      "preview": "/audio/library/new/make-the-bedtime-transition-smaller-preview.m4a",
+      "preview_seconds": 22
+    },
+    {
+      "title": "Leave tomorrow a small note",
+      "length": "3:17",
+      "focus": "sleep",
+      "path": "unwind",
+      "topic": "Evening closure and bedtime",
+      "background": "Gentle Evening Rain",
+      "description": "Put tomorrow on paper so this evening can stay this evening.",
+      "id": "leave-tomorrow-a-small-note",
+      "preview": "/audio/library/new/leave-tomorrow-a-small-note-preview.m4a",
+      "preview_seconds": 30
+    },
+    {
+      "title": "An ending for the screen",
+      "length": "3:08",
+      "focus": "sleep",
+      "path": "unwind",
+      "topic": "Evening closure and bedtime",
+      "background": "Gentle River",
+      "description": "Choose a clear ending for this screen visit.",
+      "id": "an-ending-for-the-screen",
+      "preview": "/audio/library/new/an-ending-for-the-screen-preview.m4a",
+      "preview_seconds": 30
+    },
+    {
+      "title": "Let the night arrive without a performance",
+      "length": "4:02",
+      "focus": "sleep",
+      "path": "unwind",
+      "topic": "Rest and sleep invitations",
+      "background": "Gentle Evening Rain",
+      "description": "Rest without trying to make sleep happen.",
+      "id": "let-the-night-arrive-without-a-performance",
+      "preview": "/audio/library/new/let-the-night-arrive-without-a-performance-preview.m4a",
+      "preview_seconds": 21
+    },
+    {
+      "title": "A quiet evening beside the rain",
+      "length": "3:21",
+      "focus": "sleep",
+      "path": "unwind",
+      "topic": "Rest and sleep invitations",
+      "background": "Gentle Evening Rain",
+      "description": "Sit by an imagined window with gentle rain outside.",
+      "id": "a-quiet-evening-beside-the-rain",
+      "preview": "/audio/library/new/a-quiet-evening-beside-the-rain-preview.m4a",
+      "preview_seconds": 28
+    },
+    {
+      "title": "The pond after everyone has gone home",
+      "length": "3:58",
+      "focus": "sleep",
+      "path": "unwind",
+      "topic": "Rest and sleep invitations",
+      "background": "Bamboo Water Fountain",
+      "description": "Keep quiet company with the pond after the garden has emptied.",
+      "id": "the-pond-after-everyone-has-gone-home",
+      "preview": "/audio/library/new/the-pond-after-everyone-has-gone-home-preview.m4a",
+      "preview_seconds": 27
+    },
+    {
+      "title": "When you’re awake and watching the clock",
+      "length": "3:50",
+      "focus": "sleep",
+      "path": "unwind",
+      "topic": "Rest and sleep invitations",
+      "background": "Distant Gentle Ocean",
+      "description": "Give the next few minutes a different focus than the time.",
+      "id": "when-youre-awake-and-watching-the-clock",
+      "preview": "/audio/library/new/when-youre-awake-and-watching-the-clock-preview.m4a",
+      "preview_seconds": 29
+    },
+    {
+      "title": "Rest with a mind that still has things to say",
+      "length": "4:07",
+      "focus": "sleep",
+      "path": "unwind",
+      "topic": "Rest and sleep invitations",
+      "background": "Gentle River",
+      "description": "Rest with unfinished thoughts, just as they are.",
+      "id": "rest-with-a-mind-that-still-has-things-to-say",
+      "preview": "/audio/library/new/rest-with-a-mind-that-still-has-things-to-say-preview.m4a",
+      "preview_seconds": 25
+    }
+  ],
+  "videos": [
+    { "session": "the-meadow", "length": "9:34" },
+    { "session": "the-meadow", "asset": "the-meadow-portrait-review", "title": "The Meadow — Portrait review", "length": "9:34" },
+    { "session": "a-trip-back-in-time", "length": "8:25" },
+    { "session": "a-trip-back-in-time", "asset": "a-trip-back-in-time-portrait-review", "title": "A Trip Back in Time — Portrait review", "length": "8:25" },
+    { "session": "farm-house-ambience", "length": "20:50" },
+    { "session": "farm-house-ambience", "asset": "farm-house-ambience-portrait-review", "title": "Farm House Ambience — Portrait review", "length": "20:50" },
+    { "session": "resolving-conflicts-in-relationships", "length": "4:59" },
+    { "session": "resolving-conflicts-in-relationships", "asset": "resolving-conflicts-in-relationships-portrait-review", "title": "Resolving Conflicts in Relationships — Portrait review", "length": "4:59" },
+    { "session": "guided-relaxation-for-positive-energy", "length": "9:49" },
+    { "session": "guided-relaxation-for-positive-energy", "asset": "guided-relaxation-for-positive-energy-portrait-review", "title": "Guided Relaxation for Positive Energy — Portrait review", "length": "9:49" },
+    { "session": "relaxation-beach-meditation", "length": "10:34" },
+    { "session": "relaxation-beach-meditation", "asset": "relaxation-beach-meditation-portrait-review", "title": "Relaxation Beach Meditation — Portrait review", "length": "10:34" },
+    { "session": "five-minute-guided-meditation", "length": "6:17" },
+    { "session": "five-minute-guided-meditation", "asset": "five-minute-guided-meditation-portrait-review", "title": "Five-Minute Guided Meditation — Portrait review", "length": "6:17" },
+    { "session": "relaxing-sleep-meditation", "length": "8:33" },
+    { "session": "relaxing-sleep-meditation", "asset": "relaxing-sleep-meditation-portrait-review", "title": "Relaxing Sleep Meditation — Portrait review", "length": "8:33" },
+    { "session": "short-morning-meditation", "length": "5:50" },
+    { "session": "short-morning-meditation", "asset": "short-morning-meditation-portrait-review", "title": "Short Morning Meditation — Portrait review", "length": "5:50" }
+  ],
+  "soundscapes": [
+    {
+      "title": "Deep Brown Noise",
+      "length": "10:00",
+      "area": "Focus",
+      "description": "An even, warm low-frequency noise bed with no voices or melody.",
+      "preview": "/audio/library/soundscapes/deep-brown-noise-preview.m4a"
+    },
+    {
+      "title": "Rain at the Window",
+      "length": "12:00",
+      "area": "Unwind",
+      "description": "A soft, continuous rainfall-like texture, without thunder or sudden changes.",
+      "preview": "/audio/library/soundscapes/rain-at-the-window-preview.m4a"
+    },
+    {
+      "title": "Ocean Drift",
+      "length": "12:00",
+      "area": "Unwind",
+      "description": "Slow, overlapping surf-like swells and a distant wash.",
+      "preview": "/audio/library/soundscapes/ocean-drift-preview.m4a"
+    },
+    {
+      "title": "Quiet Forest",
+      "length": "12:00",
+      "area": "Unwind",
+      "description": "Gentle simulated wind and leaf rustle with very distant, soft birdlike accents.",
+      "preview": "/audio/library/soundscapes/quiet-forest-preview.m4a"
+    },
+    {
+      "title": "Deep Focus Space",
+      "length": "25:00",
+      "area": "Focus",
+      "description": "A stable, unobtrusive warm noise bed with a very soft sustained tonal layer.",
+      "preview": "/audio/library/soundscapes/deep-focus-space-preview.m4a"
+    },
+    {
+      "title": "Evening Exhale",
+      "length": "15:00",
+      "area": "Unwind",
+      "description": "A slow, soft original ambient pad over a delicate noise floor.",
+      "preview": "/audio/library/soundscapes/evening-exhale-preview.m4a"
+    },
+    {
+      "title": "Nighttime Hush",
+      "length": "20:00",
+      "area": "Sleep",
+      "description": "A dark, steady nighttime-like hush with no voices, chimes or abrupt events.",
+      "preview": "/audio/library/soundscapes/nighttime-hush-preview.m4a"
+    }
+  ],
+  "printables": [
+    {
+      "title": "Brain dump & pick one",
+      "area": "Get unstuck",
+      "description": "Empty your brain, choose one thing and name the smallest action."
+    },
+    {
+      "title": "The two-minute start",
+      "area": "Get unstuck",
+      "description": "Shrink an intimidating task and choose what to do after two minutes."
+    },
+    {
+      "title": "Today, not everything",
+      "area": "Focus",
+      "description": "Make a flexible plan around one thing that matters."
+    },
+    {
+      "title": "Task-switch reset",
+      "area": "Focus",
+      "description": "Leave a breadcrumb and move gently to the next task."
+    },
+    {
+      "title": "Close the day",
+      "area": "Sleep",
+      "description": "Park loose ends, acknowledge a small win and choose an optional starting point for tomorrow."
     }
   ]
 }

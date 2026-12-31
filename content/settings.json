@@ -1,8 +1,8 @@
 {
-  "checkout_url": "",
-  "support_email": "",
+  "support_email": "support@unwindadhd.com",
   "ga_id": "",
   "consent_banner": false,
   "head_scripts": "",
-  "body_scripts": ""
+  "body_scripts": "",
+  "kit_delivery_ready": true
 }

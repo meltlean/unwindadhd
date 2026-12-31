@@ -1,13 +1,13 @@
 {
-  "show_popup": true,
+  "show_popup": false,
   "heading": "Want to hear the rest?",
-  "message": "Get every Library session in full. Pay once and they're yours to keep. No subscription, nothing to cancel.",
+  "message": "One membership opens every member recording in full.",
   "points": [
-    "All 9 guided meditations, full length",
-    "Listen as often as you like",
-    "Pay once, keep them forever"
+    "Every member recording in full",
+    "Guided videos to watch",
+    "Cancel anytime"
   ],
-  "price": "$29, one time",
-  "button": "Get the Library · $29",
-  "membership_line": "Monthly membership coming soon."
+  "price": "$9 a month or $79 a year",
+  "button": "See membership",
+  "membership_line": ""
 }
