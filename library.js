@@ -182,7 +182,9 @@ const UnwindLibrary = (function () {
     paidList = guided.map(i => i.r);
     /* A video of a session borrows that session's title, words, need and picture. Only its length is its own.
        A second version of the same session names its own stored video in `asset`, and its own `title`. It sits right after the first one. */
-    const filmed = (Array.isArray(paid.videos) ? paid.videos : []).map(v => {
+    /* Review copies are for Lisa's draft only; the public Library never lists them. */
+    const reviewing = /--unwindadhd\.netlify\.app$|^localhost$/.test(location.hostname);
+    const filmed = (Array.isArray(paid.videos) ? paid.videos : []).filter(v => reviewing || !/-review$/.test((v && v.asset) || '')).map(v => {
       const s = v && v.session && guided.find(i => i.route === 'session-' + v.session);
       return v && v.session ? s && { id: v.asset || v.session, session: v.asset || v.session, length: v.length, title: v.title || s.r.title, description: s.r.description, path: s.need, image: s.r.image, cover: s.r.cover, beside: v.asset ? 'video-' + v.session : '' } : v;
     });

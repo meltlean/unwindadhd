@@ -10,18 +10,20 @@
     short: 'Use a password with at least 10 characters.',
     closed: 'New sign-ins aren’t open yet.',
     'not-created': 'That sign-in couldn’t be created. If you already have one, sign in instead.',
-    'bad-link': 'That doesn’t look like the whole confirmation link. Copy the link from the email again and paste it here.',
+    'bad-link': 'That doesn’t look like the whole link. Copy the link from the email again and paste it here.',
     'used-link': 'That link didn’t work. It may be from an older email. Copy the link from the newest confirmation email and paste it here.',
     'already-member': 'You already have a membership, so nothing new was started.',
     'fix-payment': 'Your membership needs a working payment first. Choose Manage membership to fix it.',
     paused: 'Your membership is paused. Choose Manage membership to start it again sooner.',
-    'has-access': 'This sign-in already hears everything. To try the practice checkout, use a different sign-in.',
+    'has-access': 'This sign-in already hears everything. There’s nothing to buy.',
+    'not-open': 'Membership isn’t open yet. Nothing was charged.',
+    'used-reset': 'That reset link didn’t work. Links work once and don’t last long. Choose Forgot your password? to get a new one.',
     'try-again': 'That didn’t start. Nothing was charged. Try again.',
     'sign-in': 'Your sign-in ended. Refresh the page and sign in again.',
     slow: 'Too many tries. Wait a minute, then try again.'
   };
   const OFFLINE = 'Sign-in isn’t available right now. Nothing was changed. Try again in a few minutes.';
-  let creating = location.hash === '#create';
+  let creating = location.hash === '#create', mode = '', resetCode = '';   // mode: '' sign in or create, 'forgot' ask for a link, 'renew' choose a new password
 
   async function ask(path, options) {
     const res = await fetch('/api/member/' + path, { credentials: 'same-origin', cache: 'no-store', ...options });
@@ -33,6 +35,19 @@
   }
 
   function paintForm() {
+    const forgot = mode === 'forgot', renew = mode === 'renew';
+    $('email').hidden = $('email-label').hidden = renew; $('email').required = !renew;
+    $('password').hidden = $('password-label').hidden = forgot; $('password').required = !forgot;
+    $('password-label').textContent = renew ? 'New password' : 'Password';
+    $('forgot').hidden = creating || Boolean(mode);
+    if (mode) {
+      $('title').textContent = renew ? 'Choose a new password' : 'Reset your password';
+      $('intro').textContent = renew ? 'Pick something you’ll remember. You’ll be signed in right after.' : 'Enter the email you sign in with. We’ll send you a link to choose a new password.';
+      $('go').textContent = renew ? 'Save new password' : 'Email me a link';
+      $('swap').textContent = 'Back to sign in'; $('rule').hidden = !renew; $('password').autocomplete = 'new-password';
+      renew ? $('password').minLength = 10 : $('password').removeAttribute('minlength');
+      return;
+    }
     $('title').textContent = creating ? 'Create a sign-in' : 'Member sign in';
     $('intro').textContent = creating ? 'Choose an email and password. This doesn’t start a membership or a payment.' : 'Sign in to listen to your member recordings.';
     $('go').textContent = creating ? 'Create sign-in' : 'Sign in';
@@ -41,7 +56,7 @@
     $('password').autocomplete = creating ? 'new-password' : 'current-password';
     creating ? $('password').minLength = 10 : $('password').removeAttribute('minlength');
   }
-  /* Practice checkout. The server decides what someone has bought; this page never does. */
+  /* Membership. The server decides what someone has bought; this page never does. */
   const PLAN = { annual: 'Yearly membership, $79 a year', monthly: 'Monthly membership, $9 a month' };
   let practice = null;
   const day = t => new Date(t * 1000).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
@@ -59,18 +74,19 @@
     const m = me.membership, on = Boolean(practice && practice.available);
     $('plan').hidden = !(on && m);
     if (on && m) $('plan-now').textContent = planWords(m, me.member);
-    $('join').hidden = !(on && !me.member && (!m || m.status === 'canceled' || m.status === 'incomplete_expired'));
+    $('join').hidden = !(on && !me.member && practice.open && (!m || m.status === 'canceled' || m.status === 'incomplete_expired'));
   }
-  const CHECKS = { key: 'Practice key', signing: 'Message signing secret', catalog: 'Practice account and both prices', messages: 'Messages from Stripe', portal: 'Manage membership page', tax: 'Tax settings' };
+  const CHECKS = { key: 'Stripe key', signing: 'Message signing secret', catalog: 'Stripe account and both prices', messages: 'Messages from Stripe', portal: 'Manage membership page', tax: 'Tax settings' };
   function showSetup() {
     $('practice').hidden = !(practice && practice.setup);
     if (!$('practice').hidden) $('checks').replaceChildren(...Object.entries(CHECKS).filter(([k]) => k in practice.setup).map(([k, label]) => {
       const li = document.createElement('li'), v = practice.setup[k];
-      li.textContent = label + ': ' + (v === 'ok' || (v && v.active) ? 'ready' : v === 'refused' ? 'not a practice value, so it was refused' : typeof v === 'string' ? v : 'needs a look'); return li;
+      li.textContent = label + ': ' + (v === 'ok' || (v && v.active) ? 'ready' : v === 'refused' ? 'the wrong kind of value, so it was refused' : typeof v === 'string' ? v : 'needs a look'); return li;
     }));
   }
   async function askPractice() {
     if (!practice) try { practice = await ask('billing/status'); } catch { practice = { available: false }; }
+    $('practice-note').hidden = !practice.practice;
     return practice;
   }
   async function go(button, action, body) {
@@ -93,7 +109,7 @@
       try {
         const me = await ask('session');
         if (!me.signedIn && !me.error) { $('plan-note').textContent = ''; show(me, true); return; }
-        if (me.member) { show(me, true); $('plan-note').textContent = 'Your practice membership is open.'; return; }
+        if (me.member) { show(me, true); $('plan-note').textContent = 'Your membership is open. Welcome in.'; return; }
       } catch {}
       await new Promise(done => setTimeout(done, 3000));
     }
@@ -102,7 +118,7 @@
 
   function show(me, focus) {
     const inside = me && me.signedIn;
-    $('form').hidden = $('swap').hidden = $('confirm').hidden = !!inside;
+    $('form').hidden = $('swap').hidden = $('confirm').hidden = $('forgot').hidden = !!inside;
     $('inside').hidden = !inside;
     if (!inside) { paintForm(); if (focus) $('title').focus(); return; }
     $('title').textContent = me.member ? 'You’re in.' : 'You’re signed in.';
@@ -145,16 +161,18 @@
     } catch { $('saved').textContent = 'The list of saved recordings didn’t load. Refresh to try again.'; return false; }
   }
 
-  $('swap').addEventListener('click', () => { creating = !creating; $('note').textContent = ''; paintForm(); $('email').focus(); });
+  $('forgot').addEventListener('click', () => { mode = 'forgot'; $('note').textContent = ''; paintForm(); $('email').focus(); });
+  $('swap').addEventListener('click', () => { if (mode) { mode = ''; creating = false; } else creating = !creating; $('note').textContent = ''; paintForm(); $('email').focus(); });
   $('form').addEventListener('submit', async e => {
     e.preventDefault();
+    if (mode) { resetPassword(); return; }
     $('go').disabled = true; $('note').textContent = creating ? 'Creating your sign-in…' : 'Signing in…';
     try {
       const r = await ask(creating ? 'join' : 'session', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: $('email').value, password: $('password').value }) });
       if (r.confirm) {
         /* Asking twice can send a second email and cancel the first link, so move on to the confirmation step. */
-        $('form').hidden = $('swap').hidden = true; $('confirm').open = true; $('password').value = '';
-        $('title').textContent = 'Check your email'; $('intro').textContent = 'Your sign-in isn’t finished yet. Copy the link from the newest confirmation email and paste it below.';
+        $('form').hidden = $('swap').hidden = $('forgot').hidden = true; $('password').value = '';
+        $('title').textContent = 'Check your email'; $('intro').textContent = 'Your sign-in is almost ready. Open the newest email from us and press the link to finish. If it isn’t there, check spam.';
         $('note').textContent = ''; $('title').focus();
       }
       else if (r.signedIn) { $('note').textContent = ''; $('password').value = ''; show(r, true); }
@@ -171,12 +189,25 @@
     } catch { $('note').textContent = OFFLINE; }
     $('confirm-go').disabled = false;
   }
-  const tokenIn = text => (/confirmation_token=([\w-]+)/.exec(text) || [])[1] || '';
+  async function resetPassword() {
+    const renew = mode === 'renew';
+    $('go').disabled = true; $('note').textContent = renew ? 'Saving your new password…' : 'Sending…';
+    try {
+      const r = await ask('reset', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(renew ? { token: resetCode, password: $('password').value } : { email: $('email').value }) });
+      if (r.signedIn) { mode = resetCode = ''; $('password').value = ''; $('note').textContent = 'Your new password is saved.'; show(r, true); }
+      else if (r.sent) $('note').textContent = 'If that email has a sign-in, a link is on its way. Press it to choose a new password. Check spam if you don’t see it.';
+      else { if (r.error === 'used-reset') { mode = ''; paintForm(); } $('note').textContent = SAY[r.error] || OFFLINE; }
+    } catch { $('note').textContent = OFFLINE; }
+    $('go').disabled = false;
+  }
+  function startReset(code) { resetCode = code; mode = 'renew'; creating = false; $('confirm').open = false; $('note').textContent = ''; paintForm(); $('title').focus(); }
+  const codeIn = (text, kind) => (new RegExp(kind + '_token=([\\w-]+)').exec(text) || [])[1] || '';
+  const tokenIn = text => codeIn(text, 'confirmation');
   $('confirm-form').addEventListener('submit', e => {
     e.preventDefault();
     let text = $('link').value.trim(); try { text = decodeURIComponent(text); } catch {}
-    const token = tokenIn(text);
-    if (token) confirmEmail(token); else $('note').textContent = SAY['bad-link'];
+    const token = tokenIn(text), reset = codeIn(text, 'recovery');
+    if (reset) startReset(reset); else if (token) confirmEmail(token); else $('note').textContent = SAY['bad-link'];
   });
   $('out').addEventListener('click', async () => {
     try { await ask('session', { method: 'DELETE' }); creating = false; $('note').textContent = 'You’re signed out.'; show(null, true); }
@@ -295,9 +326,13 @@
   if (location.hash === '#confirm') $('confirm').open = true;
   const arrived = tokenIn(location.hash);
   if (arrived) { history.replaceState(null, '', location.pathname); confirmEmail(arrived); return; }
-  const back = new URLSearchParams(location.search).get('practice');
+  const reset = codeIn(location.hash, 'recovery');
+  if (reset) { history.replaceState(null, '', location.pathname); startReset(reset); return; }
+  const back = new URLSearchParams(location.search).get('checkout');
   if (back) history.replaceState(null, '', location.pathname);
-  if (location.hash === '#join') $('intro').textContent = 'Sign in first, or create a sign-in, to try the practice checkout.';
+  const wantedPlan = new URLSearchParams(location.search).get('plan');
+  if (wantedPlan === 'monthly') document.querySelector('[name=plan][value=monthly]').checked = true;
+  if (location.hash === '#join') $('intro').textContent = 'Sign in first, or create a sign-in, to become a member.';
   ask('session').then(async me => {
     if (me.signedIn) { show(me); await askPractice(); if (back === 'done' && !me.member) afterCheckout(); else if (back === 'stopped') $('plan-note').textContent = 'You left checkout. Nothing was charged.'; } 
     else if (me.error) $('note').textContent = SAY[me.error] || OFFLINE;

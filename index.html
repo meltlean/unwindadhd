@@ -432,9 +432,9 @@ input::placeholder,textarea::placeholder{color:#c5bbdb}
     <section class="wrap band faq" id="faq" aria-labelledby="banner-title">
       <details><summary>Do I have to sit still?</summary><p>No. Fidget, rock, pace or tap. Everything here is built around movement.</p></details>
       <details><summary>Do I need an ADHD diagnosis?</summary><p>No. If your brain feels busy, scattered or hard to switch off, you're welcome here.</p></details>
-      <details><summary>Do I need an account?</summary><p>Free tools don't require an account. Saved moments, your brain dump and your progress stay in your own browser, on your device. Paid access will use the email you provide at checkout.</p></details>
+      <details><summary>Do I need an account?</summary><p>Free tools don't require an account. Saved moments, your brain dump and your progress stay in your own browser, on your device. Members use a sign-in with an email and password.</p></details>
       <details><summary>Is this a treatment for ADHD?</summary><p>No. Unwind ADHD supports focus and calm, but it isn't medical treatment. Please keep working with your doctor or therapist.</p></details>
-      <details><summary>How does membership work?</summary><p>One membership opens the full recordings, for $9 a month or $79 a year. It renews until you cancel, and you can listen for as long as you’re a member. Membership isn’t open yet.</p></details>
+      <details><summary>How does membership work?</summary><p>One membership opens the full recordings, for $9 a month or $79 a year. It renews until you cancel, and you can listen for as long as you’re a member. <span id="faq-soon">Membership opens soon.</span></p></details>
     </section>
 </div>
 <div id="catalog-view" hidden>
@@ -455,7 +455,7 @@ input::placeholder,textarea::placeholder{color:#c5bbdb}
           <label class="l" for="kit-email">Email address</label>
           <input id="kit-email" name="email_address" type="email" autocomplete="email" required placeholder="you@example.com">
           <label class="consent"><input type="checkbox" name="tags[]" value="28087062"> Yes, I’d also like occasional tips and updates from Unwind ADHD.</label>
-          <button class="btn kit-cta" type="submit" id="kit-submit" disabled>Get my free Reset Kit <span aria-hidden="true">→</span></button><p class="small-note" id="kit-readiness" role="status">Signup delivery is disabled in this review version. <a href="reset-kit.html">Review the five completed audio resets</a>.</p>
+          <button class="btn kit-cta" type="submit" id="kit-submit" disabled>Get my free Reset Kit <span aria-hidden="true">→</span></button><p class="small-note" id="kit-readiness" role="status">The email sign-up opens soon. <a href="reset-kit.html">Listen to the five resets now</a>.</p>
           <small>We’ll use your details to deliver your kit. If you opt into additional emails, you can unsubscribe anytime. <a href="privacy.html">Privacy</a></small>
         </form>
         </div>
@@ -485,7 +485,7 @@ input::placeholder,textarea::placeholder{color:#c5bbdb}
       <div class="l-empty l-video" id="l-video" hidden><h3>Videos aren’t here yet.</h3><p>When the first one is ready to play, you’ll find it here with a Watch button. There’s plenty to listen to now.</p><button type="button" class="btn secondary" data-l-audio>Browse audio</button></div>
       <div id="artwork-drafts" hidden><h3 class="library-kind-title">Artwork in review</h3><p class="small-note">These covers are waiting for a confirmed recording, so there’s nothing to play yet.</p><div class="lib-grid" id="artwork-draft-grid"></div></div>
       <div class="more-collections">
-        <details class="collection" id="printable-collection"><summary><span><strong>5 printable tools</strong><small>One-page, reusable PDFs · print as needed</small></span><span class="collection-arrow" aria-hidden="true">+</span></summary><div id="printable-grid" class="collection-grid"></div></details>
+        <details class="collection" id="printable-collection"><summary><span><strong>Printable tools, coming soon</strong><small>Five one-page PDFs we’re getting ready</small></span><span class="collection-arrow" aria-hidden="true">+</span></summary><div id="printable-grid" class="collection-grid"></div></details>
       </div>
       <div class="lib-cta" id="l-join"><div><h2>Hear the member recordings in full.</h2><p>$9 a month or $79 a year. Already a member? <a href="members.html">Sign in</a></p></div><a class="btn secondary" href="#pricing">See membership</a></div>
     </section></div>
@@ -500,9 +500,9 @@ input::placeholder,textarea::placeholder{color:#c5bbdb}
             <label><input type="radio" name="period" value="monthly"><span><strong>Monthly</strong><small>$9 a month</small></span></label>
           </fieldset>
           <p class="price" id="plan-price" role="status"></p>
-          <ul><li>Every guided recording in full, while you’re a member</li><li>Voice-free soundscapes</li><li>Printable tools you can keep once downloaded</li><li>New recordings added regularly</li></ul>
+          <ul><li>Every member recording in full</li><li>Voice and background sound you can set separately</li><li>Guided videos to watch</li><li>One simple price, and you can cancel anytime</li></ul>
           <a class="btn primary" id="checkout-link" data-offer="annual" role="link" aria-disabled="true">Become a member</a>
-          <p class="note" id="offer-note" role="status">Checkout is disabled in this review version.</p>
+          <p class="note" id="offer-note" role="status">Membership opens soon. <a href="#kit">Start with the free Reset Kit</a>.</p>
           <p class="small-note">Renews until you cancel. Applicable tax may be added at checkout.</p>
         </div>
       </article>
@@ -544,7 +544,7 @@ input::placeholder,textarea::placeholder{color:#c5bbdb}
       <ul class="mp-points" id="mp-points"></ul>
       <p class="mp-price" id="mp-price"></p>
       <a class="btn kit-cta mp-join" id="mp-join" aria-disabled="true">See membership</a>
-      <p class="mp-note" id="mp-note">Checkout is disabled in this review version.</p>
+      <p class="mp-note" id="mp-note">Membership opens soon.</p>
       <p class="mp-alt" id="mp-alt" hidden><span id="mp-alt-text"></span> <a href="#kit" id="mp-alt-link">Get the free Reset Kit</a></p>
       <button type="button" class="mp-later" id="mp-later">Maybe later</button>
     </div>
@@ -580,8 +580,8 @@ let recordings = [], tracks = [], settings = {}, paid = { narrator: '', sessions
 const POPUP_DEFAULTS = {
   show_popup: true,
   heading: 'Want to hear the rest?',
-  message: 'One membership opens every guided recording in full.',
-  points: ['Every guided audio session in full', '7 voice-free soundscapes', '5 one-page printable tools'],
+  message: 'One membership opens every member recording in full.',
+  points: ['Every member recording in full', 'Guided videos to watch', 'Cancel anytime'],
   price: '$9 a month or $79 a year',
   button: 'See membership',
   membership_line: ''
@@ -918,18 +918,12 @@ const popupCfg = () => {
 };
 /* The pop-up only points to the membership page, and only once membership is really open. */
 const checkoutUrl = () => membershipCheckoutUrl('annual') || membershipCheckoutUrl('monthly') ? '#pricing' : '';
-// Each membership requires its own verified payment-and-access workflow before enabling.
 const membershipOffers = {
-  annual: {ready: 'annual_fulfillment_ready', url: 'annual_checkout_url', price: '$79', per: 'a year', bill: 'billed once a year'},
-  monthly: {ready: 'monthly_fulfillment_ready', url: 'monthly_checkout_url', price: '$9', per: 'a month', bill: 'billed every month'}
+  annual: {price: '$79', per: 'a year', bill: 'billed once a year'},
+  monthly: {price: '$9', per: 'a month', bill: 'billed every month'}
 };
 function membershipCheckoutUrl(offer) {
-  const config = membershipOffers[offer];
-  if (!config || settings[config.ready] !== true || typeof settings[config.url] !== 'string') return '';
-  try {
-    const url = new URL(settings[config.url].trim());
-    return url.protocol === 'https:' && !url.username && !url.password ? url.href : '';
-  } catch { return ''; }
+  return membershipOpen && Object.hasOwn(membershipOffers, offer) ? 'members.html?plan=' + offer + '#join' : '';
 }
 function applyMembershipOffers() {
   const link = document.getElementById('checkout-link'), offer = document.querySelector('input[name="period"]:checked').value, plan = membershipOffers[offer], url = membershipCheckoutUrl(offer);
@@ -939,8 +933,14 @@ function applyMembershipOffers() {
   document.getElementById('offer-note').hidden = Boolean(url);
 }
 document.querySelectorAll('input[name="period"]').forEach(x => x.addEventListener('change', applyMembershipOffers));
-/* Review previews only: a link to the practice checkout, once it's set up. The live site never asks. */
-if (/^(deploy-preview-\d+|[\w-]+)--unwindadhd\.netlify\.app$/.test(location.hostname)) fetch('/api/member/billing/status').then(r => r.json()).then(p => { document.getElementById('practice-row').hidden = p.available !== true; }).catch(() => {});
+/* The server says whether membership is open. On review previews, a separate link leads to the practice checkout instead. */
+let membershipOpen = false;
+fetch('/api/member/billing/status').then(r => r.json()).then(p => {
+  document.getElementById('practice-row').hidden = !(p.practice === true && p.open === true);
+  membershipOpen = p.practice === false && p.open === true;
+  document.getElementById('faq-soon').hidden = membershipOpen;
+  applyMembershipOffers();
+}).catch(() => {});
 /* Review previews only: ?kit-test=1 switches the sign-up form on for a delivery test. The live site ignores it. */
 const kitTest = /^(deploy-preview-\d+|[\w-]+)--unwindadhd\.netlify\.app$/.test(location.hostname) && new URLSearchParams(location.search).get('kit-test') === '1';
 const kitReady = () => settings.kit_delivery_ready === true || kitTest;
@@ -1218,7 +1218,7 @@ document.addEventListener('click',e => {
 let userScrolled = false; ['wheel', 'touchmove', 'keydown'].forEach(ev => addEventListener(ev, () => { userScrolled = true; }, { once: true, passive: true }));
 const getJSON = url => fetch(url, { cache: 'no-store' }).then(r => r.ok ? r.json() : {}).catch(() => ({}));
 /* Netlify sends confirmation emails to the home page; the sign-in page finishes them. */
-if (/^#confirmation_token=/.test(location.hash)) location.replace('members.html' + location.hash);
+if (/^#(confirmation|recovery)_token=/.test(location.hash)) location.replace('members.html' + location.hash);
 else render(currentRoute(), Boolean(location.hash));
 Promise.all([getJSON('content/sessions.json'), getJSON('content/focus.json'), getJSON('content/settings.json'), getJSON('content/library.json'), getJSON('content/popup.json')]).then(([s, f, cfg, lib, pop]) => {
   popup = pop || {};

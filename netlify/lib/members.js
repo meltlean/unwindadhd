@@ -1,7 +1,7 @@
 /* Who is signed in, and may they listen? Netlify Identity is asked every time, and any doubt means no.
    Session cookies are HttpOnly, so scripts on the page can't read them. Passwords are passed to Identity and never stored or logged. */
 import { getStore } from '@netlify/blobs';
-import { practiceMembership } from './practice.js';
+import { membershipOf } from './practice.js';
 
 const ACCESS = '__Host-unwind_access', REFRESH = '__Host-unwind_refresh';
 /* Netlify sets URL to this site's own main address. It is never taken from the visitor's request. */
@@ -55,8 +55,8 @@ export async function whoIs(req, access = cookie(req, ACCESS)) {
   /* Only app_metadata counts: members can edit their own user_metadata. */
   const roles = Array.isArray(u.app_metadata?.roles) ? u.app_metadata.roles.filter(r => typeof r === 'string') : [];
   const byHand = roles.includes('member') || roles.includes('owner');
-  /* Without a role from Lisa, a paid practice membership can open the recordings. That exists only on review previews. */
-  const bought = byHand ? null : await practiceMembership(u.id);
+  /* Without a role from Lisa, only a paid membership opens the recordings. */
+  const bought = byHand ? null : await membershipOf(u.id);
   return { id: u.id, email: u.email, owner: roles.includes('owner'), byHand, member: byHand || Boolean(bought?.allowed), membership: bought?.about || null };
 }
 export function expiresSoon(req) {

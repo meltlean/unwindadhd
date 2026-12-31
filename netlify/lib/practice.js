@@ -1,49 +1,66 @@
-/* Practice checkout (UW-004). Stripe SANDBOX only, and only on review previews: never on the live site.
+/* Memberships (UW-004). Review previews only ever use Stripe's practice account; the live site only ever uses the real one.
+   Each refuses the other's key, prices and messages. The real one stays closed until its own key, signing secret and
+   Manage page are set in Netlify, and nobody can buy until MEMBERSHIP_OPEN is also set to yes.
    Stripe is always asked for the current truth, so late, repeated or out-of-order messages can't give or remove access wrongly. */
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { getStore } from '@netlify/blobs';
 
-/* These identify the practice catalog. They are not secrets. */
-export const ACCOUNT = 'acct_1UnOLTBW21DuzsVB', PRODUCT = 'prod_Vp2p3uGrH4G3kH', PORTAL = 'bpc_1UnPMuBW21DuzsVBjiTcRmXe';
+/* These identify the two catalogs. They are not secrets. */
+const PRACTICE = {
+  live: false, account: 'acct_1UnOLTBW21DuzsVB', product: 'prod_Vp2p3uGrH4G3kH', portal: () => 'bpc_1UnPMuBW21DuzsVBjiTcRmXe',
+  key: 'STRIPE_SANDBOX_KEY', good: /^(sk|rk)_test_\w+$/, signing: 'STRIPE_SANDBOX_WEBHOOK_SECRET', store: 'practice-memberships',
+  plans: {
+    annual: { price: 'price_1UqvyRBW21DuzsVBTM3Wx9XN', amount: 7900, interval: 'year' },
+    monthly: { price: 'price_1UnOk6BW21DuzsVBOPXy9bHo', amount: 900, interval: 'month' }
+  }
+};
+const REAL = {
+  live: true, account: 'acct_1UnOLIPUUz0ijkw8', product: 'prod_Vp6t4jfQ1ck1gK', portal: () => secret('STRIPE_LIVE_PORTAL'),
+  key: 'STRIPE_LIVE_KEY', good: /^(sk|rk)_live_\w+$/, signing: 'STRIPE_LIVE_WEBHOOK_SECRET', store: 'memberships',
+  plans: {
+    annual: { price: 'price_1UqwNbPUUz0ijkw8F6tcDZ1v', amount: 7900, interval: 'year' },
+    monthly: { price: 'price_1UnSfQPUUz0ijkw8qS2W5vpr', amount: 900, interval: 'month' }
+  }
+};
 /* Stripe's tax category for this membership: streamed audio, for as long as someone subscribes. */
 export const TAX_CODE = 'txcd_10401200';
-export const PLANS = {
-  annual: { price: 'price_1UqvyRBW21DuzsVBTM3Wx9XN', amount: 7900, interval: 'year' },
-  monthly: { price: 'price_1UnOk6BW21DuzsVBOPXy9bHo', amount: 900, interval: 'month' }
-};
 export const EVENTS = ['checkout.session.completed', 'customer.subscription.created', 'customer.subscription.updated', 'customer.subscription.deleted', 'customer.subscription.paused', 'customer.subscription.resumed', 'subscription_schedule.created', 'subscription_schedule.updated', 'subscription_schedule.released', 'invoice.paid', 'invoice.payment_failed', 'charge.refunded', 'charge.dispute.created', 'charge.dispute.closed'];
 const VERSION = '2026-11-18.endive', DAY = 86400, LATE = 3 * DAY;
 
 /* Any doubt about where this is running means no. */
-export const onPreview = () => ['deploy-preview', 'branch-deploy'].includes(globalThis.Netlify?.context?.deploy?.context);
 const secret = name => (globalThis.Netlify?.env?.get(name) || '').trim();
-export const keyState = () => { const k = secret('STRIPE_SANDBOX_KEY'); return !k ? 'missing' : /^(sk|rk)_test_\w+$/.test(k) ? 'ok' : 'refused'; };
-export const signingState = () => { const k = secret('STRIPE_SANDBOX_WEBHOOK_SECRET'); return !k ? 'missing' : /^whsec_\S+$/.test(k) ? 'ok' : 'refused'; };
-export const practiceOn = () => onPreview() && keyState() === 'ok' && signingState() === 'ok';
+export const catalog = () => { const c = globalThis.Netlify?.context?.deploy?.context; return ['deploy-preview', 'branch-deploy'].includes(c) ? PRACTICE : c === 'production' ? REAL : null; };
+export const keyState = () => { const c = catalog(), k = c && secret(c.key); return !k ? 'missing' : c.good.test(k) ? 'ok' : 'refused'; };
+export const signingState = () => { const c = catalog(), k = c && secret(c.signing); return !k ? 'missing' : /^whsec_\S+$/.test(k) ? 'ok' : 'refused'; };
+/* Connected: members' payments are followed and Manage membership works. Selling: new people can also buy. */
+export const connected = () => Boolean(catalog()) && keyState() === 'ok' && signingState() === 'ok' && /^bpc_\w+$/.test(catalog().portal());
+export const selling = () => connected() && (!catalog().live || secret('MEMBERSHIP_OPEN') === 'yes');
 
 export async function stripe(method, path, params = {}, idempotencyKey) {
-  if (!onPreview() || keyState() !== 'ok') throw new Error('Practice checkout is off');
+  const c = catalog();
+  if (!c || keyState() !== 'ok') throw new Error('Checkout is off');
   const url = new URL('https://api.stripe.com/v1/' + path), body = new URLSearchParams(params);
   if (method === 'GET') url.search = body;
   const res = await fetch(url, {
     method, body: method === 'GET' ? undefined : body, signal: AbortSignal.timeout(10000),
-    headers: { authorization: 'Bearer ' + secret('STRIPE_SANDBOX_KEY'), 'stripe-version': VERSION, ...(idempotencyKey && { 'idempotency-key': idempotencyKey }) }
+    headers: { authorization: 'Bearer ' + secret(c.key), 'stripe-version': VERSION, ...(idempotencyKey && { 'idempotency-key': idempotencyKey }) }
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw Object.assign(new Error('Stripe ' + res.status + ' ' + (data.error?.code || data.error?.type || '')), { status: res.status });
-  if (data.livemode === true) throw new Error('Live Stripe data refused');
+  if (typeof data.livemode === 'boolean' && data.livemode !== c.live) throw new Error(c.live ? 'Practice Stripe data refused' : 'Live Stripe data refused');
   return data;
 }
 
-/* The key must open the Unwind practice account, and the two prices must be exactly the approved ones. */
-const rightPrice = (p, plan) => p.livemode === false && p.active && p.product === PRODUCT && p.currency === 'usd' && p.unit_amount === plan.amount && p.recurring?.interval === plan.interval && p.recurring.interval_count === 1;
-let verified = false;
+/* The key must open the right Unwind account, and the two prices must be exactly the approved ones. */
+const rightPrice = (p, plan) => p.livemode === catalog().live && p.active && p.product === catalog().product && p.currency === 'usd' && p.unit_amount === plan.amount && p.recurring?.interval === plan.interval && p.recurring.interval_count === 1;
+let verified = null;
 export async function verifyCatalog() {
-  if (verified) return;
-  const [account, ...prices] = await Promise.all([stripe('GET', 'account'), ...Object.values(PLANS).map(p => stripe('GET', 'prices/' + p.price))]);
-  if (account.id !== ACCOUNT) throw new Error('Wrong Stripe account');
-  Object.values(PLANS).forEach((plan, n) => { if (!rightPrice(prices[n], plan)) throw new Error('Practice price does not match'); });
-  verified = true;
+  const c = catalog();
+  if (c && verified === c) return;
+  const [account, ...prices] = await Promise.all([stripe('GET', 'account'), ...Object.values(c.plans).map(p => stripe('GET', 'prices/' + p.price))]);
+  if (account.id !== c.account) throw new Error('Wrong Stripe account');
+  Object.values(c.plans).forEach((plan, n) => { if (!rightPrice(prices[n], plan)) throw new Error((c.live ? 'Live' : 'Practice') + ' price does not match'); });
+  verified = c;
 }
 
 /* Is this message really from Stripe, and recent? */
@@ -52,19 +69,19 @@ export function signedByStripe(raw, header, now = Date.now()) {
   const parts = String(header || '').split(',').map(x => x.trim().split('='));
   const time = parts.find(p => p[0] === 't')?.[1];
   if (!/^\d+$/.test(time || '') || Math.abs(now / 1000 - Number(time)) > 300) return false;
-  const good = createHmac('sha256', secret('STRIPE_SANDBOX_WEBHOOK_SECRET')).update(time + '.' + raw).digest();
+  const good = createHmac('sha256', secret(catalog().signing)).update(time + '.' + raw).digest();
   return parts.some(([k, v]) => { if (k !== 'v1' || !/^[0-9a-f]{64}$/.test(v || '')) return false; return timingSafeEqual(Buffer.from(v, 'hex'), good); });
 }
 
-/* Practice memberships live in their own store, apart from the recordings and from any future real memberships. */
-export const store = () => getStore({ name: 'practice-memberships', consistency: 'strong' });
+/* Practice and real memberships are kept in separate stores, apart from the recordings. */
+export const store = () => getStore({ name: catalog().store, consistency: 'strong' });
 const keyOf = id => 'user/' + encodeURIComponent(id);
 export const load = id => store().getWithMetadata(keyOf(id), { type: 'json' });
 export const save = (id, record, etag) => store().setJSON(keyOf(id), record, etag ? { onlyIfMatch: etag } : { onlyIfNew: true });
 
 const LIVE = ['active', 'trialing', 'past_due', 'unpaid', 'paused', 'incomplete'];
 async function readStripe(customer) {
-  const prices = Object.fromEntries(Object.entries(PLANS).map(([name, p]) => [p.price, name]));
+  const prices = Object.fromEntries(Object.entries(catalog().plans).map(([name, p]) => [p.price, name]));
   const all = (await stripe('GET', 'subscriptions', { customer, status: 'all', limit: 100 })).data;
   const mine = all.filter(s => s.items?.data?.length === 1 && prices[s.items.data[0].price.id]);
   const rank = s => (s.status === 'active' ? 0 : LIVE.includes(s.status) ? 1 : 2);
@@ -98,7 +115,7 @@ export async function sync(id) {
     const got = await load(id);
     if (!got?.data?.customer) return null;
     const next = { customer: got.data.customer, session: got.data.session || '', ...(await readStripe(got.data.customer)), checked: Math.floor(Date.now() / 1000) };
-    if ((await save(id, next, got.etag)).modified) { if (next.duplicate) console.error('Practice membership: more than one subscription for a customer'); return next; }
+    if ((await save(id, next, got.etag)).modified) { if (next.duplicate) console.error('Membership: more than one subscription for a customer'); return next; }
   }
   throw new Error('Membership record is busy');
 }
@@ -109,9 +126,9 @@ export function allows(r, now = r?.clock || Date.now() / 1000) {
   return now < (r.paidThrough || 0) || (r.status === 'active' && !r.paused && !r.ending && now < r.periodEnd + LATE);
 }
 export const describe = r => r && r.status && r.status !== 'none' ? { plan: r.plan, status: r.status, ending: r.ending, paused: r.paused, pauseAt: r.pauseAt || 0, resumeAt: r.resumeAt || 0, hold: r.hold, until: r.paidThrough || 0 } : null;
-/* What this signed-in person has bought in practice. Nothing outside a review preview. */
-export async function practiceMembership(id) {
-  if (!practiceOn()) return null;
+/* What this signed-in person has bought: practice memberships on previews, real ones on the live site. */
+export async function membershipOf(id) {
+  if (!connected()) return null;
   const got = await load(id);
   return got?.data ? { allowed: allows(got.data), about: describe(got.data) } : null;
 }

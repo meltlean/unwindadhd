@@ -189,28 +189,6 @@ collections:
             default: false
             required: false
             hint: "Enable only after a test signup receives all five real audio resets. Marketing consent is optional."
-          - name: monthly_checkout_url
-            label: Monthly Membership checkout start URL
-            widget: string
-            required: false
-            hint: "Use a verified HTTPS checkout start URL, not a short-lived Stripe Checkout Session URL."
-          - name: monthly_fulfillment_ready
-            label: Enable Monthly Membership checkout
-            widget: boolean
-            default: false
-            required: false
-            hint: "Enable only after the correct price, payment events, secure access, cancellation or refund handling, and end-to-end tests are verified."
-          - name: annual_checkout_url
-            label: Annual Membership checkout start URL
-            widget: string
-            required: false
-            hint: "Use a verified HTTPS checkout start URL, not a short-lived Stripe Checkout Session URL."
-          - name: annual_fulfillment_ready
-            label: Enable Annual Membership checkout
-            widget: boolean
-            default: false
-            required: false
-            hint: "Enable only after the correct price, payment events, secure access, cancellation or refund handling, and end-to-end tests are verified."
           - name: support_email
             label: Contact email
             widget: string

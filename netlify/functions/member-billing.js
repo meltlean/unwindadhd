@@ -1,6 +1,6 @@
-/* Practice checkout and the "manage membership" page. Prices are chosen here, never by the browser. */
-import { reply, sameSite, whoIs, readJson, guarded } from '../lib/members.js';
-import { PLANS, EVENTS, PORTAL, PRODUCT, TAX_CODE, onPreview, practiceOn, keyState, signingState, stripe, verifyCatalog, load, save, sync, allows, pretendMembers } from '../lib/practice.js';
+/* Checkout and the "manage membership" page. Prices are chosen here, never by the browser. */
+import { reply, identity, sameSite, whoIs, readJson, guarded } from '../lib/members.js';
+import { EVENTS, TAX_CODE, catalog, connected, selling, keyState, signingState, stripe, verifyCatalog, load, save, sync, allows, pretendMembers } from '../lib/practice.js';
 
 let checked = { at: 0, origin: '', list: null };
 /* A plain yes/no list for setting up. It never shows a key or anyone's details. */
@@ -19,10 +19,10 @@ async function setup(origin) {
       return without.length ? 'missing events: ' + without.join(', ') : 'ok';
     }),
     ask('portal', async () => {
-      const p = await stripe('GET', 'billing_portal/configurations/' + PORTAL), f = p.features;
+      const p = await stripe('GET', 'billing_portal/configurations/' + catalog().portal()), f = p.features;
       return { active: p.active, cancel: f.subscription_cancel.enabled ? f.subscription_cancel.mode : 'off', update: f.subscription_update.enabled, pause: f.subscription_pause?.enabled ? (f.subscription_pause.duration?.interval_options || []).map(o => o.interval_count + ' ' + o.interval).join(', ') || 'on, no lengths set' : 'off', card: f.payment_method_update.enabled, invoices: f.invoice_history.enabled };
     }),
-    ask('tax', async () => (await stripe('GET', 'products/' + PRODUCT)).tax_code === TAX_CODE ? 'ok' : 'wrong category')
+    ask('tax', async () => (await stripe('GET', 'products/' + catalog().product)).tax_code === TAX_CODE ? 'ok' : 'wrong category')
   ]);
   checked = { at: Date.now(), origin, list: { ...list } };
   return list;
@@ -40,7 +40,7 @@ async function customerFor(user) {
 }
 
 async function checkout(user, plan, origin) {
-  if (!Object.hasOwn(PLANS, plan || '')) return reply(400, { error: 'plan' });
+  if (!Object.hasOwn(catalog().plans, plan || '')) return reply(400, { error: 'plan' });
   /* A sign-in that Lisa opened by hand already hears everything, so a purchase would prove nothing. */
   if (user.byHand) return reply(409, { error: 'has-access' });
   await verifyCatalog();
@@ -60,10 +60,10 @@ async function checkout(user, plan, origin) {
      our own wording or a card-only rule on its page, so the price, renewal and refund wording is on ours. */
   const made = await stripe('POST', 'checkout/sessions', {
     mode: 'subscription', customer: now.customer, client_reference_id: user.id, 'managed_payments[enabled]': true,
-    'line_items[0][price]': PLANS[plan].price, 'line_items[0][quantity]': 1,
+    'line_items[0][price]': catalog().plans[plan].price, 'line_items[0][quantity]': 1,
     'metadata[plan]': plan, 'metadata[unwind_user]': user.id, 'subscription_data[metadata][unwind_user]': user.id,
     expires_at: Math.floor(Date.now() / 1000) + 3600,
-    success_url: origin + '/members.html?practice=done', cancel_url: origin + '/members.html?practice=stopped'
+    success_url: origin + '/members.html?checkout=done', cancel_url: origin + '/members.html?checkout=stopped'
   });
   /* If two clicks arrive together, the first one saved wins and the other checkout is closed. */
   for (let n = 0; n < 5; n++) {
@@ -80,23 +80,30 @@ async function checkout(user, plan, origin) {
 }
 
 export default guarded(async (req, context) => {
-  if (!onPreview()) return reply(404, { available: false });
-  const origin = new URL(req.url).origin, { action } = context.params;
-  if (req.method === 'GET' && action === 'status') return reply(200, { available: practiceOn(), setup: await setup(origin), pretend: practiceOn() ? await pretendMembers() : {} });
+  const c = catalog();
+  if (!c) return reply(404, { available: false });
+  /* On the live site, people always come back to its own main address. */
+  const origin = c.live ? identity('').origin : new URL(req.url).origin, { action } = context.params;
+  if (req.method === 'GET' && action === 'status') {
+    const open = { available: connected(), open: selling(), practice: !c.live };
+    if (!c.live) return reply(200, { ...open, setup: await setup(origin), pretend: connected() ? await pretendMembers() : {} });
+    /* Real setup details are for the owner only. */
+    return reply(200, (await whoIs(req))?.owner ? { ...open, setup: await setup(origin) } : open);
+  }
   if (req.method !== 'POST') return reply(405, { error: 'method' });
   if (!sameSite(req)) return reply(403, { error: 'refused' });
-  if (!practiceOn()) return reply(404, { error: 'off' });
+  if (!connected()) return reply(404, { error: 'off' });
   const user = await whoIs(req);
   if (!user) return reply(401, { error: 'sign-in' });
-  if (action === 'checkout') return checkout(user, (await readJson(req))?.plan, origin);
+  if (action === 'checkout') return !selling() ? reply(409, { error: 'not-open' }) : checkout(user, (await readJson(req))?.plan, origin);
   if (action === 'portal') {
     await verifyCatalog();
     const got = await load(user.id);
     if (!got?.data?.customer) return reply(409, { error: 'no-membership' });
-    /* Practice memberships made before Dec 30 used Stripe's older style, which can't be paused. Bring them up to date. */
+    /* Memberships made in Stripe's older style can't be paused. Practice ones made before Dec 30 were like that. Bring them up to date. */
     const now = await sync(user.id);
     if (now.older && now.status === 'active') await stripe('POST', 'subscriptions/' + now.older + '/migrate', { 'billing_mode[type]': 'flexible' });
-    const p = await stripe('POST', 'billing_portal/sessions', { customer: got.data.customer, configuration: PORTAL, return_url: origin + '/members.html' });
+    const p = await stripe('POST', 'billing_portal/sessions', { customer: got.data.customer, configuration: c.portal(), return_url: origin + '/members.html' });
     return reply(200, { url: p.url });
   }
   return reply(404, { error: 'unknown' });

@@ -4,9 +4,5 @@
   "consent_banner": false,
   "head_scripts": "",
   "body_scripts": "",
-  "kit_delivery_ready": false,
-  "monthly_checkout_url": "",
-  "monthly_fulfillment_ready": false,
-  "annual_checkout_url": "",
-  "annual_fulfillment_ready": false
+  "kit_delivery_ready": false
 }
