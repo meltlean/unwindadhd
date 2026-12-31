@@ -448,14 +448,13 @@ input::placeholder,textarea::placeholder{color:#c5bbdb}
           <h2>What’s inside</h2>
           <ul class="kit-sessions" aria-label="What's inside"><li><span class="k-ico peach" aria-hidden="true">☀︎</span><span class="k-txt"><strong>Morning launch</strong><small>Start the day with one small win.</small></span><span class="k-len">2:11</span></li><li><span class="k-ico mint" aria-hidden="true">⇄</span><span class="k-txt"><strong>Task-switch reset</strong><small>Clear your head between one thing and the next.</small></span><span class="k-len">1:03</span></li><li><span class="k-ico lavender" aria-hidden="true">▢</span><span class="k-txt"><strong>Doom-scroll escape</strong><small>Step out of the scroll, kindly.</small></span><span class="k-len">1:32</span></li><li><span class="k-ico rose" aria-hidden="true">♡</span><span class="k-txt"><strong>Before a hard conversation</strong><small>Get steady before you talk.</small></span><span class="k-len">2:02</span></li><li><span class="k-ico sky" aria-hidden="true">☾</span><span class="k-txt"><strong>Wind-down for bed</strong><small>Help a busy brain clock out.</small></span><span class="k-len">2:44</span></li></ul>
           <p class="kit-total">About 10 minutes in all · No sitting still required · No streaks to keep</p>
-          <form class="kit-form" id="kit-form" name="reset-kit" method="POST" data-netlify="true" netlify-honeypot="bot-field" action="thanks.html">
-          <input type="hidden" name="form-name" value="reset-kit">
+          <form class="kit-form" id="kit-form" method="POST" action="https://app.kit.com/forms/10413682/subscriptions">
           <p hidden><label>Leave this field blank <input name="bot-field" tabindex="-1"></label></p>
           <label class="l" for="kit-name">First name</label>
-          <input id="kit-name" name="first-name" type="text" autocomplete="given-name" required placeholder="Your first name">
+          <input id="kit-name" name="fields[first_name]" type="text" autocomplete="given-name" required placeholder="Your first name">
           <label class="l" for="kit-email">Email address</label>
-          <input id="kit-email" name="email" type="email" autocomplete="email" required placeholder="you@example.com">
-          <label class="consent"><input type="checkbox" name="consent" value="yes"> Yes, I’d also like occasional tips and updates from Unwind ADHD.</label>
+          <input id="kit-email" name="email_address" type="email" autocomplete="email" required placeholder="you@example.com">
+          <label class="consent"><input type="checkbox" name="tags[]" value="28087062"> Yes, I’d also like occasional tips and updates from Unwind ADHD.</label>
           <button class="btn kit-cta" type="submit" id="kit-submit" disabled>Get my free Reset Kit <span aria-hidden="true">→</span></button><p class="small-note" id="kit-readiness" role="status">Signup delivery is disabled in this review version. <a href="reset-kit.html">Review the five completed audio resets</a>.</p>
           <small>We’ll use your details to deliver your kit. If you opt into additional emails, you can unsubscribe anytime. <a href="privacy.html">Privacy</a></small>
         </form>
@@ -942,7 +941,9 @@ function applyMembershipOffers() {
 document.querySelectorAll('input[name="period"]').forEach(x => x.addEventListener('change', applyMembershipOffers));
 /* Review previews only: a link to the practice checkout, once it's set up. The live site never asks. */
 if (/^(deploy-preview-\d+|[\w-]+)--unwindadhd\.netlify\.app$/.test(location.hostname)) fetch('/api/member/billing/status').then(r => r.json()).then(p => { document.getElementById('practice-row').hidden = p.available !== true; }).catch(() => {});
-const kitReady = () => settings.kit_delivery_ready === true;
+/* Review previews only: ?kit-test=1 switches the sign-up form on for a delivery test. The live site ignores it. */
+const kitTest = /^(deploy-preview-\d+|[\w-]+)--unwindadhd\.netlify\.app$/.test(location.hostname) && new URLSearchParams(location.search).get('kit-test') === '1';
+const kitReady = () => settings.kit_delivery_ready === true || kitTest;
 let popReturn = null, popTitle = '';
 function openLibraryPop(r, audio) {
   const dlg = document.querySelector('#lib-pop');
@@ -1191,8 +1192,23 @@ function applySettings() {
 }
 
 // Preview safeguards: no signup submission or paid navigation before fulfillment is verified.
-document.querySelector('#kit-form').addEventListener('submit', e => {
-  if (!kitReady()) { e.preventDefault(); document.querySelector('#kit-readiness').hidden = false; }
+document.querySelector('#kit-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const form = e.target, note = document.querySelector('#kit-readiness'), button = document.querySelector('#kit-submit');
+  if (!kitReady()) { note.hidden = false; return; }
+  const say = text => { note.textContent = text; note.hidden = false; };
+  const data = new FormData(form);
+  if (data.get('bot-field')) return;
+  data.delete('bot-field');
+  button.disabled = true; say('Sending your kit…');
+  let res;
+  try { res = await fetch(form.action, { method: 'POST', headers: { accept: 'application/json' }, body: data }); }
+  catch { form.submit(); return; } /* Kit's own page finishes the sign-up if it can't be reached from here. */
+  const out = await res.json().catch(() => ({}));
+  if (out.status === 'success') { location.href = 'thanks.html'; return; }
+  /* Kit sometimes asks for a quick "are you human" check on its own page. */
+  if (out.status === 'quarantined' && /^https:\/\/app\.(kit|convertkit)\.com\//.test(out.url || '')) { location.href = out.url; return; }
+  button.disabled = false; say('That didn’t go through. Check your email address and try again.');
 });
 document.addEventListener('click',e => {
   const a = e.target.closest && e.target.closest('[data-offer][aria-disabled="true"]');
