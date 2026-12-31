@@ -180,13 +180,16 @@ const UnwindLibrary = (function () {
     const good = l => (Array.isArray(l) ? l : []).filter(r => r && r.title);
     const guided = good(paid.sessions).map(r => describe(r, 'audio', 'guided'));
     paidList = guided.map(i => i.r);
-    /* A video of a session borrows that session's title, words, need and picture. Only its length is its own. */
+    /* A video of a session borrows that session's title, words, need and picture. Only its length is its own.
+       A second version of the same session names its own stored video in `asset`, and its own `title`. It sits right after the first one. */
     const filmed = (Array.isArray(paid.videos) ? paid.videos : []).map(v => {
       const s = v && v.session && guided.find(i => i.route === 'session-' + v.session);
-      return v && v.session ? s && { id: v.session, session: v.session, length: v.length, title: s.r.title, description: s.r.description, path: s.need, image: s.r.image, cover: s.r.cover } : v;
+      return v && v.session ? s && { id: v.asset || v.session, session: v.asset || v.session, length: v.length, title: v.title || s.r.title, description: s.r.description, path: s.need, image: s.r.image, cover: s.r.cover, beside: v.asset ? 'video-' + v.session : '' } : v;
     });
     const all = [...guided, ...good(paid.soundscapes).map(r => describe(r, 'audio', 'sound')), ...good(filmed).map(r => describe(r, 'video', r.kind === 'sound' ? 'sound' : 'guided'))];
-    items = [...mix(all.filter(i => !i.waiting)), ...all.filter(i => i.waiting)];   // videos that aren't stored never move the others
+    const own = all.filter(i => !i.r.beside);   // a second version takes no turn of its own, so it never moves the others
+    items = [...mix(own.filter(i => !i.waiting)), ...own.filter(i => i.waiting)]   // videos that aren't stored never move the others
+      .flatMap(i => [i, ...all.filter(x => x.r.beside === i.route)]);
     dress(items);
     const films = items.some(i => i.format === 'video' && !i.waiting);
     at('l-soon').hidden = films;
