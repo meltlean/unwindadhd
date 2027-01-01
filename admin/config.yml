@@ -125,6 +125,7 @@ collections:
             summary: "{{fields.session}}"
             fields:
               - {name: session, label: "Link name of its session (like the-meadow)", widget: string}
+              - {name: asset, label: "Stored movie to play (leave as it is)", widget: string, required: false}
               - {name: length, label: "Video length (like 9:34)", widget: string}
           - name: soundscapes
             label: Voice-free soundscapes
