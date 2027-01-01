@@ -181,12 +181,15 @@ const UnwindLibrary = (function () {
     const guided = good(paid.sessions).map(r => describe(r, 'audio', 'guided'));
     paidList = guided.map(i => i.r);
     /* A video of a session borrows that session's title, words, need and picture. Only its length is its own.
-       A second version of the same session names its own stored video in `asset`, and its own `title`. It sits right after the first one. */
-    /* Review copies are for Lisa's draft only; the public Library never lists them. */
+       `asset` names the stored video when it isn't the session's own. The only video of its session is simply that session's video.
+       Listed as well as the session's own, it is a second version: it sits right after the first one. */
+    const listed = (Array.isArray(paid.videos) ? paid.videos : []).filter(Boolean);
+    const second = v => !!v.asset && (!v.session || listed.some(x => x.session === v.session && !x.asset));
+    /* Second versions still under review are for Lisa's draft only; the public Library never lists them. */
     const reviewing = /--unwindadhd\.netlify\.app$|^localhost$/.test(location.hostname);
-    const filmed = (Array.isArray(paid.videos) ? paid.videos : []).filter(v => reviewing || !/-review$/.test((v && v.asset) || '')).map(v => {
-      const s = v && v.session && guided.find(i => i.route === 'session-' + v.session);
-      return v && v.session ? s && { id: v.asset || v.session, session: v.asset || v.session, length: v.length, title: v.title || s.r.title, description: s.r.description, path: s.need, image: s.r.image, cover: s.r.cover, beside: v.asset ? 'video-' + v.session : '' } : v;
+    const filmed = listed.filter(v => reviewing || !second(v) || !/-review$/.test(v.asset)).map(v => {
+      const s = v.session && guided.find(i => i.route === 'session-' + v.session);
+      return v.session ? s && { id: v.asset || v.session, session: v.asset || v.session, length: v.length, title: v.title || s.r.title, description: s.r.description, path: s.need, image: s.r.image, cover: s.r.cover, beside: second(v) ? 'video-' + v.session : '' } : v;
     });
     const all = [...guided, ...good(paid.soundscapes).map(r => describe(r, 'audio', 'sound')), ...good(filmed).map(r => describe(r, 'video', r.kind === 'sound' ? 'sound' : 'guided'))];
     const own = all.filter(i => !i.r.beside);   // a second version takes no turn of its own, so it never moves the others
