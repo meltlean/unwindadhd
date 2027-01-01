@@ -42,7 +42,7 @@ async function customerFor(user) {
 async function checkout(user, plan, origin) {
   if (!Object.hasOwn(catalog().plans, plan || '')) return reply(400, { error: 'plan' });
   /* A sign-in that Lisa opened by hand already hears everything, so a purchase would prove nothing. */
-  if (user.byHand) return reply(409, { error: 'has-access' });
+  if (user.byHand || (user.tester?.offer === 'ongoing' && user.tester.open)) return reply(409, { error: 'has-access' });
   await verifyCatalog();
   await customerFor(user);
   const now = await sync(user.id);

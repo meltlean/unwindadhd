@@ -9,6 +9,7 @@ import { getStore } from '@netlify/blobs';
 const PRACTICE = {
   live: false, account: 'acct_1UnOLTBW21DuzsVB', product: 'prod_Vp2p3uGrH4G3kH', portal: () => 'bpc_1UnPMuBW21DuzsVBjiTcRmXe',
   key: 'STRIPE_SANDBOX_KEY', good: /^(sk|rk)_test_\w+$/, signing: 'STRIPE_SANDBOX_WEBHOOK_SECRET', store: 'practice-memberships',
+  invites: { ongoing: 'promo_1UtD0LBW21DuzsVBaaWIVYnS', month: 'promo_1UtD0uBW21DuzsVBxtjPTrru' },
   plans: {
     annual: { price: 'price_1UqvyRBW21DuzsVBTM3Wx9XN', amount: 7900, interval: 'year' },
     monthly: { price: 'price_1UnOk6BW21DuzsVBOPXy9bHo', amount: 900, interval: 'month' }
@@ -17,6 +18,7 @@ const PRACTICE = {
 const REAL = {
   live: true, account: 'acct_1UnOLIPUUz0ijkw8', product: 'prod_Vp6t4jfQ1ck1gK', portal: () => secret('STRIPE_LIVE_PORTAL'),
   key: 'STRIPE_LIVE_KEY', good: /^(sk|rk)_live_\w+$/, signing: 'STRIPE_LIVE_WEBHOOK_SECRET', store: 'memberships',
+  invites: { ongoing: 'promo_1UtBIcPUUz0ijkw8cPsL2lVf', month: 'promo_1UtBIxPUUz0ijkw8xIvctjw9' },
   plans: {
     annual: { price: 'price_1UqwNbPUUz0ijkw8F6tcDZ1v', amount: 7900, interval: 'year' },
     monthly: { price: 'price_1UnSfQPUUz0ijkw8qS2W5vpr', amount: 900, interval: 'month' }

@@ -2,6 +2,7 @@
    Session cookies are HttpOnly, so scripts on the page can't read them. Passwords are passed to Identity and never stored or logged. */
 import { getStore } from '@netlify/blobs';
 import { membershipOf } from './practice.js';
+import { testerOf } from './testers.js';
 
 const ACCESS = '__Host-unwind_access', REFRESH = '__Host-unwind_refresh';
 /* Netlify sets URL to this site's own main address. It is never taken from the visitor's request. */
@@ -57,7 +58,10 @@ export async function whoIs(req, access = cookie(req, ACCESS)) {
   const byHand = roles.includes('member') || roles.includes('owner');
   /* Without a role from Lisa, only a paid membership opens the recordings. */
   const bought = byHand ? null : await membershipOf(u.id);
-  return { id: u.id, email: u.email, owner: roles.includes('owner'), byHand, member: byHand || Boolean(bought?.allowed), membership: bought?.about || null };
+  const paid = Boolean(bought?.allowed);
+  /* A tester invitation is separate from both, and is only looked at when neither already opens the recordings. */
+  const tester = byHand || paid ? null : await testerOf(u.id);
+  return { id: u.id, email: u.email, confirmed: Boolean(u.confirmed_at), owner: roles.includes('owner'), byHand, paid, member: byHand || paid || Boolean(tester?.open), membership: bought?.about || null, tester };
 }
 export function expiresSoon(req) {
   try { return JSON.parse(Buffer.from(cookie(req, ACCESS).split('.')[1], 'base64url')).exp * 1000 - Date.now() < 15 * 60 * 1000; } catch { return true; }
@@ -76,4 +80,4 @@ export const guarded = handler => async (req, context) => {
   catch (err) { console.error('Member access:', err.name, err.message); return reply(503, { error: 'unavailable' }); }
 };
 /* What the page may know about the person signed in. */
-export const publicly = u => ({ signedIn: !!u, ...(u && { email: u.email, owner: u.owner, member: u.member, membership: u.membership }) });
+export const publicly = u => ({ signedIn: !!u, ...(u && { email: u.email, owner: u.owner, member: u.member, membership: u.membership, ...(u.tester && { tester: u.tester }) }) });

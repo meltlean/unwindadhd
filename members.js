@@ -20,7 +20,12 @@
     'used-reset': 'That reset link didn’t work. Links work once and don’t last long. Choose Forgot your password? to get a new one.',
     'try-again': 'That didn’t start. Nothing was charged. Try again.',
     'sign-in': 'Your sign-in ended. Refresh the page and sign in again.',
-    slow: 'Too many tries. Wait a minute, then try again.'
+    slow: 'Too many tries. Wait a minute, then try again.',
+    'bad-code': 'That code doesn’t match an invitation. Check each letter and number, then try again.',
+    'not-on': 'That invitation isn’t switched on right now. Write to support@unwindadhd.com.',
+    full: 'All the places for that invitation are taken. Write to support@unwindadhd.com.',
+    ended: 'You’ve already used this invitation, and its 30 days are over. You weren’t charged.',
+    'confirm-first': 'Confirm your email first. Open the link we sent you, then try the code again.'
   };
   const OFFLINE = 'Sign-in isn’t available right now. Nothing was changed. Try again in a few minutes.';
   let creating = location.hash === '#create', mode = '', resetCode = '';   // mode: '' sign in or create, 'forgot' ask for a link, 'renew' choose a new password
@@ -74,7 +79,30 @@
     const m = me.membership, on = Boolean(practice && practice.available);
     $('plan').hidden = !(on && m);
     if (on && m) $('plan-now').textContent = planWords(m, me.member);
-    $('join').hidden = !(on && !me.member && practice.open && (!m || m.status === 'canceled' || m.status === 'incomplete_expired'));
+    /* A 30-day tester may choose to join early. That is always their own choice, never automatic. */
+    const t = me.tester, trying = Boolean(t && t.open && t.offer === 'month');
+    const canJoin = on && (!me.member || trying) && practice.open && (!m || m.status === 'canceled' || m.status === 'incomplete_expired');
+    /* During free days the Library comes first, and the payment choices only show if someone asks for them. */
+    $('join').hidden = !canJoin || trying;
+    $('join-early').hidden = !(canJoin && trying);
+    $('join-tester').hidden = !trying;
+    $('tester').hidden = !t;
+    if (t) $('tester-now').textContent = testerWords(t);
+    $('invite').hidden = !(on && !me.member);
+    /* Someone who came from an invitation sees the code box before the prices, even after confirming their email. */
+    if (invited()) { $('join').before($('invite')); $('invite').open = !t; }
+    else $('plan-note').after($('invite'));
+  }
+  const INVITED = 'unwind-invited';
+  function invited(yes) {
+    try { if (yes) localStorage.setItem(INVITED, '1'); else if (yes === false) localStorage.removeItem(INVITED); return localStorage.getItem(INVITED) === '1'; } catch { return Boolean(yes); }
+  }
+  $('join-early').addEventListener('click', () => { $('join-early').hidden = true; $('join').hidden = false; $('join').scrollIntoView({ block: 'start' }); $('join').querySelector('input:checked').focus({ preventScroll: true }); });
+  const moment = t => new Date(t * 1000).toLocaleString('en-US', { month: 'long', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+  function testerWords(t) {
+    if (t.offer === 'ongoing') return 'You have ongoing free access to every member recording and video. It has no end date, and you won’t be charged.';
+    return t.open ? 'You have 30 days of free access to every member recording and video. It ends on ' + moment(t.until) + '. You won’t be charged when it ends.'
+      : 'Your 30 days of free access ended on ' + moment(t.until) + '. You weren’t charged.';
   }
   const CHECKS = { key: 'Stripe key', signing: 'Message signing secret', catalog: 'Stripe account and both prices', messages: 'Messages from Stripe', portal: 'Manage membership page', tax: 'Tax settings' };
   function showSetup() {
@@ -100,6 +128,15 @@
   }
   $('join').addEventListener('submit', e => { e.preventDefault(); go($('join-go'), 'checkout', { plan: new FormData($('join')).get('plan') }); });
   $('manage').addEventListener('click', () => go($('manage'), 'portal'));
+  $('invite-form').addEventListener('submit', async e => {
+    e.preventDefault(); $('invite-go').disabled = true; $('invite-note').textContent = 'Checking your code…';
+    try {
+      const me = await ask('invite', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code: $('code').value }) });
+      if (me.signedIn) { invited(false); $('code').value = ''; $('invite-note').textContent = ''; $('invite').open = false; show(me, true); }
+      else $('invite-note').textContent = SAY[me.error] || 'That didn’t work. Nothing was changed. Try again in a few minutes.';
+    } catch { $('invite-note').textContent = 'That didn’t work. Nothing was changed. Try again in a few minutes.'; }
+    $('invite-go').disabled = false;
+  });
   addEventListener('pageshow', e => { if (e.persisted) { $('join-go').disabled = $('manage').disabled = false; $('plan-note').textContent = ''; } });
   /* Back from Stripe. Being sent here proves nothing, so wait for the server to say the payment is confirmed. */
   async function afterCheckout() {
@@ -332,6 +369,7 @@
   if (back) history.replaceState(null, '', location.pathname);
   const wantedPlan = new URLSearchParams(location.search).get('plan');
   if (wantedPlan === 'monthly') document.querySelector('[name=plan][value=monthly]').checked = true;
+  if (location.hash === '#invite') { $('intro').textContent = 'Sign in first, or create a sign-in, to use your invitation code.'; invited(true); }
   if (location.hash === '#join') $('intro').textContent = 'Sign in first, or create a sign-in, to become a member.';
   ask('session').then(async me => {
     if (me.signedIn) { show(me); await askPractice(); if (back === 'done' && !me.member) afterCheckout(); else if (back === 'stopped') $('plan-note').textContent = 'You left checkout. Nothing was charged.'; } 
