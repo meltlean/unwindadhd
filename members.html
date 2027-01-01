@@ -19,7 +19,7 @@ button{font:inherit;cursor:pointer}
 button.btn{border:0}
 button[disabled]{opacity:.6;cursor:default}
 .plain{background:none;border:0;color:var(--lav);text-decoration:underline;text-underline-offset:4px;min-height:44px;padding:8px 0}
-#swap{margin-right:34px}
+#swap,#join-early{margin-right:34px}
 #forgot{color:#d8c595}
 .note{min-height:1.7em;color:var(--ink)}
 .hint{font-size:.95rem}
@@ -86,8 +86,13 @@ details summary{color:var(--lav);cursor:pointer;min-height:44px;padding:10px 0}
       <button type="button" class="btn" id="manage">Manage membership</button>
       <p class="hint">Need help or a refund? Write to <a href="mailto:support@unwindadhd.com">support@unwindadhd.com</a>.</p>
     </section>
+    <section id="tester" class="plan" aria-labelledby="tester-title" hidden>
+      <h2 id="tester-title">Your free access</h2>
+      <p id="tester-now"></p>
+    </section>
     <form id="join" hidden>
       <h2>Become a member</h2>
+      <p class="practice" id="join-tester" hidden>You don’t need to join to keep your free days. If you join now, your paid membership starts today.</p>
       <p class="practice" id="practice-note" hidden><strong>This is a practice checkout.</strong> No real money moves. Use a Stripe test card, never your own card.</p>
       <fieldset><legend>Choose how to pay</legend>
         <label><input type="radio" name="plan" value="annual" checked><span>Yearly<small>$79 charged once a year</small></span></label>
@@ -98,12 +103,23 @@ details summary{color:var(--lav);cursor:pointer;min-height:44px;padding:10px 0}
       <button class="btn" id="join-go">Continue to checkout</button>
     </form>
     <p class="note" id="plan-note" role="status"></p>
+    <details id="invite" hidden>
+      <summary>Have an invitation code?</summary>
+      <form id="invite-form">
+        <label for="code">Invitation code</label>
+        <p class="hint" id="code-help">This is for people Lisa invited to try Unwind ADHD for free. You won’t need a card.</p>
+        <input id="code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="60" aria-describedby="code-help" required>
+        <button class="btn" id="invite-go">Use this code</button>
+        <p class="note" id="invite-note" role="status"></p>
+      </form>
+    </details>
     <section class="open-library" id="open-library" aria-labelledby="open-title" hidden>
       <h2 id="open-title">Your Library</h2>
       <p>Browse by cover, need or length. Choose Listen on a member recording to hear it in full.</p>
       <a class="btn" href="index.html#library">Open the Library</a>
     </section>
     <details class="by-need" id="by-need" hidden><summary>Or see a plain list</summary><div class="listen" id="list"></div></details>
+    <button type="button" class="plain" id="join-early" hidden>Join before my free days end</button>
     <button type="button" class="plain" id="out">Sign out</button>
     <section class="store" id="store" hidden>
       <h2>Private recordings</h2>
