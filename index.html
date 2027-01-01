@@ -6,7 +6,7 @@
 <title>Unwind ADHD | Less overwhelm. More momentum.</title>
 <meta name="description" content="Gentle, practical support for ADHD moments: take one small step, try a short reset, find focus, or wind down at your own pace.">
 <link rel="canonical" href="https://unwindADHD.com/">
-<meta name="theme-color" content="#03101b">
+<meta name="theme-color" content="#071b29">
 <link rel="icon" type="image/svg+xml" href="assets/brand/favicon.svg">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Unwind ADHD">
@@ -648,6 +648,7 @@ function head(id, title, subtitle, href, action, moreHref, more) {
   const pressed = favorites.includes(id);
   document.getElementById('banner-title').textContent = title;
   document.getElementById('banner-sub').textContent = subtitle || '';
+  if (id === 'library') document.getElementById('banner-sub').innerHTML = esc(subtitle).replace('Find your own pace.', '<span class="n-script">Find your own pace.</span>');
   document.getElementById('banner-act').innerHTML = (href ? '<a class="btn primary" href="' + href + '">' + esc(action) + '</a>' : '') + (more ? '<a class="n-other" href="' + moreHref + '">' + esc(more) + '</a>' : '') +
     (editable.has(id) ? '<button type="button" class="g-pill save-button" id="favorite" aria-pressed="' + pressed + '">' + (pressed ? '♥ Saved' : '♡ Save for later') + '</button>' : '');
   document.getElementById('favorite')?.addEventListener('click', saveCurrent);
