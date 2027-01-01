@@ -181,12 +181,11 @@ const UnwindLibrary = (function () {
     const guided = good(paid.sessions).map(r => describe(r, 'audio', 'guided'));
     paidList = guided.map(i => i.r);
     /* A video of a session borrows that session's title, words, need and picture. Only its length is its own.
-       A second version of the same session names its own stored video in `asset`, and its own `title`. It sits right after the first one. */
-    /* Review copies are for Lisa's draft only; the public Library never lists them. */
-    const reviewing = /--unwindadhd\.netlify\.app$|^localhost$/.test(location.hostname);
-    const filmed = (Array.isArray(paid.videos) ? paid.videos : []).filter(v => reviewing || !/-review$/.test((v && v.asset) || '')).map(v => {
+       `asset` names the stored movie to play when it isn't the one named after the session (the upright versions, for now).
+       An entry with its own `title` is a second version, and sits right after the first one. */
+    const filmed = (Array.isArray(paid.videos) ? paid.videos : []).map(v => {
       const s = v && v.session && guided.find(i => i.route === 'session-' + v.session);
-      return v && v.session ? s && { id: v.asset || v.session, session: v.asset || v.session, length: v.length, title: v.title || s.r.title, description: s.r.description, path: s.need, image: s.r.image, cover: s.r.cover, beside: v.asset ? 'video-' + v.session : '' } : v;
+      return v && v.session ? s && { id: v.title ? v.asset : v.session, session: v.asset || v.session, length: v.length, title: v.title || s.r.title, description: s.r.description, path: s.need, image: s.r.image, cover: s.r.cover, beside: v.title ? 'video-' + v.session : '' } : v;
     });
     const all = [...guided, ...good(paid.soundscapes).map(r => describe(r, 'audio', 'sound')), ...good(filmed).map(r => describe(r, 'video', r.kind === 'sound' ? 'sound' : 'guided'))];
     const own = all.filter(i => !i.r.beside);   // a second version takes no turn of its own, so it never moves the others
